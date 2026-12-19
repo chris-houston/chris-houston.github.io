@@ -1,0 +1,72 @@
+/* Design tokens: every colour, typeface, radius and easing the site uses is named here.
+   The homepage stage scales its geometry with its own unit (--u); these tokens cover
+   everything that does not scale with the board. */
+:root {
+  color-scheme: dark;
+
+  /* Colour: a dark stage, warm white ink */
+  --ink-rgb: 245, 242, 237;
+  --c-bg: #0b0a09;
+  --c-bg-floor: #11100e;
+  --c-bg-raised: #161513;
+  --c-ink: rgb(var(--ink-rgb));
+  --c-ink-display: #f4f1ec;
+  --c-ink-strong: rgba(var(--ink-rgb), .86);
+  --c-ink-soft: rgba(var(--ink-rgb), .6);
+  --c-ink-muted: rgba(var(--ink-rgb), .45);
+  --c-ink-faint: rgba(var(--ink-rgb), .3);
+  --c-line: rgba(255, 255, 255, .1);
+  --c-line-strong: rgba(255, 255, 255, .16);
+  --c-surface: rgba(255, 255, 255, .055);
+  --c-surface-hover: rgba(255, 255, 255, .13);
+  --c-glass: rgba(16, 15, 13, .74);
+  /* The header's light is the same on every page: the brand's own warm white. */
+  --brand-light-rgb: var(--ink-rgb);
+  /* Accent for links, focus rings and primary buttons on the inner pages. */
+  --accent-rgb: 142, 212, 248;
+  --c-accent: rgb(var(--accent-rgb));
+  --c-accent-strong: #c5e9fc;
+  --c-on-accent: #06202e;
+
+  /* Type */
+  --font-display: "Archivo", "Arial Narrow", ui-sans-serif, sans-serif;
+  --display-weight: 900;
+  --display-stretch: 68%;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-md: 18px;
+  --text-lg: 22px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+  --text-display: clamp(52px, 8vw, 112px);
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --space-9: 112px;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 99px;
+  --radius-icon: 23%;
+
+  /* Motion */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-glide: cubic-bezier(.2, .9, .25, 1);
+  --ease-spring: cubic-bezier(.3, 1.45, .45, 1);
+  --ease-in: cubic-bezier(.5, 0, .85, .35);
+  --dur-fast: .18s;
+  --dur-base: .35s;
+  --dur-slow: .7s;
+}

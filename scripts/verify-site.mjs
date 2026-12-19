@@ -63,6 +63,8 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
 }
 assert(await exists(join(dist, 'sitemap.xml')), 'Missing sitemap');
 assert(await exists(join(dist, 'images/social-preview.png')), 'Missing social sharing image');
-assert(await exists(join(dist, 'fonts/dm-sans-latin.woff2')), 'Missing self-hosted font');
+for (const font of ['archivo-condensed-black-latin.woff2', 'instrument-sans-latin.woff2']) {
+  assert(await exists(join(dist, 'fonts', font)), `Missing self-hosted font: ${font}`);
+}
 if (failures.length) { console.error(failures.join('\n')); process.exitCode = 1; }
 else console.log(`Verified ${pages} pages, ${checkedLinks} local links, ${legacyRoutes.length} preserved legacy URLs, and removal of the résumé route. No broken local links.`);

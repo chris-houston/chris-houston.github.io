@@ -1,0 +1,9 @@
+---
+/** The Houston Apps mark (an H of thirteen points, one per app) and wordmark. */
+interface Props { label?: string; staticMark?: boolean; }
+const { label = 'Houston Apps home', staticMark = false } = Astro.props;
+---
+<a class="wordmark" href="/" aria-label={label}>
+  <i class:list={['wordmark-mark', { 'is-static': staticMark }]} aria-hidden="true"></i>
+  <span class="wordmark-text"><b>Houston</b>Apps</span>
+</a>

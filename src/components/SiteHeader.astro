@@ -1,0 +1,28 @@
+---
+/**
+ * The site header. It is identical on every page and knows nothing about which app the
+ * homepage stage is showing. scripts/header.ts draws the mark, the stream and the dial.
+ */
+import '../styles/site-header.css';
+import Wordmark from './Wordmark.astro';
+import { apps } from '../data/apps';
+const path = Astro.url.pathname;
+const sections = [
+  { id: 'apps', label: 'Apps' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+<header class="site-nav" data-site-nav>
+  <Wordmark />
+  <p class="site-nav-studio"><b>{apps.length} apps</b> for iPhone and Android, by Chris Houston</p>
+  <nav aria-label="Main navigation">
+    <ul>
+      {sections.map(section => <li class="site-nav-section"><a class="site-nav-link" href={`/#${section.id}`} data-section={section.id}>{section.label}</a></li>)}
+      <li><a class="site-nav-all" href="/apps/" aria-current={path.startsWith('/apps/') ? (path === '/apps/' ? 'page' : 'true') : undefined}><i class="site-nav-dial" aria-hidden="true"></i>All {apps.length} apps</a></li>
+    </ul>
+  </nav>
+</header>
+<script>
+  import '../scripts/header';
+</script>
