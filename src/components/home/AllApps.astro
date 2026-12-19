@@ -16,12 +16,12 @@ const summary = `${say(count('Games'), true)} games, ${say(count('Everyday'))} e
 ---
 <section class="home-section all-apps" id="apps" aria-labelledby="apps-heading" data-all-apps>
   <i class="all-apps-glow" aria-hidden="true"></i>
-  <header class="section-head" data-reveal>
-    <h2 id="apps-heading">All {apps.length} apps</h2>
-    <p>{summary}</p>
+  <header class="section-head">
+    <h2 id="apps-heading" data-lit>All {apps.length} apps</h2>
+    <p data-reveal>{summary}</p>
   </header>
   {shelves.map(shelf => (
-    <div class="app-shelf" data-reveal>
+    <div class="app-shelf" data-shelf>
       <div class="app-shelf-head"><h3>{shelf.category}</h3><span class="app-shelf-count">{String(count(shelf.category)).padStart(2, '0')}</span><p>{shelf.line}</p></div>
       <ul class="app-shelf-row">
         {apps.filter(app => app.category === shelf.category).map((app, k) => (

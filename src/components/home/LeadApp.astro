@@ -17,10 +17,10 @@ const { score, count, store, checked } = dailyLlamaRating;
   <header class="lead-head">
     <div>
       <p class="lead-kick" data-reveal><span class="chip"><img src={app.icon} alt="" width="22" height="22" />Lead app</span><span class="meta-cat">{stage.kind}</span></p>
-      <h2 id="lead-heading" data-reveal>{app.name}</h2>
+      <h2 id="lead-heading" data-lit>{app.name}</h2>
     </div>
-    <div class="lead-score" data-reveal>
-      <b>{score}</b>
+    <div class="lead-score" data-score>
+      <b data-count>{score}</b>
       <div><Fragment set:html={STARS_HTML} /><span>{count} ratings<br />on the {store}<small>Checked {checked}</small></span></div>
     </div>
   </header>
@@ -31,7 +31,7 @@ const { score, count, store, checked } = dailyLlamaRating;
       <div class="meta-cta" data-reveal set:html={storeBadgesHtml(app)}></div>
       <p class="lead-fine" data-reveal>Daily Llama is an unofficial companion app and is not affiliated with Epic Games. <a href={`/apps/${app.slug}/`}>More about Daily Llama</a></p>
     </div>
-    <div class="lead-stage" data-reveal>
+    <div class="lead-stage" data-fan>
       <div class="lead-row">{screens.map((screen, i) => <Phone app={app} screen={screen} class={classes[i]} />)}</div>
       <div class="lead-row is-mirror" aria-hidden="true">{screens.map((screen, i) => <Phone app={app} screen={screen} class={classes[i]} decorative />)}</div>
       <i class="lead-floor" aria-hidden="true"></i>
