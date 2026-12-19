@@ -28,7 +28,7 @@
 .stage-breath { position: absolute; inset: 0; animation: stage-breathe 7.5s ease-in-out infinite alternate; }
 .stage.is-asleep .stage-breath { animation-play-state: paused; }
 @keyframes stage-breathe { from { opacity: .86; } to { opacity: 1; } }
-.light-set { will-change: opacity, transform; }
+.light-set { will-change: opacity, transform; transform-origin: var(--fx) calc(var(--fy) - var(--u) * 864); }   /* each beam turns about the top of its cone */
 .light-set.b { opacity: 0; }
 .light-cone { position: absolute; left: calc(var(--fx) - var(--u) * 420); top: calc(var(--fy) - var(--u) * 864);
   width: calc(var(--u) * 840); height: calc(var(--u) * 880); filter: blur(calc(var(--u) * 38)); opacity: .5; }
@@ -48,6 +48,18 @@
   background: linear-gradient(90deg, transparent, rgba(var(--rgb), .5) 30%, rgba(var(--rgb), .85) 50%, rgba(var(--rgb), .5) 70%, transparent); }
 .stage-contact { position: absolute; left: calc(var(--fx) - var(--ru) * 280); top: calc(var(--fy) - var(--ru) * 8);
   width: calc(var(--ru) * 560); height: calc(var(--ru) * 20); border-radius: 50%; background: #000; filter: blur(calc(var(--ru) * 10)); opacity: .8; pointer-events: none; z-index: 2; will-change: transform; }
+/* a ring of light on the floor where an app lands (the script switches it on) */
+.stage-ripples { position: absolute; left: 0; right: 0; top: var(--fy); bottom: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.stage-ripples i { position: absolute; left: calc(var(--fx) - var(--ru) * 430); top: calc(var(--ru) * -64); width: calc(var(--ru) * 860); height: calc(var(--ru) * 128); border-radius: 50%; opacity: 0;
+  border: 1px solid rgba(var(--rgb), .95); box-shadow: 0 0 calc(var(--u) * 16) rgba(var(--rgb), .6), inset 0 0 calc(var(--u) * 18) rgba(var(--rgb), .3); }
+.stage-ripples.is-on i { animation: stage-ripple 1s var(--ease-out) both; }
+.stage-ripples.is-on i + i { animation-delay: .17s; animation-duration: 1.15s; }
+@keyframes stage-ripple { from { opacity: 0; transform: scale(.26); } 16% { opacity: .75; } to { opacity: 0; transform: scale(1.55); } }
+/* the chosen icon in flight from the shelf to the centre phone, and the sparks it leaves */
+.stage-flyer { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; z-index: 9; pointer-events: none; opacity: 0; will-change: transform, opacity; border-radius: var(--radius-icon);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 0 44px rgba(var(--c, var(--rgb)), .75), 0 22px 40px -10px rgba(0, 0, 0, .7); }
+.stage-flyer img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.stage-sparks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; visibility: hidden; }
 .stage-grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .028; pointer-events: none; z-index: 50; }
 
 /* ---------- the fan of phones ---------- */
@@ -57,6 +69,8 @@
 .rig.is-mirror { transform: scaleY(-1); transform-origin: 50% 100%; filter: blur(calc(var(--ru) * 1.6)) saturate(.9); opacity: .42; z-index: 2;
   -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 8%, transparent 20%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 8%, transparent 20%); }
 .rig.is-mirror .phone { pointer-events: none; }
+/* while the phones come up out of the floor, the floor line hides what is still below it (and the same line hides the reflection) */
+.stage.is-rising .rig { clip-path: inset(-60% -60% 0 -60%); }
 
 .phone { --w: calc(var(--ru, var(--u)) * 264); --r: calc(var(--w) * .158); --d: calc(var(--w) * .07);
   position: absolute; left: 50%; bottom: 0; margin-left: calc(var(--w) / -2); width: var(--w); height: calc(var(--w) * 2.105);
@@ -85,10 +99,23 @@
 .phone-shot img { position: absolute; display: block; max-width: none; height: auto; }
 .shot-clip { position: absolute; left: 0; width: 100%; overflow: hidden; }
 .shot-feather { position: absolute; left: 0; right: 0; bottom: 0; }
+/* the splash: dark glass lit from within, and the app's icon the screen opens out of. Both are made and driven by the script. */
+.phone-splash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(72% 40% at 50% 50%, rgba(var(--rgb), .36), transparent 72%), #050505; }
+/* a picture that is slow to arrive is waited for, visibly: the glass breathes */
+.phone-splash::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 34% at 50% 50%, rgba(var(--rgb), .3), transparent 70%); animation: splash-wait 1.5s ease-in-out .5s infinite alternate both; }
+@keyframes splash-wait { from { opacity: 0; } to { opacity: 1; } }
+.phone-launch { position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; margin: -15% 0 0 -15%; border-radius: var(--radius-icon); overflow: hidden; opacity: 0; will-change: transform, opacity;
+  box-shadow: 0 0 calc(var(--w) * .16) rgba(var(--rgb), .6); }
+.phone-launch img { display: block; width: 100%; height: 100%; }
 .phone-off { position: absolute; inset: 0; background: #060606; opacity: 0; }
 .phone-island { position: absolute; left: 50%; top: 3.1%; width: 29%; height: 4.3%; margin-left: -14.5%; border-radius: 99px; background: #040404; box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .05); }
 .phone-island::after { content: ""; position: absolute; right: 13%; top: 50%; width: 11%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1d2740, #06070b 60%); }
-.phone-glare { position: absolute; inset: 0; background: linear-gradient(112deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .03) 24%, transparent 34%), linear-gradient(0deg, rgba(0, 0, 0, .10), transparent 30%); }
+.phone-glare { position: absolute; inset: 0 -12%; will-change: transform; background: linear-gradient(112deg, rgba(255, 255, 255, .13) 9%, rgba(255, 255, 255, .03) 30%, transparent 39%), linear-gradient(0deg, rgba(0, 0, 0, .10), transparent 30%); }
+/* a band of light that crosses the glass once when a phone comes to the front */
+.phone-glare::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; opacity: 0; transform: translate3d(-140%, 0, 0) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .3) 46%, rgba(255, 255, 255, .07) 62%, transparent); }
+.phone.is-glinting .phone-glare::after { animation: phone-glint 1.05s var(--ease-glide) both; }
+@keyframes phone-glint { from { opacity: 0; transform: translate3d(-140%, 0, 0) skewX(-18deg); } 14% { opacity: 1; } to { opacity: 0; transform: translate3d(430%, 0, 0) skewX(-18deg); } }
 /* shadow: plain black over the whole face multiplies the screen down like unlit glass,
    heavier toward the outer edge, with a faint spill of stage light on the inner rim */
 .phone-dim { position: absolute; inset: 0; border-radius: var(--r); opacity: 0; will-change: opacity;
@@ -162,7 +189,8 @@
 .stars i:last-child { width: 94%; }
 .stage-meta.is-in .meta-row { animation: meta-row-in .62s var(--ease-out) both; animation-delay: calc(var(--row, 0) * 48ms + var(--delay, 170ms)); }
 .stage-meta.is-out { animation: meta-out .17s ease-in both; pointer-events: none; }
-@keyframes meta-row-in { from { opacity: 0; transform: translateY(calc(var(--u) * 16)); } }
+/* each line of copy is unmasked from its top edge as it rises */
+@keyframes meta-row-in { from { opacity: 0; transform: translateY(calc(var(--u) * 22)); clip-path: inset(0 -200px 100% -200px); } 55% { opacity: 1; } to { clip-path: inset(-70px -200px -70px -200px); } }
 @keyframes meta-out { to { opacity: 0; transform: translateY(calc(var(--u) * -8)); } }
 .stage-fine { position: absolute; left: var(--cx); bottom: calc(var(--u) * 16); font-size: calc(var(--u) * 11); line-height: 1.4; color: var(--c-ink-faint); z-index: 6; transition: opacity var(--dur-base) ease; white-space: nowrap; }
 .stage-fine.is-gone { opacity: 0; }
@@ -174,7 +202,7 @@
 .dock-count-number .swap-layer { height: calc(var(--u) * 40); }
 .dock-shelf { position: absolute; left: 50%; bottom: 0; display: flex; gap: calc(var(--u) * 18); transform: translateX(-50%); }
 .dock-icon { position: relative; display: block; flex: none; width: calc(var(--u) * 56); height: calc(var(--u) * 56); transform-origin: 50% 100%; will-change: transform; outline: 0; }
-.dock-icon-art { display: block; width: 100%; height: 100%; border-radius: var(--radius-icon); overflow: hidden; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .18); transition: box-shadow .4s ease; }
+.dock-icon-art { display: block; width: 100%; height: 100%; border-radius: var(--radius-icon); overflow: hidden; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .18); transition: box-shadow .4s ease; will-change: opacity; }
 .dock-icon img { display: block; width: 100%; height: 100%; }
 .dock-icon-art img { filter: saturate(.85) brightness(.74); transition: filter var(--dur-base) ease; }
 .dock-icon.is-current .dock-icon-art img, .dock-icon:hover .dock-icon-art img, .dock-icon:focus-visible .dock-icon-art img { filter: none; }
@@ -264,6 +292,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage-breath { animation: none; }
+  .stage-ripples, .stage-flyer, .stage-sparks, .phone-glare::after, .phone-splash, .phone-launch { display: none; }
   .dock-count-number .swap-layer.is-in .swap-inner, .stage-title .swap-layer.is-in .glyph, .stage-meta.is-in .meta-row { animation: stage-fade-in .2s linear both; animation-delay: 0ms; }
   .dock-count-number .swap-layer.is-out .swap-inner, .stage-title .swap-layer.is-out .glyph, .stage-meta.is-out { animation: stage-fade-out .12s linear both; animation-delay: 0ms; }
   .stage-title .swap-layer.is-in .swap-inner { animation: none; }

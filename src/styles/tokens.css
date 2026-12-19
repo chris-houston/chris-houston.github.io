@@ -66,6 +66,11 @@
   --ease-glide: cubic-bezier(.2, .9, .25, 1);
   --ease-spring: cubic-bezier(.3, 1.45, .45, 1);
   --ease-in: cubic-bezier(.5, 0, .85, .35);
+  /* Things that land (icons, cards, phones) overshoot a little and settle; things pressed give and spring back. */
+  --ease-settle: cubic-bezier(.22, 1.32, .36, 1);
+  --ease-press: cubic-bezier(.3, 1.6, .5, 1);
+  --dur-press: .16s;
+  --stagger: 55ms;
   --dur-fast: .18s;
   --dur-base: .35s;
   --dur-slow: .7s;

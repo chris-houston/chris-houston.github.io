@@ -9,6 +9,6 @@ interface Navigator {
 
 /** Test hooks for real-device checks. They exist only when the address contains `?perf`. */
 interface Window {
-  __houstonStage?: { select(index: number, direction?: number): void; state(): Record<string, unknown> };
+  __houstonStage?: { select(index: number, direction?: number): void; replay(): void; state(): Record<string, unknown> };
   __houstonLight?: { stats(): Record<string, unknown>; setTier(tier: string): void };
 }

@@ -28,8 +28,10 @@ export interface LightName {
   readonly active: boolean;
   /** Load sequence: dust starts to fall in the beam and rise out of the floor. */
   fall(): void;
-  /** Load sequence: the dust becomes the icon for a moment, then the name. */
-  form(): void;
+  /** Load sequence: the dust becomes the name. Unless `direct`, it gathers into the icon for a moment first. */
+  form(direct?: boolean): void;
+  /** How far the hero has scrolled away, 0 to 1: the points let go of the name and pour down the page. */
+  scroll(amount: number): void;
   /** An app was chosen. */
   set(index: number, direction: number): void;
   /** Skip whatever is left of the load sequence and show the name. */
@@ -50,6 +52,8 @@ export interface LightOptions {
   initialIndex: number;
   /** Called whenever `active` changes or the name's height becomes known. */
   onChange(): void;
+  /** Called with the quality tier at the start and whenever the governor changes it. */
+  onTier?(tier: TierName): void;
 }
 
 type Mode = 'pre' | 'fall' | 'icon' | 'name';
@@ -107,6 +111,7 @@ export function createLightName(options: LightOptions): LightName | null {
   let ready = false, destroyed = false, contextLost = false, active = false;
   let pending: 'fall' | 'form' | 'finish' | null = null, pendingAt = 0;
   let rebuildPending = false;         // the tier changed the point count; applied at the next switch or cross-fade
+  let scrollAmount = 0, scrollDrawn = 0;
   let fade = 0, fadeTarget = 0, bloom = tier.bloom ? 1 : 0, reflection = tier.reflection ? 1 : 0;
   let lastSwitch = -10, iconUntil = 0, iconExit: RetargetOptions | undefined, introIconShown = false;
   let settledAt = -1, nextSweep = Infinity, sweepStart = -10;
@@ -247,6 +252,7 @@ export function createLightName(options: LightOptions): LightName | null {
 
   /* ---------- tiers ---------- */
   function setTier(name: TierName): void {
+    options.onTier?.(name);
     if (name === 'static') { shutDown(); return; }
     const previous = tier;
     tierName = name; tier = TIERS[name];
@@ -347,13 +353,14 @@ export function createLightName(options: LightOptions): LightName | null {
 
     renderer.draw({
       width: canvas.width, height: canvas.height, originX: originX * dpr, originY: originY * dpr, unit: unit * dpr, beamX,
-      time: now, age, moving, fade, sweep, bloom, reflection,
+      time: now, age, moving, fade, sweep, bloom, reflection, scroll: scrollAmount,
       pointer: { x: pointer.x, y: pointer.y, strength: pointer.strength, trailX: pointer.trailX, trailY: pointer.trailY, vx: pointer.vx, vy: pointer.vy, radius: tier.pointerRadius },
     });
     framesDrawn++;
     cpuMs += (performance.now() - started - cpuMs) * 0.1;
 
-    const busy = moving || mode === 'fall' || sweeping || pointerBusy || fade !== fadeTarget || bloom !== bloomTarget || reflection !== reflectionTarget || (rebuildPending && mode === 'name');
+    const scrolling = scrollDrawn !== scrollAmount; scrollDrawn = scrollAmount;
+    const busy = moving || mode === 'fall' || sweeping || pointerBusy || scrolling || fade !== fadeTarget || bloom !== bloomTarget || reflection !== reflectionTarget || (rebuildPending && mode === 'name');
     if (busy) {
       loopState = 'animating';
       if (!forced) governor.frame(timestamp);
@@ -444,7 +451,8 @@ export function createLightName(options: LightOptions): LightName | null {
       journey = { ...journey, startedAt: clock() };
       requestFrame();
     },
-    form() {
+    form(direct = false) {
+      if (direct) introIconShown = true;
       if (!ready) { if (pending !== 'finish') { pending = 'form'; pendingAt = clock(); } return; }
       if (mode === 'name' || mode === 'icon') return;
       const icon = introIconShown ? null : useSampler().icon(apps[want]);
@@ -462,11 +470,18 @@ export function createLightName(options: LightOptions): LightName | null {
       if (!ready) { pending = 'finish'; return; }
       if (mode !== 'name') toName(1, mode === 'icon' ? {} : { burst: false, fly: 0, ramp: 0.4, stagger: 0.25 });
     },
+    scroll(amount) {
+      const next = tier.pointerRadius > 84 ? clamp(amount, 0, 1) : 0;   // the lowest tier simply scrolls away
+      if (next === scrollAmount) return;
+      scrollAmount = next;
+      requestFrame();
+    },
     height: slug => sampler?.height(slug) ?? 0,
     destroy: shutDown,
   };
 
   /* ---------- go: wait for the display face and the first icon, then take over from the text ---------- */
+  options.onTier?.(tierName);
   geometry();
   void displayFontReady().then(async fontReady => {
     if (!fontReady || destroyed) { shutDown(); return; }

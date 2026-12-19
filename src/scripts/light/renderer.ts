@@ -9,7 +9,7 @@ const VERTEX_SHADER = `
 attribute vec4 aFrom, aTo, aCarry, aColour0, aColour1;
 attribute float aSeed;
 uniform vec2 uResolution, uOrigin;
-uniform float uUnit, uSweep, uPass, uFade, uDot, uMoving, uSpillGain, uPointerRadius;
+uniform float uUnit, uSweep, uPass, uFade, uDot, uMoving, uSpillGain, uPointerRadius, uScroll;
 uniform vec3 uPointer;      /* x, y, strength */
 uniform vec4 uPointerTrail; /* lagging x, y and the pointer's velocity */
 varying vec4 vColour;
@@ -34,20 +34,30 @@ void main() {
     speed = min(1., speed + push * .5);
   }
 
+  float gone = 0.;
+  if (uScroll > .001) {                                                            /* the page scrolls on: the name lets go and pours down, point by point */
+    float lag = fract(aSeed * 5.31);
+    gone = clamp(uScroll * 2.5 - lag * 1.15, 0., 1.); gone = gone * gone * (3. - 2. * gone);
+    float drop = gone * gone * (360. + 620. * fract(aSeed * 9.17));
+    p.x += sin(ph * 3. + drop * .011) * 46. * gone + (aSeed - .5) * 150. * gone * gone;
+    p.y += drop;
+    speed = max(speed, gone * (1. - gone) * 3.2);
+  }
+
   p += vec2(sin(uTime * .83 + ph * 3.), cos(uTime * .61 + ph * 5.)) * (.13 + w * 11.);   /* everything breathes; dust wanders */
   float twinkle = .5 + .5 * sin(uTime * (1.1 + aSeed * 2.4) + ph * 7.);
   float sweep = exp(-pow((p.x + p.y * .5 - uSweep) / 52., 2.)) * (1. - w);          /* the light that travels over the letters */
   vec3 colour = base * (.88 + .12 * twinkle); colour = mix(colour, vec3(1.), sweep * .62 + speed * .12);
   float d = size * mix(uDot, 1., w) * (1. + sweep * .14 + speed * .25);
-  float a = alpha * mix(1., .2 + .8 * twinkle, w) * uFade;
+  float a = alpha * mix(1., .2 + .8 * twinkle, w) * uFade * (1. - .55 * gone);
   float additive = clamp(speed * .9 + w, 0., 1.);
   float soft = 0.;
   if (uPass > .5 && uPass < 1.5) {                                                 /* floor reflection */
-    float h = max(-p.y, 0.); p.y = h; float fall = clamp(1. - h / 128., 0., 1.); a *= .36 * fall * fall; d *= 1.35; soft = .75;
+    float h = max(-p.y, 0.); p.y = h; float fall = clamp(1. - h / 128., 0., 1.); a *= .36 * fall * fall * (1. - gone); d *= 1.35; soft = .75;
   } else if (uPass > 1.5 && uPass < 2.5) {                                         /* bloom */
     d = d * 5. + 9.; a *= .05 * (1. - .8 * w); soft = 1.; additive = 1.;
   } else if (uPass > 2.5) {                                                        /* spill on the floor */
-    float h = max(-p.y, 0.); p.y = 2. + h * .10; p.x += sin(ph * 9.) * 14.; d = 66.; a *= .017 * uSpillGain * clamp(1. - h / 330., 0., 1.) * (1. - w); soft = 1.; additive = 1.;
+    float h = max(-p.y, 0.); p.y = 2. + h * .10; p.x += sin(ph * 9.) * 14.; d = 66.; a *= .017 * uSpillGain * clamp(1. - h / 330., 0., 1.) * (1. - w) * (1. - gone); soft = 1.; additive = 1.;
   }
   vec2 px = uOrigin + p * uUnit; float diameter = d * uUnit;
   gl_Position = vec4(px.x / uResolution.x * 2. - 1., 1. - px.y / uResolution.y * 2., 0., 1.);
@@ -66,7 +76,7 @@ void main() {
   gl_FragColor = vec4(vColour.rgb * a, a * (1. - vAdditive));
 }`;
 
-const UNIFORMS = ['uResolution', 'uOrigin', 'uUnit', 'uSweep', 'uPass', 'uFade', 'uDot', 'uMoving', 'uSpillGain', 'uPointerRadius', 'uPointer', 'uPointerTrail',
+const UNIFORMS = ['uResolution', 'uOrigin', 'uUnit', 'uSweep', 'uPass', 'uFade', 'uDot', 'uMoving', 'uSpillGain', 'uPointerRadius', 'uScroll', 'uPointer', 'uPointerTrail',
   'uMode', 'uAge', 'uTime', 'uFly', 'uRamp', 'uEnergy', 'uDir', 'uBurst', 'uBeamX', 'uCentre', 'uBurstCentre'] as const;
 type UniformName = (typeof UNIFORMS)[number];
 const ATTRIBUTES = ['aFrom', 'aTo', 'aCarry', 'aColour0', 'aColour1', 'aSeed'] as const;
@@ -79,6 +89,8 @@ export interface FrameUniforms {
   beamX: number;
   time: number; age: number; moving: boolean;
   fade: number; sweep: number;
+  /** 0..1: how far the hero has scrolled away; the points let go of the name and pour down. */
+  scroll: number;
   pointer: { x: number; y: number; strength: number; trailX: number; trailY: number; vx: number; vy: number; radius: number };
   /** 0..1 strength of the optional passes; 0 skips the pass altogether. */
   bloom: number; reflection: number;
@@ -160,6 +172,7 @@ export class LightRenderer {
     gl.uniform1f(u.uAge, frame.age);
     gl.uniform1f(u.uMoving, frame.moving ? 1 : 0);
     gl.uniform1f(u.uSweep, frame.sweep);
+    gl.uniform1f(u.uScroll, frame.scroll);
     gl.uniform1f(u.uDot, frame.unit < 1.5 ? 1.15 : 1);   // on a 1x screen the dots are too small to resolve, so they close up
     gl.uniform1f(u.uSpillGain, 14000 / n);
     const p = frame.pointer;
