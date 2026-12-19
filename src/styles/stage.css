@@ -189,6 +189,11 @@
 .stars i:first-child { opacity: .22; }
 .stars i:last-child { width: 94%; }
 .stage-meta.is-in .meta-row { animation: meta-row-in .62s var(--ease-out) both; animation-delay: calc(var(--row, 0) * 48ms + var(--delay, 170ms)); }
+/* the tagline arrives word by word, coming into focus */
+.meta-tag .w { display: inline-block; }
+.stage-meta.is-in .meta-row.meta-tag { animation: none; }
+.stage-meta.is-in .meta-tag .w { animation: meta-word-in .8s var(--ease-out) both; animation-delay: calc(var(--delay, 170ms) + 40ms + var(--w, 0) * 42ms); }
+@keyframes meta-word-in { from { opacity: 0; transform: translateY(.5em) rotate(2deg); filter: blur(calc(var(--u) * 6)); } 60% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
 .stage-meta.is-out { animation: meta-out .17s ease-in both; pointer-events: none; }
 /* each line of copy is unmasked from its top edge as it rises */
 @keyframes meta-row-in { from { opacity: 0; transform: translateY(calc(var(--u) * 22)); clip-path: inset(0 -200px 100% -200px); } 55% { opacity: 1; } to { clip-path: inset(-70px -200px -70px -200px); } }
@@ -253,7 +258,7 @@
 /* ---------- load sequence (these classes are only ever set by scripts) ---------- */
 .stage-prelude .stage > :not(.stage-floor) { visibility: hidden; }
 .stage.is-intro-waiting .stage-title .glyph { transform: translateY(108%); }
-.stage.is-intro-waiting .meta-row, .stage.is-intro-waiting .stage-fine, .stage.is-intro-waiting .dock-tip, .stage.is-intro-waiting .dock-count, .stage.is-intro-waiting .dock-keys { opacity: 0; }
+.stage.is-intro-waiting .meta-row, .stage.is-intro-waiting .meta-tag .w, .stage.is-intro-waiting .stage-fine, .stage.is-intro-waiting .dock-tip, .stage.is-intro-waiting .dock-count, .stage.is-intro-waiting .dock-keys { opacity: 0; }
 .dock-count, .dock-keys, .dock-tip { transition: opacity var(--dur-slow) ease; }
 
 /* ---------- performance overlay (?perf) ---------- */
@@ -302,6 +307,7 @@
   .dock-count-number .swap-layer.is-in .swap-inner, .stage-title .swap-layer.is-in .glyph, .stage-meta.is-in .meta-row { animation: stage-fade-in .2s linear both; animation-delay: 0ms; }
   .dock-count-number .swap-layer.is-out .swap-inner, .stage-title .swap-layer.is-out .glyph, .stage-meta.is-out { animation: stage-fade-out .12s linear both; animation-delay: 0ms; }
   .stage-title .swap-layer.is-in .swap-inner { animation: none; }
+  .stage-meta.is-in .meta-tag .w { animation: stage-fade-in .2s linear both; animation-delay: 0ms; }
   .stage-copy, .store-badge, .stage .dock-keys button { transition-duration: .01s; }
   @keyframes stage-fade-in { from { opacity: 0; } }
   @keyframes stage-fade-out { to { opacity: 0; } }
