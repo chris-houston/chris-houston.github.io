@@ -113,9 +113,9 @@
 .phone-glare { position: absolute; inset: 0 -12%; will-change: transform; background: linear-gradient(112deg, rgba(255, 255, 255, .13) 9%, rgba(255, 255, 255, .03) 30%, transparent 39%), linear-gradient(0deg, rgba(0, 0, 0, .10), transparent 30%); }
 /* a band of light that crosses the glass once when a phone comes to the front */
 .phone-glare::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; opacity: 0; transform: translate3d(-140%, 0, 0) skewX(-18deg);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .3) 46%, rgba(255, 255, 255, .07) 62%, transparent); }
-.phone.is-glinting .phone-glare::after { animation: phone-glint 1.05s var(--ease-glide) both; }
-@keyframes phone-glint { from { opacity: 0; transform: translate3d(-140%, 0, 0) skewX(-18deg); } 14% { opacity: 1; } to { opacity: 0; transform: translate3d(430%, 0, 0) skewX(-18deg); } }
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, .13) 26%, rgba(255, 255, 255, .5) 46%, rgba(255, 255, 255, .5) 52%, rgba(0, 0, 0, .1) 72%, transparent); }   /* dark shoulders, so it also reads on a white screen */
+.phone.is-glinting .phone-glare::after { animation: phone-glint .95s cubic-bezier(.45, .05, .55, .95) both; }
+@keyframes phone-glint { from { opacity: 0; transform: translate3d(-140%, 0, 0) skewX(-18deg); } 14% { opacity: 1; } 86% { opacity: 1; } to { opacity: 0; transform: translate3d(360%, 0, 0) skewX(-18deg); } }
 /* shadow: plain black over the whole face multiplies the screen down like unlit glass,
    heavier toward the outer edge, with a faint spill of stage light on the inner rim */
 .phone-dim { position: absolute; inset: 0; border-radius: var(--r); opacity: 0; will-change: opacity;
@@ -250,7 +250,8 @@
 @keyframes glyph-out { to { transform: translateY(108%); } }
 @keyframes title-focus { from { filter: blur(calc(var(--u) * 7)); } to { filter: blur(0); } }
 
-/* ---------- load sequence (these classes are only ever set by the script) ---------- */
+/* ---------- load sequence (these classes are only ever set by scripts) ---------- */
+.stage-prelude .stage > :not(.stage-floor) { visibility: hidden; }
 .stage.is-intro-waiting .stage-title .glyph { transform: translateY(108%); }
 .stage.is-intro-waiting .meta-row, .stage.is-intro-waiting .stage-fine, .stage.is-intro-waiting .dock-tip, .stage.is-intro-waiting .dock-count, .stage.is-intro-waiting .dock-keys { opacity: 0; }
 .dock-count, .dock-keys, .dock-tip { transition: opacity var(--dur-slow) ease; }

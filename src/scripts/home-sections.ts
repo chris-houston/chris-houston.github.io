@@ -105,7 +105,7 @@ function initScroll(page: HTMLElement): void {
 
 /* ---------- the rating counts up, and lands with a few sparks ---------- */
 function initScore(page: HTMLElement): (shown: boolean) => void {
-  const box = page.querySelector<HTMLElement>('[data-score]'), number = box?.querySelector<HTMLElement>('[data-count]');
+  const box = page.querySelector<HTMLElement>('[data-score]'), number = box?.querySelector<HTMLElement>('[data-score-value]');
   const final = number?.textContent ?? '', value = parseFloat(final);
   if (!box || !number || !Number.isFinite(value)) return () => { /* nothing to count */ };
   const decimals = (final.split('.')[1] ?? '').length;

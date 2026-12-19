@@ -19,7 +19,8 @@
 .site-nav > * { position: relative; }
 .site-nav .site-nav-canvas { position: absolute; left: -26px; top: -26px; width: calc(100% + 52px); height: calc(100% + 52px); pointer-events: none; z-index: 2; }
 /* the homepage's opening beat: the header waits in the dark with everything else */
-.stage-intro-dark .site-nav { opacity: 0; transform: translate3d(0, calc(var(--u) * -14), 0); }
+.stage-intro-dark .site-nav, .stage-prelude .site-nav { opacity: 0; transform: translate3d(0, calc(var(--u) * -14), 0); }
+.stage-prelude .site-nav { transition: none; }
 
 .wordmark { display: flex; align-items: center; gap: calc(var(--u) * 13); white-space: nowrap; outline: 0; transition: transform .4s var(--ease-settle); }
 .wordmark:active { transform: scale(.97); transition-duration: var(--dur-press); }

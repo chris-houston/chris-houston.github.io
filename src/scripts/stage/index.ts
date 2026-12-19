@@ -97,7 +97,7 @@ function initStage(): void {
       el: el!, mirrored, screen, splash, launcher, launcherIcon: launcher.firstElementChild as HTMLImageElement, glare: $('.phone-glare', el!)!,
       rise: springs.add(1, 64, 0.62),         // 0 below the floor, 1 standing on it
       pop: springs.add(1, 250, 0.5),          // the splash icon arriving on the glass
-      launch: springs.add(1, 135, 0.88),      // 0 the splash, 1 the app filling the screen
+      launch: springs.add(1, 185, 0.9),      // 0 the splash, 1 the app filling the screen
       launchValue: '', clipValue: '', splashValue: '', glareValue: '',
       shot: shotEl, mirrorShot: $('.phone-shot', mirrored)!,
       dim: $('.phone-dim', el!)!, mirrorDim: $('.phone-dim', mirrored)!,
@@ -450,7 +450,7 @@ function initStage(): void {
         let waiting = false;
         phones.forEach((phone, j) => {
           if (phone.launch.target === 1) return;
-          if (frameNow - gateOpenAt >= (j === 1 ? 40 : j === 0 ? 130 : 200)) {
+          if (frameNow - gateOpenAt >= (j === 1 ? 0 : j === 0 ? 100 : 170)) {
             phone.launch.target = 1;
             if (j === 1) { ripple(); setTimeout(() => { if (!armed) glint(1); }, 520); }
           } else waiting = true;
@@ -514,7 +514,7 @@ function initStage(): void {
         phone.launcher.style.opacity = cut < 0 ? '0' : launchValue.slice(0, cut);
         if (cut >= 0) phone.launcher.style.transform = launchValue.slice(cut + 1);
       }
-      if (phone.splashValue !== splashValue) { phone.splashValue = splashValue; phone.splash.style.opacity = splashValue; phone.splash.style.visibility = splashValue === '0' ? 'hidden' : 'visible'; }
+      if (phone.splashValue !== splashValue) { phone.splashValue = splashValue; phone.splash.style.opacity = splashValue; phone.splash.style.display = splashValue === '0' ? 'none' : ''; }   // gone entirely when unused, so its waiting pulse costs nothing
       // the highlight on the glass leans with the light
       const glareValue = fx >= 1 ? fixed2((tiltX.value * 6 + swing.value * 3) * (1 - a1 * 0.5)) : '0.00';
       if (phone.glareValue !== glareValue) { phone.glareValue = glareValue; phone.glare.style.transform = `translate3d(${glareValue}%,0,0)`; }
@@ -811,6 +811,7 @@ function initStage(): void {
   document.fonts?.ready.then(refit);
   onScroll();
   if (reducedMotion) render(); else startIntro();
+  root.classList.remove('stage-prelude');     // the inline script in StageHero held the stage dark until now
   setTimeout(() => stage.classList.remove('is-intro-waiting'), 4000);   // never leave the copy hidden
   stage.dataset.ready = 'true';
 

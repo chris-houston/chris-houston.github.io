@@ -23,6 +23,18 @@ const titleStyle = `font-size:calc(var(--nu) * ${ssrFit.size});--line-width:${ss
 // the phones are painted back to front: left, right, then the centre one on top
 const order = [0, 2, 1] as const;
 ---
+<script is:inline>
+  /* Before first paint: where the load sequence will run, hold the stage dark so the finished hero never
+     flashes ahead of it. scripts/stage lifts this as it starts; the timer lifts it if that script never arrives. */
+  (function () {
+    try {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var root = document.documentElement;
+      root.classList.add('stage-prelude');
+      setTimeout(function () { root.classList.remove('stage-prelude'); }, 2500);
+    } catch (error) { /* the hero is already complete */ }
+  })();
+</script>
 <section class="stage" id="stage" data-stage style={`--rgb:${rgb}`} aria-label="Featured app">
   <div class="stage-lights" aria-hidden="true"><div class="stage-breath">
     <div class="light-set a"><i class="light-cone"></i><i class="light-halo"></i></div>

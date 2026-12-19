@@ -20,7 +20,7 @@ const { score, count, store, checked } = dailyLlamaRating;
       <h2 id="lead-heading" data-lit>{app.name}</h2>
     </div>
     <div class="lead-score" data-score>
-      <b data-count>{score}</b>
+      <b data-score-value>{score}</b>
       <div><Fragment set:html={STARS_HTML} /><span>{count} ratings<br />on the {store}<small>Checked {checked}</small></span></div>
     </div>
   </header>
