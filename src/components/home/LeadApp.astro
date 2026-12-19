@@ -1,0 +1,41 @@
+---
+/** The Daily Llama feature band. The rating and the "unofficial companion" line belong to
+    Daily Llama only and stay together with it. */
+import Phone from './Phone.astro';
+import { dailyLlama } from '../../data/apps';
+import { appPreviews } from '../../data/app-previews';
+import { appStage, dailyLlamaRating } from '../../data/app-stage';
+import { STARS_HTML, storeBadgesHtml } from '../../lib/stage-markup';
+const app = dailyLlama;
+const stage = appStage[app.slug];
+const screens = stage.screens;
+const classes = ['', 'is-centre', ''];
+const { score, count, store, checked } = dailyLlamaRating;
+---
+<section class="home-section lead-app" id="daily-llama" aria-labelledby="lead-heading" style={`--rgb:${stage.rgb.join(',')}`}>
+  <div class="lead-beam" aria-hidden="true"></div>
+  <header class="lead-head">
+    <div>
+      <p class="lead-kick" data-reveal><span class="chip"><img src={app.icon} alt="" width="22" height="22" />Lead app</span><span class="meta-cat">{stage.kind}</span></p>
+      <h2 id="lead-heading" data-reveal>{app.name}</h2>
+    </div>
+    <div class="lead-score" data-reveal>
+      <b>{score}</b>
+      <div><Fragment set:html={STARS_HTML} /><span>{count} ratings<br />on the {store}<small>Checked {checked}</small></span></div>
+    </div>
+  </header>
+  <div class="lead-body">
+    <div class="lead-copy">
+      <p class="lead-text" data-reveal>{app.description}</p>
+      <ul class="lead-features" data-reveal>{app.features.map(feature => <li>{feature}</li>)}</ul>
+      <div class="meta-cta" data-reveal set:html={storeBadgesHtml(app)}></div>
+      <p class="lead-fine" data-reveal>Daily Llama is an unofficial companion app and is not affiliated with Epic Games. <a href={`/apps/${app.slug}/`}>More about Daily Llama</a></p>
+    </div>
+    <div class="lead-stage" data-reveal>
+      <div class="lead-row">{screens.map((screen, i) => <Phone app={app} screen={screen} class={classes[i]} />)}</div>
+      <div class="lead-row is-mirror" aria-hidden="true">{screens.map((screen, i) => <Phone app={app} screen={screen} class={classes[i]} decorative />)}</div>
+      <i class="lead-floor" aria-hidden="true"></i>
+      <ul class="lead-captions">{screens.map(screen => <li>{appPreviews[app.slug][screen.preview - 1].label}</li>)}</ul>
+    </div>
+  </div>
+</section>

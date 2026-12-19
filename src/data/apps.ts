@@ -123,11 +123,3 @@ export const apps: App[] = [
 ];
 
 export const dailyLlama = apps[0];
-export const featuredApps = ['unblock-me-colors', 'idle-harvest', 'i-dont-care'].map(slug => apps.find(app => app.slug === slug)!);
-
-export const llamaScreens = [
-  { id: 'item-shop', label: 'The item shop', text: 'See what’s in store.', alt: 'Daily Llama item shop preview showing Fortnite cosmetics and prices.' },
-  { id: 'cosmetics', label: 'Cosmetic library', text: 'Find your next favorite.', alt: 'Daily Llama cosmetic library preview showing a collection of Fortnite outfits.' },
-  { id: 'player-stats', label: 'Player stats', text: 'Keep an eye on your game.', alt: 'Daily Llama player statistics preview.' },
-  { id: 'map', label: 'The map', text: 'Pick your next landing spot.', alt: 'Daily Llama map preview showing island locations.' },
-];
