@@ -22,22 +22,55 @@ npm run preview
 
 ## Content and design
 
+The site is dark, sans-serif only, and shares one header, footer, palette and pair of typefaces across every page.
+
+### Shared foundation
+
+- `src/styles/tokens.css` is the single source of design tokens: colours, type, spacing, radii and motion. `src/styles/base.css` holds the `@font-face` rules and reset.
+- `src/layouts/SiteLayout.astro` wraps every page with `SiteHeader.astro` and `SiteFooter.astro`. `variant="stage"` is the homepage; the default `variant="page"` adds `src/styles/pages.css` spacing for the inner pages.
+- `src/components/SiteHeader.astro`, `Wordmark.astro` and `src/scripts/header.ts` are the page header: the H mark drawn from 13 points, the wordmark, section links and the “All 13 apps” control. It is generic and identical on every page; it never reflects which app is selected on the homepage.
+- Fonts are self-hosted in `public/fonts/` with their OFL licence texts: Archivo (condensed black, display) and Instrument Sans (variable 400 to 700, text). Both use `font-display: swap`; the layout preloads them.
+
+### Homepage
+
+- `src/pages/index.astro` composes the homepage from `src/components/home/`: `StageHero.astro` (the stage), `AllApps.astro` (all 13 apps in three shelves), `LeadApp.astro` (Daily Llama feature) and `AboutContact.astro`. Styles are `src/styles/stage.css` and `src/styles/home.css`.
+- The hero is server-rendered complete for Daily Llama, with a real `<h1>`, and works without JavaScript: the shelf icons and app lists are links to the app pages.
+- `src/scripts/stage/` switches apps in place (shelf icons, previous/next buttons, arrow keys, and the lists below the hero) with a small spring engine. `src/lib/stage-markup.ts` builds the hero markup for both the server render and the script, so the two cannot drift.
+- `src/scripts/light/` draws the app name as points of light with WebGL. It is loaded after first paint, waits for the display font before sampling the letters, and cross-fades over the text title. All per-point motion runs in the vertex shader; buffers are uploaded only when the name changes. It stops drawing when the name is at rest, off screen, or the tab is hidden, and falls back to the text title if the WebGL context is lost.
+
+### Data
+
 - `src/data/apps.ts` holds the app names, descriptions, categories, icon paths, store URLs, and policy links.
-- `src/pages/index.astro` is the homepage, with an interactive app showcase and category directory.
-- `src/components/AppPlayground.astro` presents all 13 apps as a spatial icon picker. Daily Llama is selected initially. Selecting an icon updates the real artwork, app description, and store links. Arrow/Home/End keys and previous/next buttons also browse the collection. All 13 icons pop into place in a staggered, spring-like sequence when the homepage opens, then float around the enlarged selected icon. The entrance and ongoing motion use separate elements so hovering and app selection remain responsive. Ambient movement and pointer depth respect reduced-motion preferences, and offscreen animation pauses automatically. There is no visible pause control. Without JavaScript, the icons link directly to app pages.
-- `src/components/Brand.astro` defines the text-only Houston Apps wordmark.
-- `src/components/StoreLinks.astro` uses the existing App Store badge and a complete Google Play download badge, with their original artwork and proportions.
-- `src/components/ScreenshotGallery.astro` renders every app’s full preview set in a static grid on its detail page. All images are visible without tabs, clicking, or JavaScript; images retain their original proportions. `app-detail.css` styles the app header, download panel, features, and support links.
-- `src/components/SelectedAppGallery.astro` shows the selected app’s previews in a swipeable strip, with an accessible image viewer and keyboard navigation. Changing apps brings the cards in with a short, staggered fade and lift. Entrances wait until the screenshots enter the viewport, cancel cleanly when selecting another app, and respect reduced-motion settings.
 - `src/data/app-previews.ts` holds 40 official previews across all 13 apps; `docs/app-preview-sources.json` records their store sources.
-- `src/pages/apps/` contains the collection and generated app pages. The collection uses `CollectionCard.astro` and `collection.css` for an artwork-led storefront, with a larger Daily Llama feature, Idle Hobo near the top, category counts, platform filters, and shareable filter URLs. Icons and screenshot artwork are spaced apart, with no overlapping images. Every app appears once; without JavaScript, the full collection and all app links remain available.
+- `src/data/app-stage.ts` holds what the homepage stage adds per app: light colour, three short feature labels, how the name breaks into lines, and which three previews go in the phones and how each is cropped. It also holds Daily Llama’s US App Store rating snapshot, used by the homepage and `src/components/AppRating.astro`. Recheck the rating and count before updating the copy and verification date.
+- `src/data/app-themes.ts` holds the muted per-app colours used on the collection and app pages.
+
+### Performance tiers
+
+The name made of light picks a quality tier and adjusts it while running (`src/scripts/light/tiers.ts`, `governor.ts`):
+
+| Tier | Points | Pixel ratio cap | Bloom | Reflection | Dust |
+| --- | --- | --- | --- | --- | --- |
+| `ultra` | 14,000 | 2 | yes | yes | full |
+| `high` | 10,000 | 2 | yes | yes | full |
+| `medium` | 6,500 | 1.5 | no | yes | half |
+| `low` | 3,600 | 1.5 | no | no | none |
+| `static` | none: the text title, no WebGL | | | | |
+
+- The starting tier comes from capability hints only (reduced-motion preference, WebGL support, Save-Data, device memory, CPU cores, viewport pixels, coarse pointer and small viewport). No browser or device names are read. Reduced motion and missing WebGL always give `static`.
+- While the name animates, a governor watches frame times. A 90th-percentile frame over 22 ms for one second steps down a tier and that tier is not tried again; four smooth seconds allow one step up. If even `low` runs under 20 frames per second, it switches to `static`. The result is remembered for the browser session.
+- Add `?perf` to the homepage URL for an overlay showing tier, point count, frame rate and pixel ratio. Add `?tier=ultra|high|medium|low|static` to force a tier, which also switches the governor off.
+
+### Other pages
+
+- `src/pages/apps/` contains the collection and generated app pages. The collection uses `CollectionCard.astro` and `collection.css` for an artwork-led storefront, with a larger Daily Llama feature, Idle Hobo near the top, category counts, platform filters, and shareable filter URLs. Every app appears once; without JavaScript, the full collection and all app links remain available.
+- `src/components/ScreenshotGallery.astro` renders every app’s full preview set in a static grid on its detail page. All images are visible without tabs, clicking, or JavaScript; images retain their original proportions. `app-detail.css` styles the app header, download panel, features, and support links.
+- `src/components/StoreLinks.astro` uses the existing App Store badge and a complete Google Play download badge, with their original artwork and proportions.
 - `src/pages/support.astro` provides app-specific email links and a policy directory. It does not submit forms or collect information on the site.
-- `src/styles/global.css` defines shared styles; `src/styles/playground.css` defines the responsive homepage scene.
-- `src/components/AppRating.astro` contains Daily Llama’s US App Store rating snapshot. Recheck the rating and count before updating the copy and verification date.
 - `public/` contains static files. Everything in this directory is publicly served.
 - `docs/asset-sources.json` records the official screenshot sources and copy verification notes.
 
-Screenshots are official App Store and Google Play promotional previews, optimized to WebP. Artwork uses the original app icons and store previews, with the complete screenshots shown on every detail page. It does not simulate app functionality or live item-shop data. Fonts are self-hosted; their OFL licenses are in `public/fonts/`.
+Screenshots are official App Store and Google Play promotional previews, optimized to WebP. Artwork uses the original app icons and store previews, with the complete screenshots shown on every detail page. It does not simulate app functionality or live item-shop data.
 
 ## GitHub Pages launch
 
