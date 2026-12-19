@@ -31,7 +31,21 @@ img { display: block; max-width: 100%; height: auto; }
 svg { flex-shrink: 0; }
 [hidden] { display: none !important; }
 ::selection { background: var(--c-accent); color: var(--c-on-accent); }
-:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 4px; animation: focus-in .28s var(--ease-out); }
+@keyframes focus-in { from { outline-offset: 12px; outline-color: transparent; } }
+
+/* Tactile controls (scripts/tactile.ts): a control leans toward the pointer by --mx/--my, lifts by --lift on
+   hover and gives by --press when pressed. One transform, eased with the shared settle curve. */
+.store-badge, .contact-support, .site-nav .site-nav-all { position: relative; overflow: hidden;
+  transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) + var(--lift, 0px)), 0) scale(var(--press, 1)); }
+.store-badge:active, .contact-support:active, .site-nav .site-nav-all:active { --press: .955; }
+/* a band of light crosses the control once as the pointer arrives */
+.store-badge::after, .contact-support::after, .site-nav .site-nav-all::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60%; pointer-events: none; opacity: 0;
+  transform: translate3d(-130%, 0, 0) skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .2) 50%, transparent); }
+@media (hover: hover) {
+  .store-badge:hover::after, .contact-support:hover::after, .site-nav .site-nav-all:hover::after { animation: control-sheen .75s var(--ease-glide) both; }
+}
+@keyframes control-sheen { from { opacity: 1; transform: translate3d(-130%, 0, 0) skewX(-20deg); } to { opacity: 1; transform: translate3d(300%, 0, 0) skewX(-20deg); } }
 main:focus { outline: 0; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -40,4 +54,6 @@ main:focus { outline: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  :focus-visible { animation: none; }
+  .store-badge::after, .contact-support::after, .site-nav .site-nav-all::after { display: none; }
 }

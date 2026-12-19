@@ -10,6 +10,7 @@
  * stage. Its light is the brand's fixed warm white. The loop only runs while something is
  * moving; without this script the header is plain links.
  */
+import './tactile';
 import { apps } from '../data/apps';
 import { appStage, type Rgb } from '../data/app-stage';
 
@@ -290,4 +291,13 @@ function initHeader(): void {
   wake(1600);
 }
 
+/** The footer (also the same on every page) lights up as it comes into view, and dims again when it leaves. */
+function initFooter(): void {
+  const footer = document.querySelector<HTMLElement>('.site-footer');
+  if (!footer || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  footer.classList.add('is-waiting');
+  new IntersectionObserver(entries => footer.classList.toggle('is-lit', entries[entries.length - 1].isIntersecting), { threshold: 0.35 }).observe(footer);
+}
+
 initHeader();
+initFooter();
