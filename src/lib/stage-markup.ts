@@ -90,7 +90,7 @@ export function metaHtml(app: App): string {
   const stage = appStage[app.slug];
   const row = (index: number) => `style="--row:${index}"`;
   return `<div class="meta-row meta-kick" ${row(0)}><span class="chip"><img src="${app.icon}" alt="" width="22" height="22">${escapeHtml(stage?.kind ?? app.category)}</span><span class="meta-cat">${escapeHtml(app.category)}</span></div>` +
-    `<p class="meta-row meta-tag" ${row(1)}>${escapeHtml(app.tagline)}</p>` +
+    `<p class="meta-row meta-tag" ${row(1)}>${escapeHtml(app.tagline).split(' ').map((word, i) => `<span class="w" style="--w:${i}">${word}</span>`).join(' ')}</p>` +
     `<p class="meta-row meta-desc" ${row(2)}>${escapeHtml(firstSentence(app.description))}</p>` +
     `<ul class="meta-row meta-feats" ${row(3)}>${(stage?.short ?? []).map(label => `<li>${escapeHtml(label)}</li>`).join('')}</ul>` +
     `<div class="meta-row meta-cta" ${row(4)}>${storeBadgesHtml(app)}${app.slug === 'daily-llama' ? ratingHtml() : ''}</div>`;

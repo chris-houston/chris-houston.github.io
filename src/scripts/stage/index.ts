@@ -67,6 +67,8 @@ function initStage(): void {
       shot: $('.phone-shot', el!)!, mirrorShot: $('.phone-shot', mirrored)!,
       dim: $('.phone-dim', el!)!, mirrorDim: $('.phone-dim', mirrored)!,
       off: $('.phone-off', el!)!, mirrorOff: $('.phone-off', mirrored)!,
+      launchIcon: $<HTMLImageElement>('.launch-icon', el!), mirrorLaunchIcon: $<HTMLImageElement>('.launch-icon', mirrored),
+      bootToken: 0, glare: '',
       place: springs.add(j - 1, 105, 0.74),   // place on the carousel: -1 left, 0 centre, 1 right
       fan: springs.add(1, 120, 0.5),          // 0 stacked behind the centre phone, 1 fanned out
       lit: springs.add(1, 80, 1),             // screen on
@@ -82,6 +84,7 @@ function initStage(): void {
   const spin = springs.add(0, 125, 0.68);    // half-turns; the screens swap at each x.5
   let spinGoal = 0, lastHalfTurn = 0;
   const beam = springs.add(1, 44, 1), pool = springs.add(1, 40, 1), mix = springs.add(0, 36, 1);
+  const rise = springs.add(1, 70, 0.78);     // the phones coming up out of the dark at load
   const tiltX = springs.add(0, 26, 1), tiltY = springs.add(0, 26, 1);
   const indicator = springs.add(0, 190, 0.66), tipX = springs.add(0, 420, 1), magnify = springs.add(0, 300, 1);
   const iconScale = icons.map(() => springs.add(1, 430, 0.85));
@@ -136,6 +139,67 @@ function initStage(): void {
   /** The apps a visitor is most likely to reach next; everything once they touch the shelf. */
   const preloadNeighbours = (reach = 2) => { for (let d = 1; d <= reach; d++) { preload(current + d); preload(current - d); } };
   const preloadAll = () => { for (let i = 0; i < COUNT; i++) preload(i); };
+
+  /* ---------- launching: a phone "opens" its app the way a phone does ----------
+     The screen wakes into the app's colour with its icon, holds until the screenshot is
+     decoded (so a screen is never blank), then the icon zooms through the glass into the app.
+     Everything here is CSS animation on transform and opacity, started by two classes. */
+  const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+  function boot(phone: (typeof phones)[number], index: number, hold: number): void {
+    const token = ++phone.bootToken;
+    const els = [phone.el, phone.mirrored];
+    const rgb = rgbOf(index).join(','), icon = apps[index].icon;
+    for (const icn of [phone.launchIcon, phone.mirrorLaunchIcon]) if (icn && icn.getAttribute('src') !== icon) icn.src = icon;
+    els.forEach(el => {
+      el.style.setProperty('--launch-rgb', rgb);
+      el.classList.remove('is-booting', 'is-opening');
+    });
+    void phone.el.offsetWidth;                                   // restart the animations
+    els.forEach(el => el.classList.add('is-booting'));
+    const images = Array.from(phone.shot.querySelectorAll('img'));
+    const decoded = Promise.all(images.map(img => (img.decode ? img.decode().catch(() => undefined) : undefined)));
+    void Promise.race([Promise.all([decoded, delay(hold)]), delay(2600)]).then(() => {
+      if (phone.bootToken !== token) return;
+      els.forEach(el => { el.classList.remove('is-booting'); el.classList.add('is-opening'); });
+      setTimeout(() => { if (phone.bootToken === token) els.forEach(el => el.classList.remove('is-opening')); }, 950);
+    });
+  }
+  /** Shows the screenshots at once, with no launch (reduced motion, skipped intro). */
+  function unboot(phone: (typeof phones)[number]): void {
+    phone.bootToken++;
+    [phone.el, phone.mirrored].forEach(el => el.classList.remove('is-booting', 'is-opening'));
+  }
+  const centrePhone = () => phones.find(phone => Math.abs(wrap(phone.place.target)) < 0.5) ?? phones[1];
+
+  /** The chosen app's icon lifts off the shelf and flies into the centre phone. */
+  let lastFlight = 0;
+  function launchFromDock(index: number): void {
+    const now = performance.now();
+    const quick = now - lastFlight < 380;
+    lastFlight = now;
+    const icon = icons[index];
+    icon.classList.remove('is-tapped'); void icon.offsetWidth; icon.classList.add('is-tapped');
+    if (reducedMotion || compact || quick || !heroVisible || scrolled > 0.3) return;
+    const screen = $('.phone-screen', centrePhone().el);
+    if (!screen) return;
+    const from = icon.getBoundingClientRect(), to = screen.getBoundingClientRect();
+    if (!from.width || !to.width) return;
+    const ghost = document.createElement('img');
+    ghost.className = 'dock-flight';
+    ghost.src = apps[index].icon; ghost.alt = ''; ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;--c:${rgbOf(index).join(',')}`;
+    document.body.appendChild(ghost);
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height * 0.47 - (from.top + from.height / 2);
+    const scale = (to.width * 0.3) / from.width;
+    const animation = ghost.animate([
+      { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 },
+      { transform: `translate3d(${dx * 0.28}px,${dy * 0.7}px,0) scale(${lerp(1, scale, 0.5)}) rotate(${dx > 0 ? 8 : -8}deg)`, opacity: 1, offset: 0.45 },
+      { transform: `translate3d(${dx * 0.9}px,${dy * 1.02}px,0) scale(${scale * 0.96})`, opacity: 0.9, offset: 0.84 },
+      { transform: `translate3d(${dx}px,${dy}px,0) scale(${scale * 1.6})`, opacity: 0 },
+    ], { duration: 720, easing: 'cubic-bezier(.5,0,.25,1)' });
+    animation.onfinish = animation.oncancel = () => ghost.remove();
+  }
 
   /* ---------- light ---------- */
   function paintSets(which: 'a' | 'b', rgb: readonly number[]): void {
@@ -288,11 +352,14 @@ function initStage(): void {
     const halfTurn = Math.round(spin.value);
     if (halfTurn !== lastHalfTurn) {
       lastHalfTurn = halfTurn;
-      if (shown !== current) { shown = current; setScreens(current); }
+      if (shown !== current) {
+        shown = current; setScreens(current);
+        if (!reducedMotion) phones.forEach(phone => boot(phone, current, phone === centrePhone() ? 300 : 420));
+      }
     }
   }
 
-  let lastTitleShift = '', lastCopyOpacity = '';
+  let lastTitleShift = '', lastCopyOpacity = '', lastPresence = '';
   function render(): void {
     const u = unit, ru = rigUnit;
     const spread = 244 * ru, away = reducedMotion || compact ? 0 : scrolled;
@@ -310,9 +377,12 @@ function initStage(): void {
       z += 125 * h; dim *= 1 - 0.92 * h; rotateY *= 1 - 0.22 * h; x += s * 14 * ru * h;
       const tx = lerp(s * 12 * ru * a1, x, fan);
       const tz = lerp(40 - 80 * a1, z, fan) * ru;
-      const ty = -18 * ru * lift - 6 * ru * h;
+      const ty = -18 * ru * lift - 6 * ru * h + (1 - rise.value) * 70 * ru;
       const transform = `translate3d(${fixed2(tx)}px,${fixed2(ty)}px,${fixed2(tz)}px) rotateY(${fixed2(rotateY * fan + turn * 180)}deg) scale(${(1 - 0.045 * lift).toFixed(4)})`;
       phone.el.style.transform = transform; phone.mirrored.style.transform = transform;
+      // the reflection on the glass slides with the phone's angle and with the pointer
+      const glare = clamp(tiltX.value * 0.8 + (rotateY * fan + turn * 180) / 40, -2.5, 2.5).toFixed(2);
+      if (glare !== phone.glare) { phone.glare = glare; phone.el.style.setProperty('--gx', glare); }
       const dimValue = clamp(lerp(a1 * 0.96, dim, fanC) + dark * 0.85 * (1 - a1), 0, 1).toFixed(3);
       if (phone.dimValue !== dimValue) { phone.dimValue = dimValue; phone.dim.style.opacity = dimValue; phone.mirrorDim.style.opacity = dimValue; }
       const offValue = (1 - clamp(phone.lit.value, 0, 1)).toFixed(3);
@@ -323,6 +393,10 @@ function initStage(): void {
       if (isSide !== phone.isSide) { phone.isSide = isSide; phone.el.classList.toggle('is-side', isSide); }
       if (j !== 1) sideFan += fanC / 2;
     });
+
+    // until the lamp strikes, the phones are in the dark: no silhouette waiting on a black stage
+    const presence = clamp(rise.value * 1.8, 0, 1).toFixed(3);
+    if (presence !== lastPresence) { lastPresence = presence; rig!.style.opacity = presence === '1.000' ? '' : presence; mirrorWorld.style.opacity = rig!.style.opacity; }
 
     const worldTransform = `translate3d(0,${fixed2(away * 70 * ru)}px,0) rotateX(${fixed2(-tiltY.value * 2.2 * (1 - away))}deg) rotateY(${fixed2(tiltX.value * 4.5 * (1 - away))}deg)`;
     world!.style.transform = worldTransform; mirrorWorld.style.transform = worldTransform;
@@ -412,6 +486,7 @@ function initStage(): void {
     beam.set(0); pool.set(0);
     phones.forEach(phone => { phone.fan.set(0); phone.lit.set(0); });
     arrival.forEach(spring => spring.set(0));
+    rise.set(0);
     render();
     wake();
   }
@@ -421,16 +496,21 @@ function initStage(): void {
     $$('.stage-title .swap-layer').forEach(layer => { layer.classList.add('is-in'); layer.style.setProperty('--delay', '0ms'); });
     $$('.stage-meta', copy!).forEach(meta => { meta.classList.add('is-in'); meta.style.setProperty('--delay', '260ms'); });
   }
-  // the collection lands first, one icon after another; then the light, then the phones, then the words
+  // the collection lands first, one icon after another; then the stage light strikes (a flicker,
+  // like a real lamp), the phones rise into it and wake one by one, then the words
   function introTimeline(now: number): void {
     const t = now - introStart;
     if (introStep < 1 && t >= 40) { introStep = 1; root.classList.remove('stage-intro-dark'); }
     arrival.forEach((spring, i) => { if (!spring.target && t >= 90 + i * 42) spring.target = 1; });
-    if (introStep < 2 && t >= 520) { introStep = 2; beam.target = 1; light?.fall(); }
-    if (introStep < 3 && t >= 780) { introStep = 3; fanOpen = true; }
-    if (introStep < 4 && t >= 900) { introStep = 4; phones[1].lit.target = 1; }
-    if (introStep < 5 && t >= 980) { introStep = 5; phones[0].lit.target = 1; phones[2].lit.target = 1; pool.target = 1; revealCopy(true); light?.form(); }
-    if (introStep === 5 && t >= 2100) intro = false;
+    if (introStep < 2 && t >= 430) { introStep = 2; beam.set(0.72); rise.target = 1; light?.fall(); stage!.classList.add('is-struck'); }
+    if (introStep < 3 && t >= 490) { introStep = 3; beam.set(0.12); }
+    if (introStep < 4 && t >= 560) { introStep = 4; beam.set(0.9); }
+    if (introStep < 5 && t >= 610) { introStep = 5; beam.set(0.45); beam.target = 1; }
+    if (introStep < 6 && t >= 700) { introStep = 6; phones[1].lit.set(1); boot(phones[1], current, 480); }
+    if (introStep < 7 && t >= 780) { introStep = 7; fanOpen = true; }
+    if (introStep < 8 && t >= 880) { introStep = 8; phones[0].lit.set(1); phones[2].lit.set(1); boot(phones[0], current, 520); boot(phones[2], current, 600); pool.target = 1; }
+    if (introStep < 9 && t >= 1000) { introStep = 9; revealCopy(true); light?.form(); }
+    if (introStep === 9 && t >= 2300) { intro = false; stage!.classList.remove('is-struck'); }
   }
   /** Any deliberate input skips what is left of the load sequence. */
   function endIntro(): void {
@@ -440,8 +520,11 @@ function initStage(): void {
     beam.target = 1; pool.target = 1; beam.snap(); pool.snap();
     arrival.forEach(spring => { spring.target = 1; if (spring.value < 0.7) spring.set(1); });
     phones.forEach(phone => { phone.lit.set(1); phone.fan.target = 1; if (phone.fan.value < 0.6) { phone.fan.value = 1; phone.fan.velocity = 0; } });
-    if (introStep < 5) revealCopy(false);
-    introStep = 5;
+    rise.target = 1; if (rise.value < 0.6) rise.set(1);
+    phones.forEach(phone => { if (phone.el.classList.contains('is-booting')) unboot(phone); });
+    stage!.classList.remove('is-struck');
+    if (introStep < 9) revealCopy(false);
+    introStep = 9;
     light?.finish();
     wake();
   }
@@ -459,6 +542,7 @@ function initStage(): void {
     const now = performance.now();
     if (event.repeat && now - lastKey < 110) return;   // a held key steps at a readable pace
     lastKey = now;
+    if (!event.repeat) launchFromDock((current + dir + COUNT) % COUNT);
     select(current + dir, dir);
   });
   stage.addEventListener('pointerdown', endIntro);
@@ -467,7 +551,7 @@ function initStage(): void {
   keys.hidden = false;
   $$<HTMLButtonElement>('[data-step]', keys).forEach(button => {
     const dir = Number(button.dataset.step);
-    button.addEventListener('click', () => select(current + dir, dir));
+    button.addEventListener('click', () => { launchFromDock((current + dir + COUNT) % COUNT); select(current + dir, dir); });
   });
 
   const plainClick = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -475,7 +559,7 @@ function initStage(): void {
   const hideTip = () => { tipIndex = -1; tip.textContent = apps[current].name; };
   icons.forEach((icon, i) => {
     // each icon is a real link to the app's page; a plain click puts the app on stage instead
-    icon.addEventListener('click', event => { if (!plainClick(event)) return; event.preventDefault(); select(i); });
+    icon.addEventListener('click', event => { if (!plainClick(event)) return; event.preventDefault(); if (i !== current) launchFromDock(i); select(i); });
     icon.addEventListener('focus', () => {
       if (pointerInDock || !icon.matches(':focus-visible')) return;
       dockX = iconBase[i]; magnify.target = 1; showTip(i); wake();
@@ -549,7 +633,7 @@ function initStage(): void {
       if (!light) return;
       // catch up with whatever the load sequence has already done
       if (!intro) light.finish();
-      else if (introStep >= 5) light.form();
+      else if (introStep >= 9) light.form();
       else if (introStep >= 2) light.fall();
     }).catch(() => { /* the text title is already on screen */ });
   }

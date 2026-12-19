@@ -16,9 +16,9 @@ const summary = `${say(count('Games'), true)} games, ${say(count('Everyday'))} e
 ---
 <section class="home-section all-apps" id="apps" aria-labelledby="apps-heading" data-all-apps>
   <i class="all-apps-glow" aria-hidden="true"></i>
-  <header class="section-head" data-reveal>
-    <h2 id="apps-heading">All {apps.length} apps</h2>
-    <p>{summary}</p>
+  <header class="section-head">
+    <h2 id="apps-heading" data-reveal>All {apps.length} apps</h2>
+    <p data-reveal>{summary}</p>
   </header>
   {shelves.map(shelf => (
     <div class="app-shelf" data-reveal>

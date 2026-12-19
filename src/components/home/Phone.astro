@@ -1,11 +1,13 @@
 ---
 /**
  * One drawn phone showing a region of an app's store preview. `depth` adds the back, the
- * stacked edge slices and the side walls that give the stage phones thickness in 3D.
+ * stacked edge slices and the side walls that give the stage phones thickness in 3D, plus the
+ * launch screen (the app's colour and icon) the stage shows while an app "opens" on the phone.
  */
 import type { App } from '../../data/apps';
 import { appPreviews } from '../../data/app-previews';
 import type { StageScreen } from '../../data/app-stage';
+import { appStage } from '../../data/app-stage';
 import { shotHtml } from '../../lib/stage-markup';
 interface Props { app: App; screen: StageScreen; class?: string; depth?: boolean; decorative?: boolean; position?: number; }
 const { app, screen, class: className, depth = false, decorative = false, position } = Astro.props;
@@ -21,6 +23,7 @@ const edges = Array.from({ length: EDGE_SLICES }, (_, i) => -(EDGE_SLICES - i) /
   </>}
   <div class="phone-body"><div class="phone-bezel"><div class="phone-screen">
     <i class="phone-shot" set:html={shotHtml(app, appPreviews[app.slug], screen, decorative)}></i>
+    {depth && <i class="phone-launch" style={`--launch-rgb:${appStage[app.slug].rgb.join(',')}`}><img class="launch-icon" src={app.icon} alt="" width="80" height="80" draggable="false" /></i>}
     <i class="phone-off"></i><i class="phone-island"></i><i class="phone-glare"></i>
   </div></div></div>
   <i class="phone-dim"></i>

@@ -5,7 +5,7 @@ import { apps } from '../../data/apps';
   <div class="about-copy">
     <h2 id="about-heading" data-reveal>Hi, I’m<br />Chris Houston.</h2>
     <p data-reveal>I design and build mobile games, everyday tools and companion apps, independently.</p>
-    <ul class="about-icons" aria-hidden="true" data-reveal>{apps.map(app => <li><img src={app.icon} alt="" width="34" height="34" loading="lazy" /></li>)}</ul>
+    <ul class="about-icons" aria-hidden="true" data-reveal>{apps.map((app, k) => <li style={`--k:${k}`}><img src={app.icon} alt="" width="34" height="34" loading="lazy" /></li>)}</ul>
   </div>
   <div class="contact-card" id="contact" data-reveal>
     <h3>Contact</h3>
