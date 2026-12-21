@@ -696,7 +696,10 @@ function initStage(): void {
     const now = performance.now();
     if (event.repeat && now - lastKey < 110) return;   // a held key steps at a readable pace
     lastKey = now;
+    const inDock = icons.includes(document.activeElement as HTMLAnchorElement);
     select(current + dir, dir);
+    // keyboard focus that is already on a shelf icon follows the app; focus anywhere else is left alone
+    if (inDock) icons[current].focus({ preventScroll: true });
   });
   stage.addEventListener('pointerdown', endIntro);
   stage.addEventListener('wheel', endIntro, { passive: true });
