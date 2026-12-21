@@ -183,7 +183,7 @@
 .has-picker .panel-links { flex-wrap: wrap; gap: calc(var(--u) * 8) calc(var(--u) * 28); width: auto; margin-top: calc(var(--u) * 26); color: var(--c-ink); }
 .has-picker .panel-about { display: inline; }
 
-/* The contact form (only in the page when a Web3Forms key is set, only shown once its script runs:
+/* The contact form (only in the page when a form endpoint is set, only shown once its script runs:
    .has-form). The chosen app's name, guidance and links keep the left; the form stands to the right.
    Fields are lines to write on, not boxes: a label, the text, a hairline under it. */
 .pick-other, .support-write, .support-apps li[data-general], .form-trap { display: none; }

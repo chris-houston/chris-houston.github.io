@@ -3,15 +3,15 @@
  * Support: pick the app it is about, then email. The markup is the whole page without JavaScript:
  * the address, what to put in the message, and every app with its email link and policies.
  * src/scripts/support.ts turns that list into the picker (one app's details at a time).
- * With a Web3Forms key in src/data/site.ts the chosen app's details also carry a contact form
- * (one form for every app, so a draft survives a change of app); without a key none of it is rendered.
+ * With a form endpoint in src/data/site.ts the chosen app's details also carry a contact form
+ * (one form for every app, so a draft survives a change of app); without one none of it is rendered.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
 import FloorTitle from '../components/FloorTitle.astro';
 import { apps } from '../data/apps';
 import { appStage } from '../data/app-stage';
-import { WEB3FORMS_ACCESS_KEY } from '../data/site';
-const hasForm = WEB3FORMS_ACCESS_KEY !== '';
+import { SUPPORT_FORM_ENDPOINT } from '../data/site';
+const hasForm = SUPPORT_FORM_ENDPOINT !== '';
 const email = 'dev.chrishouston@gmail.com';
 const mailto = (name: string) => `mailto:${email}?subject=${encodeURIComponent(`${name} support`)}`;
 const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
@@ -102,7 +102,7 @@ const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
             <button class="form-send" type="submit" data-form-send>Send message</button>
             <p class="form-status" role="status" aria-live="polite" data-form-status></p>
             <p class="form-fallback" data-form-fallback hidden><a class="text-link" href={`mailto:${email}`} data-form-mailto>Email me this message instead</a></p>
-            <p class="form-privacy">This form sends your message through Web3Forms to my inbox. Please leave out passwords and payment details.</p>
+            <p class="form-privacy">This form sends your message to me. Please leave out passwords and payment details.</p>
           </div>
         </form>
         <div class="form-done" data-form-done tabindex="-1" hidden>

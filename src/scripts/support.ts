@@ -3,18 +3,21 @@
  * the choice in the address (/support/?app=slug), which is also how an app's page links here.
  * Without this script the page is the plain list of every app.
  *
- * When the page carries the contact form (a Web3Forms key is set in src/data/site.ts) this also
- * runs it: one form for whichever app is chosen, sent as JSON to Web3Forms. Nothing typed is
+ * When the page carries the contact form (SUPPORT_FORM_ENDPOINT is set in src/data/site.ts) this
+ * also runs it: one form for whichever app is chosen, sent as JSON to that endpoint (the Worker in
+ * worker/support-form, which answers { ok: true } or { ok: false, error: code }). Nothing typed is
  * stored anywhere; a draft lives in the fields, so it survives a change of app and a failed send.
  */
-import { WEB3FORMS_ACCESS_KEY } from '../data/site';
+import { SUPPORT_FORM_ENDPOINT } from '../data/site';
 
-const ENDPOINT = 'https://api.web3forms.com/submit';
 const GENERAL = 'general';
+/** The endpoint accepts a page address of at most this many characters. */
+const PAGE_LIMIT = 300;
 /** Mail apps and browsers truncate long mailto links; stay well inside what they all accept. */
 const MAILTO_LIMIT = 1800;
 
-type Topic = { subject: string; app: string };
+type Topic = { subject: string; app: string; appName: string };
+const GENERAL_TOPIC: Topic = { subject: 'Houston Apps support', app: GENERAL, appName: 'Something else' };
 type Outcome = 'sent' | 'offline' | 'busy' | 'failed';
 
 /** A mailto link carrying as much of the message as fits in MAILTO_LIMIT characters. */
@@ -30,20 +33,24 @@ function mailtoWith(address: string, subject: string, message: string, tail: str
   }
 }
 
-async function send(payload: Record<string, string | boolean>): Promise<Outcome> {
+/**
+ * Posts the message. 200 with { ok: true } is sent; 429 (or the code rate_limited) is busy; any
+ * other answer, including 4xx codes and every 5xx, did not send; no answer at all is offline.
+ */
+async function send(payload: Record<string, string>): Promise<Outcome> {
   const timeout = new AbortController();
   const timer = window.setTimeout(() => timeout.abort(), 20000);
   try {
-    const response = await fetch(ENDPOINT, {
+    const response = await fetch(SUPPORT_FORM_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
       signal: timeout.signal
     });
-    if (response.status === 429) return 'busy';
-    if (!response.ok) return 'failed';
     const result: unknown = await response.json().catch(() => null);
-    return typeof result === 'object' && result !== null && (result as { success?: unknown }).success === true ? 'sent' : 'failed';
+    const answer = typeof result === 'object' && result !== null ? (result as { ok?: unknown; error?: unknown }) : {};
+    if (response.status === 429 || answer.error === 'rate_limited') return 'busy';
+    return response.ok && answer.ok === true ? 'sent' : 'failed';
   } catch {
     return 'offline';
   } finally {
@@ -68,7 +75,7 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   const fallbackLink = root.querySelector<HTMLAnchorElement>('[data-form-mailto]');
   const orLink = root.querySelector<HTMLAnchorElement>('[data-form-or]');
   const again = root.querySelector<HTMLButtonElement>('[data-form-again]');
-  if (!WEB3FORMS_ACCESS_KEY || !write || !form || !done || !button || !status || !fallback || !fallbackLink || !orLink || !again) return null;
+  if (!SUPPORT_FORM_ENDPOINT || !write || !form || !done || !button || !status || !fallback || !fallbackLink || !orLink || !again) return null;
 
   const field = <T extends HTMLElement>(name: string) => form.elements.namedItem(name) as T;
   const message = field<HTMLTextAreaElement>('message');
@@ -78,7 +85,7 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   const trap = field<HTMLInputElement>('botcheck');
   const address = write.dataset.email ?? '';
   const sendLabel = button.textContent ?? 'Send message';
-  let topic: Topic = { subject: 'Houston Apps support', app: 'Something else' };
+  let topic: Topic = GENERAL_TOPIC;
   let sending = false;
 
   const problems = new Map<HTMLInputElement | HTMLTextAreaElement, () => string>([
@@ -114,17 +121,18 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
     if (invalid.length) { clearFailure(); invalid[0].focus(); return; }
 
     const sentAbout = topic;
-    const payload: Record<string, string | boolean> = {
-      access_key: WEB3FORMS_ACCESS_KEY,
-      subject: sentAbout.subject,
-      from_name: 'Houston Apps support form',
+    const payload: Record<string, string> = {
       app: sentAbout.app,
+      appName: sentAbout.appName,
+      subject: sentAbout.subject,
       email: email.value.trim(),
-      message: message.value.trim()
+      message: message.value.trim(),
+      device: device.value.trim(),
+      name: name.value.trim(),
+      page: window.location.href.slice(0, PAGE_LIMIT),
+      // the honeypot: empty for a person, who can neither see nor reach the box
+      botcheck: trap.checked ? trap.value || 'on' : ''
     };
-    if (device.value.trim()) payload.device = device.value.trim();
-    if (name.value.trim()) payload.name = name.value.trim();
-    if (trap.checked) payload.botcheck = true;
 
     sending = true;
     button.disabled = true;
@@ -143,7 +151,7 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
       return;
     }
     const tail = (payload.device ? `\n\nDevice: ${payload.device}` : '') + (payload.name ? `\n\n${payload.name}` : '');
-    fallbackLink.href = mailtoWith(address, sentAbout.subject, String(payload.message), tail);
+    fallbackLink.href = mailtoWith(address, sentAbout.subject, payload.message, tail);
     fallback.hidden = false;
     status.textContent = FAILURES[outcome];
     if (document.activeElement === document.body) button.focus();
@@ -176,7 +184,7 @@ if (root) {
     const panel = panels.find(item => item.dataset.app === slug);
     const appName = panel?.querySelector('.panel-name')?.textContent?.trim() ?? '';
     setTopic(
-      slug === GENERAL || !appName ? { subject: 'Houston Apps support', app: 'Something else' } : { subject: `${appName} support`, app: appName },
+      slug === GENERAL || !appName ? GENERAL_TOPIC : { subject: `${appName} support`, app: slug, appName },
       panel?.style.getPropertyValue('--c') ?? ''
     );
   };
