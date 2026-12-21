@@ -1,15 +1,18 @@
 ---
+/** The site footer: the same on every page. The wordmark stands on the footer's line, as in the header, and does not move. */
 import '../styles/site-footer.css';
-import Wordmark from './Wordmark.astro';
+import Standing from './Standing.astro';
 ---
 <footer class="site-footer">
   <div class="site-footer-inner">
-    <Wordmark label="Houston Apps, back to the homepage" />
-    <span>© {new Date().getFullYear()} Chris Houston</span>
-    <ul>
-      <li><a href="/apps/">Apps</a></li>
-      <li><a href="/support/">Support</a></li>
-      <li><a href="mailto:dev.chrishouston@gmail.com">Contact</a></li>
-    </ul>
+    <div class="site-footer-floor">
+      <a class="site-footer-mark" href="/" aria-label="Houston Apps, back to the homepage"><Standing text="Houston Apps" /></a>
+      <ul>
+        <li><a href="/apps/">Apps</a></li>
+        <li><a href="/support/">Support</a></li>
+        <li><a href="mailto:dev.chrishouston@gmail.com">Contact</a></li>
+      </ul>
+    </div>
+    <p>© {new Date().getFullYear()} Chris Houston</p>
   </div>
 </footer>

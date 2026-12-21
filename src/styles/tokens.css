@@ -21,9 +21,6 @@
   --c-line-strong: rgba(255, 255, 255, .16);
   --c-surface: rgba(255, 255, 255, .055);
   --c-surface-hover: rgba(255, 255, 255, .13);
-  --c-glass: rgba(16, 15, 13, .74);
-  /* The header's light is the same on every page: the brand's own warm white. */
-  --brand-light-rgb: var(--ink-rgb);
 
   /* Type */
   --font-display: "Archivo", "Arial Narrow", ui-sans-serif, sans-serif;

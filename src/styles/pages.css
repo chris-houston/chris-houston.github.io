@@ -116,8 +116,8 @@
    as a row (icon, name, email link, policies). With both (html.has-picker, then .has-form once the
    form's script runs): a narrow column of guidance at the left, with the chosen app's name and
    links under it, and at the right one form whose first field is the choice of app. */
-.support-set { --floor: calc(var(--u) * 196); --lx: calc(var(--u) * 180); }
-.support-set .set-above { padding-top: calc(var(--u) * 112); }
+.support-set { --floor: calc(var(--u) * 236); --lx: calc(var(--u) * 180); }
+.support-set .set-above { padding-top: calc(var(--u) * 152); }
 .support-set .set-below { min-height: calc(var(--u) * 70); }
 .support-body { padding: calc(var(--u) * 26) 0 calc(var(--u) * 120); }
 .support-intro, .support-write, .form-trap, .panel-about { display: none; }
@@ -235,7 +235,7 @@
 @media (max-width: 760px) {
   .is-page main { --u: 1px; }
   .wrap { width: calc(100% - 40px); }
-  .set-above { padding-top: 112px; min-height: 0; }
+  .set-above, .support-set .set-above { padding-top: 128px; min-height: 0; }
   .set-below { min-height: 96px; }
   .floor-title { font-size: calc(var(--size-narrow) * 1px); }
   .part { display: block; padding-bottom: 72px; }

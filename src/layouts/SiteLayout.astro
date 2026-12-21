@@ -38,6 +38,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="preload" href="/fonts/archivo-condensed-black-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
+    <!-- without scripts nothing can turn the header into its solid band, so it scrolls away with the page -->
+    <noscript><style>.site-header { position: absolute; }</style></noscript>
   </head>
   <body class={`is-${variant}`}>
     <a class="skip-link" href="#main">Skip to content</a>

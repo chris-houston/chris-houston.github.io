@@ -1,14 +1,18 @@
-/* The site footer: the same on every page. */
+/* The site footer: the same on every page. Its line is a floor: the wordmark stands on it and
+   reflects under it, the links sit above it at the right, and the small print is beneath. */
 .site-footer { --u: clamp(.86px, calc(100vw / 1440), 1.3px); position: relative; background: var(--c-bg); }
-.site-footer-inner { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u) * 14) calc(var(--u) * 28); width: min(calc(var(--u) * 1248), calc(100% - 40px)); margin: 0 auto;
-  padding: calc(var(--u) * 34) 0 calc(var(--u) * 44); border-top: 1px solid rgba(255, 255, 255, .08); font-size: max(13px, calc(var(--u) * 14)); line-height: 1.4; color: var(--c-ink-muted); }
-.site-footer .wordmark { gap: calc(var(--u) * 11); }
-.site-footer .wordmark-mark { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
-.site-footer .wordmark-text { font-size: max(17px, calc(var(--u) * 19)); }
-.site-footer ul { margin-left: auto; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10) calc(var(--u) * 30); list-style: none; padding: 0; font-weight: 500; }
-.site-footer ul a { color: rgba(var(--ink-rgb), .62); transition: color .2s ease; }
+.site-footer-inner { width: min(calc(var(--u) * 1248), calc(100% - 40px)); margin: 0 auto; padding: calc(var(--u) * 56) 0 calc(var(--u) * 40);
+  font-size: max(13px, calc(var(--u) * 14)); line-height: 1.4; color: var(--c-ink-muted); }
+.site-footer-floor { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--c-line-strong); }
+.site-footer-mark { display: block; padding-top: 12px; font-size: max(21px, calc(var(--u) * 23)); letter-spacing: .035em; color: var(--c-ink); }
+.site-footer-mark:focus-visible { outline: 0; }
+.site-footer-mark:focus-visible .standing { outline: 2px solid var(--c-ink); outline-offset: calc(var(--focus-gap) + 2px); }
+.site-footer ul { display: flex; gap: calc(var(--u) * 30); list-style: none; padding: 0; font-weight: 500; }
+.site-footer ul a { display: block; padding: 12px 0 calc(var(--u) * 12); color: rgba(var(--ink-rgb), .62); transition: color .2s ease; }
 .site-footer ul a:hover { color: var(--c-ink); }
+.site-footer p { margin-top: calc(var(--u) * 30); }
 @media (max-width: 760px) {
-  .site-footer-inner { flex-direction: column; align-items: flex-start; gap: 14px; padding: 28px 0 36px; }
-  .site-footer ul { margin-left: 0; }
+  .site-footer-inner { padding: 40px 0 32px; }
+  .site-footer ul { gap: 20px; }
+  .site-footer p { margin-top: 28px; }
 }
