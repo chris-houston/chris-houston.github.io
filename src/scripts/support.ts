@@ -1,9 +1,10 @@
 /**
  * The support page's form (only in the page when SUPPORT_FORM_ENDPOINT is set in src/data/site.ts).
- * Its first field is a radio group: "General question", the default, or one of the apps. Choosing
- * an app shows that app's name and links beside the form and puts the choice in the address
- * (/support/?app=slug, which is also how an app's page links here); "General question" is the bare
- * address. Without this script the page is the plain list of every app.
+ * Its first field is the choice of app: a row of icons, each a toggle button. Nothing is chosen at
+ * the start, choosing one again lets it go, and the line under the row names the app under the
+ * pointer or the keyboard and carries the chosen app's links. The choice is kept in the address
+ * (/support/?app=slug, which is also how an app's page links here); no choice is the bare address.
+ * Without this script the page is the plain list of every app.
  *
  * The form is sent as JSON text to the endpoint (the relay in relay/apps-script, which answers
  * { ok: true } or { ok: false, error: code }). Nothing typed is stored anywhere; a draft lives in
@@ -62,10 +63,11 @@ async function send(payload: Record<string, string>): Promise<Outcome> {
   }
 }
 
+/** What the notice says before the words "email it to me", which are a link carrying the message. */
 const FAILURES: Record<Exclude<Outcome, 'sent'>, string> = {
-  offline: 'That didn’t send. I couldn’t reach the form service. Check your connection and try again, or email me instead.',
-  busy: 'That didn’t send. The form has taken too many messages for now. Try again in a few minutes, or email me instead.',
-  failed: 'That didn’t send. Something went wrong on the way. Try again, or email me instead.'
+  offline: 'That didn’t send. I couldn’t reach the form. Check your connection and try again, or ',
+  busy: 'That didn’t send. Too many messages have come in just now. Try again in a few minutes, or ',
+  failed: 'That didn’t send. Try again, or '
 };
 
 /** Runs the contact form. Returns the function that tells it which app is chosen. */
@@ -74,14 +76,13 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   const form = root.querySelector<HTMLFormElement>('[data-support-form]');
   const done = root.querySelector<HTMLElement>('[data-form-done]');
   const button = root.querySelector<HTMLButtonElement>('[data-form-send]');
-  const status = root.querySelector<HTMLElement>('[data-form-status]');
-  const fallback = root.querySelector<HTMLElement>('[data-form-fallback]');
-  const fallbackLink = root.querySelector<HTMLAnchorElement>('[data-form-mailto]');
   const orLink = root.querySelector<HTMLAnchorElement>('[data-form-or]');
   const again = root.querySelector<HTMLButtonElement>('[data-form-again]');
   const notice = root.querySelector<HTMLElement>('[data-form-notice]');
   const count = root.querySelector<HTMLElement>('[data-form-count]');
-  if (!SUPPORT_FORM_ENDPOINT || !write || !form || !done || !button || !status || !fallback || !fallbackLink || !orLink || !again || !notice || !count) return null;
+  const doneTitle = root.querySelector<HTMLElement>('[data-form-done-title]');
+  const doneEmail = root.querySelector<HTMLElement>('[data-form-done-email]');
+  if (!SUPPORT_FORM_ENDPOINT || !write || !form || !done || !button || !orLink || !again || !notice || !count || !doneTitle || !doneEmail) return null;
 
   const field = <T extends HTMLElement>(name: string) => form.elements.namedItem(name) as T;
   const message = field<HTMLTextAreaElement>('message');
@@ -93,6 +94,10 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   const sendLabel = button.textContent ?? 'Send message';
   let topic: Topic = GENERAL_TOPIC;
   let sending = false;
+  // the way out of a failed send: an email link with the message already in it
+  const fallbackLink = document.createElement('a');
+  fallbackLink.className = 'text-link';
+  fallbackLink.textContent = 'email it to me';
 
   const problems = new Map<HTMLInputElement | HTMLTextAreaElement, () => string>([
     [message, () => (message.value.trim() ? '' : 'Write your message first.')],
@@ -130,7 +135,7 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   write.addEventListener('keyup', event => { if (event.key === 'Tab') write.classList.add('by-keys'); });
   write.addEventListener('pointerdown', () => write.classList.remove('by-keys'));
 
-  const clearFailure = () => { status.textContent = ''; fallback.hidden = true; notice.classList.remove('is-on'); };
+  const clearFailure = () => { notice.replaceChildren(); notice.classList.remove('is-on'); };
   const showForm = () => { done.hidden = true; done.style.minHeight = ''; form.hidden = false; };
 
   form.addEventListener('submit', async event => {
@@ -165,18 +170,22 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
     if (outcome === 'sent') {
       message.value = '';
       showCount();
-      // the confirmation takes the form's place and its height, so nothing under it moves
-      done.style.minHeight = `${form.offsetHeight}px`;
+      doneEmail.textContent = payload.email;
+      // On a wide screen the confirmation takes the form's place and its height, so nothing under it
+      // moves. On a narrow one it is as short as it is and is brought to the top of the window.
+      const wide = window.matchMedia('(min-width: 900px)').matches;
+      done.style.minHeight = wide ? `${form.offsetHeight}px` : '';
       form.hidden = true;
       done.hidden = false;
-      done.focus();
+      doneTitle.focus({ preventScroll: true });
+      doneTitle.scrollIntoView({ block: wide ? 'nearest' : 'start' });
       return;
     }
     const tail = (payload.device ? `\n\nDevice: ${payload.device}` : '') + (payload.name ? `\n\n${payload.name}` : '');
     fallbackLink.href = mailtoWith(address, sentAbout.subject, payload.message, tail);
-    fallback.hidden = false;
+    notice.replaceChildren(FAILURES[outcome], fallbackLink, '.');
     notice.classList.add('is-on');
-    status.textContent = FAILURES[outcome];
+    notice.scrollIntoView({ block: 'nearest' });
     if (document.activeElement === document.body) button.focus();
   });
 
@@ -192,33 +201,71 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
 
 const root = document.querySelector<HTMLElement>('[data-support]');
 const setTopic = root && contactForm(root);
-if (root && setTopic) {
-  const radios = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="app"]'));
-  const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-app]'));
+const row = root?.querySelector<HTMLElement>('[data-pick-row]');
+const line = root?.querySelector<HTMLElement>('[data-pick-line]');
+const lineName = root?.querySelector<HTMLElement>('[data-pick-name]');
+const said = root?.querySelector<HTMLElement>('[data-pick-status]');
+if (root && setTopic && row && line && lineName && said) {
+  const items = Array.from(row.querySelectorAll<HTMLButtonElement>('.pick-item'));
+  const links = Array.from(line.querySelectorAll<HTMLElement>('[data-links-for]'));
+  const nothing = lineName.textContent ?? '';
+  let chosen: HTMLButtonElement | null = null;
+  /** The icon under the pointer or holding keyboard focus, whose name the line shows meanwhile. */
+  let pointed: HTMLButtonElement | null = null;
   root.classList.add('has-form');
 
-  /** Shows the chosen app's name and links beside the form and tells the form what it is about. */
-  const show = (slug: string) => {
-    for (const panel of panels) panel.classList.toggle('is-open', panel.dataset.app === slug);
-    const panel = panels.find(item => item.dataset.app === slug);
-    const appName = panel?.querySelector('.panel-name')?.textContent?.trim() ?? '';
-    root.classList.toggle('has-choice', appName !== '');
-    setTopic(appName ? { subject: `${appName} support`, app: slug, appName } : GENERAL_TOPIC, panel?.style.getPropertyValue('--c') ?? '');
+  /** The line under the icons: the pointed-at app's name, or the chosen app's name and links. */
+  const writeLine = () => {
+    const shown = pointed ?? chosen;
+    lineName.textContent = shown?.dataset.name ?? nothing;
+    line.classList.toggle('is-chosen', shown !== null && shown === chosen);
+    // the chosen app's links stay in the tab order while another name is shown, only out of sight
+    line.classList.toggle('is-pointing', shown !== chosen);
+    for (const set of links) set.hidden = set.dataset.linksFor !== chosen?.dataset.app;
   };
 
-  for (const radio of radios) {
-    // a choice is kept in the address; a general question is the bare address
-    radio.addEventListener('change', () => {
-      show(radio.value);
-      const query = radio.value === GENERAL ? '' : `?app=${encodeURIComponent(radio.value)}`;
+  /** Chooses an app, or none, and tells the form what the message is about. */
+  const choose = (item: HTMLButtonElement | null) => {
+    chosen = item;
+    for (const other of items) other.setAttribute('aria-pressed', String(other === item));
+    // the row is one stop in the tab order: the chosen icon, or the first
+    const stop = item ?? items.find(other => other === document.activeElement) ?? items[0];
+    for (const other of items) other.tabIndex = other === stop ? 0 : -1;
+    row.classList.toggle('has-chosen', item !== null);
+    root.classList.toggle('has-choice', item !== null);
+    const appName = item?.dataset.name ?? '';
+    const slug = item?.dataset.app ?? '';
+    setTopic(item ? { subject: `${appName} support`, app: slug, appName } : GENERAL_TOPIC, item?.style.getPropertyValue('--c') ?? '');
+    writeLine();
+  };
+
+  const point = (item: HTMLButtonElement | null) => { pointed = item; writeLine(); };
+  const pointedByKeys = () => items.find(item => item.matches(':focus-visible')) ?? null;
+
+  items.forEach((item, index) => {
+    item.addEventListener('click', () => {
+      choose(chosen === item ? null : item);
+      said.textContent = chosen ? `${item.dataset.name} chosen` : nothing;
+      // the choice is kept in the address; no choice is the bare address
+      const query = chosen ? `?app=${encodeURIComponent(item.dataset.app ?? '')}` : '';
       history.replaceState(history.state, '', window.location.pathname + query);
     });
-  }
+    // arrow keys move along the row; Space and Enter press the button as usual
+    item.addEventListener('keydown', event => {
+      const to = { ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 }[event.key];
+      if (to === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      const next = items[(to + items.length) % items.length];
+      for (const other of items) other.tabIndex = other === next ? 0 : -1;
+      next.focus();
+    });
+    // a finger has no hover: on a touch screen the name appears when the app is chosen
+    item.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') point(item); });
+    item.addEventListener('pointerleave', () => point(pointedByKeys()));
+    item.addEventListener('focus', () => { if (item.matches(':focus-visible')) point(item); });
+    item.addEventListener('blur', () => { if (pointed === item) point(null); });
+  });
 
   const requested = new URLSearchParams(window.location.search).get('app');
-  const chosen = radios.find(radio => radio.value === requested) ?? radios.find(radio => radio.value === GENERAL);
-  if (chosen) {
-    chosen.checked = true;
-    show(chosen.value);
-  }
+  choose(items.find(item => item.dataset.app === requested) ?? null);
 }

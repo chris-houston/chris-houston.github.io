@@ -114,13 +114,13 @@
 /* ---------- support ----------
    Without JavaScript, or with no form endpoint: the title on its floor, the address, then every app
    as a row (icon, name, email link, policies). With both (html.has-picker, then .has-form once the
-   form's script runs): a narrow column of guidance at the left, with the chosen app's name and
-   links under it, and at the right one form whose first field is the choice of app. */
+   form's script runs): a narrow column at the left with one sentence and the address, and at the
+   right one form whose first field is the choice of app. */
 .support-set { --floor: calc(var(--u) * 236); --lx: calc(var(--u) * 180); }
 .support-set .set-above { padding-top: calc(var(--u) * 152); }
 .support-set .set-below { min-height: calc(var(--u) * 70); }
 .support-body { padding: calc(var(--u) * 26) 0 calc(var(--u) * 120); }
-.support-intro, .support-write, .form-trap, .panel-about { display: none; }
+.support-intro, .support-write, .form-trap { display: none; }
 .support-general { max-width: calc(var(--u) * 640); font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; }
 .support-general p + p { margin-top: calc(var(--u) * 12); }
 .support-address { -webkit-user-select: all; user-select: all; }
@@ -135,37 +135,30 @@
 .panel-links { display: flex; gap: calc(var(--u) * 28); width: calc(var(--u) * 290); color: var(--c-ink-grey); }
 .panel-links a:hover { color: var(--c-ink); }
 
-/* the working page: guidance and the chosen app at the left, the form at the right */
-.has-picker .support-general { display: none; }
+/* the working page: one sentence and the address at the left, the form at the right */
+.has-picker .support-general, .has-picker .support-apps { display: none; }
 .has-picker .support-intro { display: block; }
-.has-picker .support-body { display: grid; grid-template-columns: calc(var(--u) * 354) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: calc(var(--u) * 72); align-items: start; padding-top: calc(var(--u) * 14); }
-.support-intro { grid-column: 1; grid-row: 1; }
+.has-picker .support-body { display: grid; grid-template-columns: calc(var(--u) * 354) minmax(0, 1fr); column-gap: calc(var(--u) * 72); align-items: start; padding-top: calc(var(--u) * 14); }
 .support-lead { font-size: max(17px, calc(var(--u) * 21)); line-height: 1.42; letter-spacing: -.012em; text-wrap: pretty; }
 .support-or { margin-top: calc(var(--u) * 18); font-size: max(16px, calc(var(--u) * 17)); color: var(--c-ink-grey); }
 .support-or a { color: var(--c-ink); }
-.has-form .support-write { display: block; grid-column: 2; grid-row: 1 / 3; }
-/* the chosen app, last in its column so nothing moves when it comes and goes */
-.has-picker .support-apps { grid-column: 1; grid-row: 2; margin: 0; }
-.has-picker .support-apps li { display: none; margin-top: calc(var(--u) * 30); padding: calc(var(--u) * 26) 0 0; border: 0; border-top: 1px solid var(--c-line); }
-.has-picker .support-apps li.is-open { display: block; }
-.has-picker .panel-main { gap: calc(var(--u) * 12); }
-.has-picker .panel-main img { width: calc(var(--u) * 36); height: calc(var(--u) * 36); }
-.has-picker .panel-name { font-size: max(17px, calc(var(--u) * 18)); line-height: 1.25; letter-spacing: -.015em; }
-.has-picker .panel-email { display: none; }
-.has-picker .panel-links { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 6); width: auto; margin-top: calc(var(--u) * 16); font-size: max(16px, calc(var(--u) * 17)); color: var(--c-ink); }
-.has-picker .panel-about { display: inline; }
+.has-form .support-write { display: block; grid-column: 2; }
 
 /* The form. Every field has the same label (bold, with a grey hint beside it) over a lit surface a
    step above the page with a hairline edge. The first field, the choice of app, is that surface
-   with the options set in it as a grid: "General question" in words, then each app's icon and name. */
-.support-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 20) calc(var(--u) * 18); }
+   with the 13 icons set in it in a row; the line under it names the app. Whatever the page scrolls
+   into view (a field with a mistake, the notice, the confirmation) stops clear of the header: the
+   page's scroll-padding-top is the header's height and these margins are the air under it. */
+.support-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 20) calc(var(--u) * 18); }
 .field-wide, .form-end { grid-column: 1 / -1; }
 .field { position: relative; }
+.field > input, .field > textarea { scroll-margin-top: 44px; }
+.pick, .form-notice, .form-done-title { scroll-margin-top: 16px; }
 .field > label, .field-label { display: block; font-size: max(15px, calc(var(--u) * 15.5)); line-height: 1.3; font-weight: 600; }
 .field-hint { margin-left: .3em; font-weight: 400; color: var(--c-ink-grey); }
 .field > input, .field > textarea { display: block; width: 100%; margin: calc(var(--u) * 8) 0 0; padding: 12px 16px; border: 1px solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-bg-raised); color: var(--c-ink); caret-color: rgb(var(--c, var(--ink-rgb)));
   font: inherit; font-size: max(17px, calc(var(--u) * 17.5)); line-height: 1.5; -webkit-appearance: none; appearance: none; outline: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
-.field > textarea { min-height: calc(1.5em * 3 + 26px); resize: vertical; }
+.field > textarea { height: 120px; min-height: calc(1.5em * 2 + 26px); resize: vertical; }
 .field ::placeholder { color: var(--c-ink-muted); opacity: 1; }
 .field > input:hover, .field > textarea:hover { border-color: rgba(255, 255, 255, .28); }
 /* focus: the edge turns to ink (to the chosen app's colour, mixed toward ink so it stays clear);
@@ -176,38 +169,39 @@
 .field [aria-invalid="true"], .field [aria-invalid="true"]:hover { border-color: var(--c-alert); }
 .field [aria-invalid="true"]:focus, .has-choice .field [aria-invalid="true"]:focus { --edge: var(--c-alert); }
 .field > input:-webkit-autofill { -webkit-text-fill-color: var(--c-ink); caret-color: var(--c-ink); box-shadow: 0 0 0 100px var(--c-bg-raised) inset; }
-/* the choice of app: a checked option is filled, ringed in ink and ticked */
-.pick-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 4px; margin-top: calc(var(--u) * 8); padding: 5px; border: 1px solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-bg-raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
-.pick-cell { position: relative; display: flex; }
-.pick-item { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 7); min-width: 0; padding: calc(var(--u) * 11) 4px calc(var(--u) * 9); border-radius: 8px; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .18s ease, box-shadow .18s ease; }
-.pick-item img { display: block; width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: var(--radius-icon); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); }
-.pick-name { font-size: max(12.5px, calc(var(--u) * 13)); line-height: 1.22; color: var(--c-ink-grey); text-wrap: balance; overflow-wrap: anywhere; transition: color .18s ease; }
-.pick-general { justify-content: center; }
-.pick-word { font-size: max(14px, calc(var(--u) * 15)); line-height: 1.22; font-weight: 600; color: var(--c-ink-grey); transition: color .18s ease; }
-.pick-item:hover { background: rgba(255, 255, 255, .05); }
-.pick-item:hover .pick-name, .pick-item:hover .pick-word { color: var(--c-ink); }
-/* the tick: an ink disc at the option's corner with the mark cut out of it */
-.pick-item::after { content: ""; position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-ink) center / 12px 12px no-repeat; opacity: 0; transform: scale(.6); transition: opacity .18s ease, transform .22s var(--ease-out);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.4l2.4 2.4 4.8-5.4' fill='none' stroke='%230a0908' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-.pick-cell input:checked + .pick-item { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 2px var(--c-ink); }
-.pick-cell input:checked + .pick-item::after { opacity: 1; transform: none; }
-.pick-cell input:checked + .pick-item .pick-name, .pick-cell input:checked + .pick-item .pick-word { color: var(--c-ink); }
-.pick-cell input:focus-visible + .pick-item { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
+/* The choice of app: one row of icons, each a toggle button as tall as the field. The chosen icon
+   wears a 2px ink ring with a 2px gap and the others dim; the keyboard's focus ring is drawn round
+   the whole button instead, so the two never look alike. */
+.pick-row { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); margin-top: calc(var(--u) * 8); padding: 0 4px; border: 1px solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-bg-raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
+.pick-item { display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 15px 0; border: 0; border-radius: var(--radius-sm); background: none; -webkit-tap-highlight-color: transparent; }
+.pick-item:focus-visible { outline-offset: -3px; }
+.pick-item img { width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: var(--radius-icon); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transition: opacity .18s ease, box-shadow .18s ease; }
+.pick-item[aria-pressed="true"] img { box-shadow: 0 0 0 2px var(--c-bg-raised), 0 0 0 4px var(--c-ink); }
+.has-chosen .pick-item[aria-pressed="false"] img { opacity: .45; }
+.has-chosen .pick-item:focus-visible img { opacity: 1; }
+@media (hover: hover) { .has-chosen .pick-item:hover img { opacity: 1; } }
+/* the line under the icons, always one line tall: "No app chosen", the name of the app under the
+   pointer, or the chosen app's name in ink and its links */
+.pick-line { margin-top: calc(var(--u) * 8); min-height: 1.4em; font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; color: var(--c-ink-grey); }
+.pick-line.is-chosen .pick-line-name { font-weight: 600; color: var(--c-ink); }
+.pick-links i { margin: 0 .55em; font-style: normal; color: var(--c-ink-muted); }
+.pick-links a:hover { color: var(--c-ink); }
+.pick-line.is-pointing .pick-links { opacity: 0; pointer-events: none; }
 .field-error, .field-count { margin-top: calc(var(--u) * 8); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; }
 .field-error { color: var(--c-alert); }
 .field-count { position: absolute; right: 0; top: 0; margin: 0; color: var(--c-ink-grey); font-variant-numeric: tabular-nums; }
 .form-end { padding-top: calc(var(--u) * 6); }
-/* a send that failed: said above the button, with the way out next to it */
+/* a send that failed: said above the button, with the way out in the sentence */
 .form-notice.is-on { margin-bottom: calc(var(--u) * 20); padding-left: calc(var(--u) * 16); border-left: 2px solid var(--c-alert); max-width: calc(var(--u) * 620); }
-.form-fallback { margin-top: calc(var(--u) * 6); }
 .form-send { display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--u) * 216); height: 54px; padding: 0 28px; border: 0; border-radius: var(--radius-md); background: var(--c-ink); color: var(--c-bg);
   font-size: max(17px, calc(var(--u) * 17.5)); line-height: 1; font-weight: 600; letter-spacing: -.012em; transition: background-color .18s ease, transform var(--dur-press) var(--ease-out); }
 .form-send:hover { background: rgba(var(--ink-rgb), .84); }
 .form-send:active { transform: scale(.98); }
 .form-send:disabled { background: rgba(var(--ink-rgb), .56); cursor: default; transform: none; }
-.form-privacy { margin-top: calc(var(--u) * 16); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.5; color: var(--c-ink-grey); }
-.form-done:focus { outline: 0; }
-.form-done-title { font-size: calc(var(--u) * 48); line-height: .92; }
+.form-privacy { margin-top: calc(var(--u) * 16); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.5; color: var(--c-ink-strong); }
+.form-done-title { width: fit-content; margin: 0; font-size: calc(var(--u) * 48); line-height: .92; border-radius: 4px; }
+.form-done-title:focus { outline: 0; }
+.form-done-email { overflow-wrap: anywhere; }
 .form-done-text { margin-top: calc(var(--u) * 20); font-size: max(16px, calc(var(--u) * 17)); }
 .form-again { margin-top: calc(var(--u) * 20); padding: 0; border: 0; background: none; font-size: max(16px, calc(var(--u) * 17)); }
 
@@ -224,7 +218,7 @@
   .app-phones:not(.is-mirror) { clip-path: inset(-40% -40% 0 -40%); }
   .app-phones:not(.is-mirror) .phone-body, .app-phones:not(.is-mirror) .phone-dim { animation: set-phone-rise .9s var(--ease-out) .12s both; }
   .app-phones.is-mirror { animation: set-mirror-in .7s ease .5s both; }
-  .has-picker .support-apps li.is-open, .form-done { animation: support-panel-in .28s ease both; }
+  .form-done { animation: support-panel-in .28s ease both; }
   @keyframes support-panel-in { from { opacity: 0; } }
   @keyframes set-light-up { from { opacity: 0; } }
   @keyframes set-phone-rise { from { transform: translateY(46%); } }
@@ -268,18 +262,21 @@
   .panel-main { flex: 1 1 100%; flex-wrap: wrap; gap: 4px 14px; }
   .panel-email { flex-basis: 100%; padding-left: 54px; }
   .panel-links { width: auto; padding-left: 54px; gap: 22px; }
-  /* one column: the guidance, the form, then the chosen app */
+  /* one column: the sentence and the address, then the form; the icons in two rows, seven and six,
+     and the line under them two lines tall: the name, then its links */
   .has-picker .support-body { display: block; padding-top: 14px; }
   .support-or { overflow-wrap: anywhere; }
   .has-form .support-write { padding-top: 30px; }
-  .has-picker .support-apps li { margin-top: 36px; padding-top: 26px; }
-  .has-picker .panel-main { flex-wrap: nowrap; gap: 12px; }
-  .has-picker .panel-links { padding-left: 0; gap: 8px; }
-  .pick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .pick-item { padding: 11px 2px 9px; }
-  .pick-item img { width: 48px; height: 48px; }
+  .pick-row { grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 5px 4px; }
+  .pick-item { min-height: 50px; padding: 0; }
+  .pick-item img { width: 38px; height: 38px; }
+  .pick-line { min-height: calc(1.4em + 32px); }
+  .pick-line-name { display: block; }
+  .pick-links { display: block; height: 32px; line-height: 32px; white-space: nowrap; }
+  .pick-links i:first-child { display: none; }
   .support-form { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .field > input, .field > textarea { margin-top: 8px; padding: 12px 14px; }
+  .field > textarea { height: 148px; }
   .form-send { width: 100%; }
   .form-done-title { font-size: 44px; }
   .empty-set { min-height: 0; padding-bottom: 80px; }
@@ -288,6 +285,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pick-item, .pick-item::after, .pick-name, .pick-word, .field > input, .field > textarea, .form-send { transition: none; }
+  .pick-item img, .field > input, .field > textarea, .form-send { transition: none; }
   .form-send:active { transform: none; }
 }
