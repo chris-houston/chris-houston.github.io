@@ -4,8 +4,8 @@
  * Without this script the page is the plain list of every app.
  *
  * When the page carries the contact form (SUPPORT_FORM_ENDPOINT is set in src/data/site.ts) this
- * also runs it: one form for whichever app is chosen, sent as JSON to that endpoint (the Worker in
- * worker/support-form, which answers { ok: true } or { ok: false, error: code }). Nothing typed is
+ * also runs it: one form for whichever app is chosen, sent as JSON text to that endpoint (the relay in
+ * relay/apps-script, which answers { ok: true } or { ok: false, error: code }). Nothing typed is
  * stored anywhere; a draft lives in the fields, so it survives a change of app and a failed send.
  */
 import { SUPPORT_FORM_ENDPOINT } from '../data/site';
@@ -43,7 +43,8 @@ async function send(payload: Record<string, string>): Promise<Outcome> {
   try {
     const response = await fetch(SUPPORT_FORM_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      // sent as plain text so the browser makes no preflight request, which Apps Script cannot answer
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
       signal: timeout.signal
     });
