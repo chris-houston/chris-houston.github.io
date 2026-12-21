@@ -17,20 +17,16 @@ export interface Tier {
   bloom: boolean;
   /** The letters mirrored in the floor. */
   reflection: boolean;
-  /** Share of the ambient dust that is shown, 0 to 1. */
-  dust: number;
-  /** Radius of the pointer's push, in design units. 0 turns pointer interaction off. */
-  pointerRadius: number;
   /** Frames per second for the idle shimmer. 0 draws nothing between sweeps. */
   idleFps: number;
 }
 
 /** `static` has no entry: it means no WebGL at all, and the server-rendered text title stays. */
 export const TIERS: Record<LiveTierName, Tier> = {
-  ultra:  { particles: 14000, maxDpr: 2,    maxPixels: 9.0e6, bloom: true,  reflection: true,  dust: 1,   pointerRadius: 124, idleFps: 24 },
-  high:   { particles: 10000, maxDpr: 2,    maxPixels: 5.0e6, bloom: true,  reflection: true,  dust: 1,   pointerRadius: 124, idleFps: 20 },
-  medium: { particles: 6500,  maxDpr: 1.5,  maxPixels: 2.6e6, bloom: false, reflection: true,  dust: 0.5, pointerRadius: 104, idleFps: 12 },
-  low:    { particles: 3600,  maxDpr: 1.5,  maxPixels: 1.2e6, bloom: false, reflection: false, dust: 0,   pointerRadius: 84,  idleFps: 0 },
+  ultra:  { particles: 14000, maxDpr: 2,    maxPixels: 9.0e6, bloom: true,  reflection: true,  idleFps: 24 },
+  high:   { particles: 10000, maxDpr: 2,    maxPixels: 5.0e6, bloom: true,  reflection: true,  idleFps: 20 },
+  medium: { particles: 6500,  maxDpr: 1.5,  maxPixels: 2.6e6, bloom: false, reflection: true,  idleFps: 12 },
+  low:    { particles: 3600,  maxDpr: 1.5,  maxPixels: 1.2e6, bloom: false, reflection: false, idleFps: 0 },
 };
 
 export const isTierName = (value: unknown): value is TierName => TIER_ORDER.includes(value as TierName);

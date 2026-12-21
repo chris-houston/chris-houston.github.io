@@ -404,7 +404,7 @@ function initStage(): void {
     }
   }
 
-  let lastTitleShift = '', lastCopyOpacity = '';
+  let lastCopyOpacity = '';
   function render(): void {
     const u = unit, ru = rigUnit;
     const spread = 244 * ru, away = reducedMotion || compact ? 0 : scrolled;
@@ -485,12 +485,6 @@ function initStage(): void {
     lightsEl!.style.transform = beamOn < 0.999 || away > 0 ? `scale(${(1 + 0.5 * away).toFixed(4)},${((0.62 + 0.38 * beamOn) * (1 + 0.35 * away)).toFixed(4)})` : '';
     poolsEl!.style.opacity = (poolOn * (1 - 0.7 * away)).toFixed(3);
     mirror.style.opacity = (0.42 * poolOn * (1 - 0.6 * away)).toFixed(3);
-    const titleShift = fixed2(-tiltX.value * 7 * u);
-    if (titleShift !== lastTitleShift) {
-      lastTitleShift = titleShift;
-      title!.style.transform = `translate3d(${titleShift}px,0,0)`;
-      titleMirror!.style.transform = `translate3d(${titleShift}px,0,0) scaleY(-1)`;
-    }
     const copyOpacity = clamp(1 - away * 1.7, 0, 1).toFixed(3);
     if (copyOpacity !== lastCopyOpacity) { lastCopyOpacity = copyOpacity; copy!.style.opacity = copyOpacity; }
     contact!.style.opacity = (0.8 * beamOn).toFixed(3);
@@ -594,7 +588,7 @@ function initStage(): void {
   function introTimeline(now: number): void {
     const t = now - introStart;
     if (introStep < 1 && t >= 40) { introStep = 1; root.classList.remove('stage-intro-dark'); }
-    if (introStep < 2 && t >= 140) { introStep = 2; beam.target = 1; beam.stiffness = 110; light?.fall(); }
+    if (introStep < 2 && t >= 140) { introStep = 2; beam.target = 1; beam.stiffness = 110; }
     flicker += (strike(t - 140) - flicker) * 0.6;
     if (introStep < 3 && t >= 260) { introStep = 3; phones.forEach(phone => { phone.rise.target = 1; }); pool.target = 1; }
     if (introStep < 4 && t >= 640) { introStep = 4; fanOpen = true; phones.forEach(phone => { phone.lit.target = 1; }); phones[1].pop.target = 1; }
@@ -725,7 +719,7 @@ function initStage(): void {
   function loadLight(): void {
     import('../light').then(({ createLightName }) => {
       light = createLightName({
-        stage: stage!, title: title!, rig: rig!, before: copy!, initialIndex: current,
+        stage: stage!, title: title!, before: copy!, initialIndex: current,
         onChange: () => { stage!.classList.toggle('is-lit', !!light?.active); setNameHeight(); },
         onTier: tier => setFx(fxOf(tier)),
       });
@@ -733,7 +727,6 @@ function initStage(): void {
       // catch up with whatever the load sequence has already done
       if (!intro) light.finish();
       else if (introStep >= 5) light.form();
-      else if (introStep >= 2) light.fall();
     }).catch(() => { /* the text title is already on screen */ });
   }
 

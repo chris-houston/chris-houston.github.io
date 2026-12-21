@@ -122,7 +122,7 @@
    This is the server-rendered title; where WebGL runs, the name made of light replaces it. ---------- */
 .stage-title { --cap: .69; --off: .115; --bleed-top: .03; --bleed-bottom: .02; position: absolute; left: var(--cx); top: 0; height: var(--ny); width: calc(var(--nu) * 700); z-index: 2; pointer-events: none; margin: 0;
   font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: 0; line-height: 1; white-space: nowrap; text-transform: uppercase;
-  will-change: transform; font-size: calc(var(--nu) * 191); transition: opacity .45s ease; }
+  font-size: calc(var(--nu) * 191); transition: opacity .45s ease; }
 .stage-title .swap-layer { top: auto; bottom: calc(var(--bleed-bottom) * -1em); }
 .stage-title .swap-line { height: calc((var(--cap) + var(--bleed-top) + var(--bleed-bottom)) * 1em); }
 .stage-title .swap-line + .swap-line { margin-top: .075em; }

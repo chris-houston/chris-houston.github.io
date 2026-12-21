@@ -38,11 +38,11 @@ The site is dark, sans-serif only, and shares one header, footer, palette and pa
 - `src/scripts/stage/` switches apps in place (shelf icons, previous/next buttons and arrow keys) with a small spring engine. `src/lib/stage-markup.ts` builds the hero markup for both the server render and the script, so the two cannot drift. The copy block is the tagline, the store badges and a ghost button, "View app", to the app's own page; the three phones are one link to the same page (`.rig-link`, lying over them), and a click on the dock icon of the app already on stage follows its link. Daily Llama's copy block also carries its rating and its notice (`DAILY_LLAMA_NOTICE` in `src/data/apps.ts`, the same sentence its page uses). The shelves below the hero link straight to the app pages.
 - Motion on the stage is kept to a few moments, all driven by the same spring engine and interruptible at any time. Once the page has loaded it is still until something is touched.
   - Load: an inline script in `StageHero.astro` holds the stage dark before first paint (with a timer as a fallback), so the finished hero never flashes ahead of the show. The beam strikes, the phones rise out of the floor as one slab with their reflection, fan open and wake as splashes (dark glass and the app's icon), the shelf drops in as a wave, and each icon launches into its screen once its picture has decoded. A slow picture holds the splash; no screen is ever empty. Copy and name are readable inside two seconds; any input skips it.
-  - Switch: the chosen shelf icon lifts off (leaving a ghost in its slot), arcs to the centre phone and launches into its screen while the side phones follow; the beam swings to the new colour and the name re-forms. Stepping quickly (clicks or a held arrow key) drops the flight and only retargets the turn.
+  - Switch: the chosen shelf icon lifts off (leaving a ghost in its slot), arcs to the centre phone and launches into its screen while the side phones follow; the beam swings to the new colour, and the name's light goes off and comes on again as the new name (see below). Stepping quickly (clicks or a held arrow key) drops the flight and only retargets the turn.
   - Pointer: the beam leans after the pointer, a side phone lights when hovered, and the shelf magnifies under the pointer, with a tooltip naming the icon under it (never the app already on stage).
 - Controls change border or background on hover and give slightly when pressed; nothing leans toward the pointer or takes a sheen. Easings and durations come from `tokens.css`; only the phones and the shelf use springs.
-- `src/scripts/home-sections.ts` reveals each heading, line and shelf below the stage once, as it first comes into view, and never hides it again. All waiting states sit under `.is-live`, which only the script sets: without scripts, and with reduced motion, the sections are simply complete. The name's points letting go as the hero scrolls away is part of `src/scripts/light/`.
-- `src/scripts/light/` draws the app name as points of light with WebGL. It is loaded after first paint, waits for the display font before sampling the letters, and cross-fades over the text title. All per-point motion runs in the vertex shader; buffers are uploaded only when the name changes. It stops drawing when the name is at rest, off screen, or the tab is hidden, and falls back to the text title if the WebGL context is lost.
+- `src/scripts/home-sections.ts` reveals each heading, line and shelf below the stage once, as it first comes into view, and never hides it again. All waiting states sit under `.is-live`, which only the script sets: without scripts, and with reduced motion, the sections are simply complete.
+- `src/scripts/light/` draws the app name as points of light with WebGL. It is loaded after first paint, waits for the display font before sampling the letters, and cross-fades over the text title. The points never travel: on load the light comes on across the name from left to right, each point striking a little hot and cooling to its colour; on a switch the old name goes dark under a passing edge and the new one comes on behind it, in about two thirds of a second. The name takes no notice of the pointer. All of this runs in the vertex shader from one uniform (`reveal.ts`); buffers are uploaded only when the name changes. It stops drawing when the name is at rest, off screen, or the tab is hidden, and falls back to the text title if the WebGL context is lost.
 
 ### Data
 
@@ -55,17 +55,17 @@ The site is dark, sans-serif only, and shares one header, footer, palette and pa
 
 The name made of light picks a quality tier and adjusts it while running (`src/scripts/light/tiers.ts`, `governor.ts`):
 
-| Tier | Points | Pixel ratio cap | Bloom | Reflection | Dust |
-| --- | --- | --- | --- | --- | --- |
-| `ultra` | 14,000 | 2 | yes | yes | full |
-| `high` | 10,000 | 2 | yes | yes | full |
-| `medium` | 6,500 | 1.5 | no | yes | half |
-| `low` | 3,600 | 1.5 | no | no | none |
-| `static` | none: the text title, no WebGL | | | | |
+| Tier | Points | Pixel ratio cap | Bloom | Reflection |
+| --- | --- | --- | --- | --- |
+| `ultra` | 14,000 | 2 | yes | yes |
+| `high` | 10,000 | 2 | yes | yes |
+| `medium` | 6,500 | 1.5 | no | yes |
+| `low` | 3,600 | 1.5 | no | no |
+| `static` | none: the text title, no WebGL | | | |
 
 - The starting tier comes from capability hints only (reduced-motion preference, WebGL support, Save-Data, device memory, CPU cores, viewport pixels, coarse pointer and small viewport). No browser or device names are read. Reduced motion and missing WebGL always give `static`.
 - While the name animates, a governor watches frame times. A 90th-percentile frame over 22 ms for one second steps down a tier and that tier is not tried again; four smooth seconds allow one step up. If even `low` runs under 20 frames per second, it switches to `static`. The result is remembered for the browser session.
-- The pointer-following motion on the stage follows the same tier (`data-fx` on the stage: 1 for `ultra`/`high`/`medium`, 0 for `low`/`static`). Level 0 keeps everything essential (the load sequence, the launch zoom, the icon's flight) but the beam follows the pointer only slightly, the highlights on the glass stay put, and on `low` the name simply scrolls away instead of pouring down the page. Small screens and coarse pointers skip the flight. Reduced motion skips all of it: settled states and plain cross-fades.
+- The pointer-following motion on the stage follows the same tier (`data-fx` on the stage: 1 for `ultra`/`high`/`medium`, 0 for `low`/`static`). Level 0 keeps everything essential (the load sequence, the launch zoom, the icon's flight) but the beam follows the pointer only slightly, and the highlights on the glass stay put. Small screens and coarse pointers skip the flight. Reduced motion skips all of it: settled states and plain cross-fades.
 - Add `?perf` to the homepage URL for an overlay showing tier, point count, frame rate and pixel ratio. Add `?tier=ultra|high|medium|low|static` to force a tier, which also switches the governor off.
 
 ### Inner pages

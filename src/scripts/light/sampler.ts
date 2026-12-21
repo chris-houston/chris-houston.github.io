@@ -14,7 +14,6 @@ import { titleLines } from '../../lib/stage-markup';
 /** The name always fits this block (design units). */
 export const BLOCK_WIDTH = 556, BLOCK_HEIGHT = 264;
 const CAP_ONE_LINE = 236, LINE_GAP = 15;
-const FULL_DUST = 420;                 // visible ambient dust points at full quality
 const DISPLAY_FONT = 'Archivo';
 const FALLBACK_RGB: Rgb = [200, 200, 200];
 
@@ -22,7 +21,7 @@ type Colour = [number, number, number];
 
 /** Where every point should be for one name. Arrays are `count` long. */
 export interface Targets {
-  /** Points that form the shape; the rest are dust. */
+  /** Points that form the letters; the rest are spare and stay dark. */
   shapePoints: number;
   pitch: number;
   width: number;
@@ -31,11 +30,7 @@ export interface Targets {
   y: Float32Array;
   size: Float32Array;
   alpha: Float32Array;
-  /** 0 for a point of the shape, up to 1 for drifting dust. */
-  wander: Float32Array;
   colour: Float32Array;
-  /** 0 shape, 1 dust near the name, 2 dust in the beam (x is relative to the beam). */
-  dust: Uint8Array;
 }
 
 type IconRecord = { accents: Colour[]; loading: Promise<void> };
@@ -134,18 +129,14 @@ export class Sampler {
   private textCtx: CanvasRenderingContext2D | null = null;
   private seed = 1234567;
 
-  /**
-   * @param count points of light
-   * @param dust share of the ambient dust to show, 0 to 1
-   */
-  constructor(private readonly apps: readonly App[], readonly count: number, private readonly dust: number) {
+  /** @param count points of light */
+  constructor(private readonly apps: readonly App[], readonly count: number) {
     this.scale = count > 8000 ? 3 : 2;
     this.iconGrid = Math.min(109, Math.floor(Math.sqrt(count * 0.85)));
     this.measure();
   }
 
   private random(): number { this.seed = (this.seed * 1664525 + 1013904223) | 0; return ((this.seed >>> 8) & 0xffff) / 65536; }
-  private gauss(): number { return (this.random() + this.random() + this.random() + this.random() - 2) * 0.87; }
   private keyColour(slug: string): Rgb { return appStage[slug]?.rgb ?? FALLBACK_RGB; }
 
   /** Lays every name out in the block: one line at cap height, or two lines set to the full measure. */
@@ -214,19 +205,9 @@ export class Sampler {
     return record.loading;
   }
 
-  private placeDust(t: Targets, i: number, shown: boolean, beamShare: number): void {
-    const beam = this.random() < beamShare, depth = this.random();
-    t.x[i] = beam ? this.gauss() * (70 + depth * 170) : lerp(-70, 640, this.random());
-    t.y[i] = beam ? -lerp(560, 16, Math.sqrt(depth)) : -lerp(6, 400, this.random() * this.random());
-    t.dust[i] = beam ? 2 : 1;
-    t.size[i] = 1.1 + this.random() * 1.7;
-    t.alpha[i] = shown ? 0.14 + this.random() * 0.5 : 0;
-    t.wander[i] = 0.55 + this.random() * 0.45;
-  }
-
   private empty(shapePoints: number, pitch: number, width: number, height: number): Targets {
     const n = this.count;
-    return { shapePoints, pitch, width, height, x: new Float32Array(n), y: new Float32Array(n), size: new Float32Array(n), alpha: new Float32Array(n), wander: new Float32Array(n), colour: new Float32Array(n * 3), dust: new Uint8Array(n) };
+    return { shapePoints, pitch, width, height, x: new Float32Array(n), y: new Float32Array(n), size: new Float32Array(n), alpha: new Float32Array(n), colour: new Float32Array(n * 3) };
   }
 
   /** Targets for an app's name. */
@@ -296,18 +277,10 @@ export class Sampler {
         const accent = accents[Math.floor(this.random() * accents.length)], k = Math.min(2.2, (luminance(c) + 0.08) / Math.max(luminance(accent), 0.05));
         for (let ch3 = 0; ch3 < 3; ch3++) c[ch3] = Math.min(255, accent[ch3] * k);
       }
-      let brightness = (0.93 + 0.07 * this.random()) * (0.84 + 0.16 * gy);
-      if (this.random() < 0.045) { for (let ch3 = 0; ch3 < 3; ch3++) c[ch3] = lerp(c[ch3], 255, 0.55); brightness = 1; }   // a few hotter points
+      const brightness = (0.93 + 0.07 * this.random()) * (0.84 + 0.16 * gy);
       targets.colour.set([c[0] * brightness, c[1] * brightness, c[2] * brightness], i * 3);
     }
-    // what is left over hangs in the light as dust
-    const visibleDust = Math.round(FULL_DUST * this.dust * (N / 14000 + 0.5) / 1.5);
-    for (let i = n; i < N; i++) {
-      const k = i - n;
-      this.placeDust(targets, i, k % 3 === 0 && k / 3 < visibleDust, 0.55);
-      const m = 0.35 + this.random() * 0.5;
-      targets.colour.set([lerp(key[0], 255, m), lerp(key[1], 255, m), lerp(key[2], 255, m)], i * 3);
-    }
+    // points left over stay where the arrays put them, with no size and no light
     this.names.set(app.slug, targets);
     return targets;
   }
