@@ -27,13 +27,13 @@ The site is dark, sans-serif only, and shares one header, footer, palette and pa
 ### Shared foundation
 
 - `src/styles/tokens.css` is the single source of design tokens: colours, type, spacing, radii and motion. `src/styles/base.css` holds the `@font-face` rules, the reset and the one focus ring used everywhere (2px of ink, keyboard focus only).
-- `src/layouts/SiteLayout.astro` wraps every page with `SiteHeader.astro` and `SiteFooter.astro`. `variant="stage"` is the homepage; the default `variant="page"` adds `src/styles/pages.css` spacing for the inner pages.
+- `src/layouts/SiteLayout.astro` wraps every page with `SiteHeader.astro` and `SiteFooter.astro`. `variant="stage"` is the homepage; the default `variant="page"` is every inner page, styled by `src/styles/pages.css`.
 - `src/components/SiteHeader.astro`, `Wordmark.astro` and `src/scripts/header.ts` are the page header: the H mark of 13 dots (plain CSS, so it is there on first paint and never blinks between pages), the wordmark and two links (Apps, Support). The script draws a stream of light under the hovered link and condenses the bar on scroll. It is generic and identical on every page; it never reflects which app is selected on the homepage. The footer is static.
 - Fonts are self-hosted in `public/fonts/` with their OFL licence texts: Archivo (condensed black, display) and Instrument Sans (variable 400 to 700, text). Both use `font-display: swap`; the layout preloads them.
 
 ### Homepage
 
-- `src/pages/index.astro` composes the homepage from `src/components/home/`: `StageHero.astro` (the stage) and `AllApps.astro` (all 13 apps in three shelves). Styles are `src/styles/stage.css` and `src/styles/home.css`.
+- `src/pages/index.astro` composes the homepage from `src/components/home/`: `StageHero.astro` (the stage) and `AllApps.astro` (all 13 apps in three shelves, each one a `src/components/Shelf.astro`). Styles are `src/styles/stage.css`, `src/styles/home.css` and `src/styles/shelves.css`.
 - The hero is server-rendered complete for Daily Llama, with a real `<h1>`, and works without JavaScript: the shelf icons and app lists are links to the app pages.
 - `src/scripts/stage/` switches apps in place (shelf icons, previous/next buttons and arrow keys) with a small spring engine. `src/lib/stage-markup.ts` builds the hero markup for both the server render and the script, so the two cannot drift. The copy block ends with an "About this app" link to the app's own page, and the shelves below the hero link straight to the app pages.
 - Motion on the stage is kept to a few moments, all driven by the same spring engine and interruptible at any time. Once the page has loaded it is still until something is touched.
@@ -47,9 +47,9 @@ The site is dark, sans-serif only, and shares one header, footer, palette and pa
 ### Data
 
 - `src/data/apps.ts` holds the app names, descriptions, categories, icon paths, store URLs, and policy links.
-- `src/data/app-previews.ts` holds 40 official previews across all 13 apps; `docs/app-preview-sources.json` records their store sources.
-- `src/data/app-stage.ts` holds what the homepage stage adds per app: light colour, a plain descriptor, how the name breaks into lines, and which three previews go in the phones and how each is cropped. It also holds Daily Llama’s US App Store rating snapshot, used by the homepage and `src/components/AppRating.astro`. Recheck the rating and count before updating the copy and verification date.
-- `src/data/app-themes.ts` holds the muted per-app colours used on the collection and app pages.
+- `src/data/app-previews.ts` holds the store screenshots for all 13 apps: 54 posters at 1000px wide in `public/images/app-previews/<slug>/`, each with a label and alt text that describe what is visible. Most are store posters (a picture of a phone on a coloured background, often with a caption), not raw screen captures. Gel Glide also has three `screen-N.webp` files: the tilted screens from its posters, straightened, used only inside the drawn phones. `docs/app-preview-sources.json` records every source URL and how each file was made.
+- `src/data/app-stage.ts` holds what the stage adds per app: light colour, a plain descriptor, how the name breaks into lines, and which three previews go in the phones and how each is cropped (in the preview's own pixels). The homepage and the top of each app page use the same three screens. It also holds Daily Llama’s US App Store rating snapshot. Recheck the rating and count before updating the copy and verification date.
+- `src/data/shelves.ts` names the three shelves (Games, Everyday, Companions).
 
 ### Performance tiers
 
@@ -68,16 +68,21 @@ The name made of light picks a quality tier and adjusts it while running (`src/s
 - The pointer-following motion on the stage follows the same tier (`data-fx` on the stage: 1 for `ultra`/`high`/`medium`, 0 for `low`/`static`). Level 0 keeps everything essential (the load sequence, the launch zoom, the icon's flight) but the beam follows the pointer only slightly, the highlights on the glass stay put, and on `low` the name simply scrolls away instead of pouring down the page. Small screens and coarse pointers skip the flight. Reduced motion skips all of it: settled states and plain cross-fades.
 - Add `?perf` to the homepage URL for an overlay showing tier, point count, frame rate and pixel ratio. Add `?tier=ultra|high|medium|low|static` to force a tier, which also switches the governor off.
 
-### Other pages
+### Inner pages
 
-- `src/pages/apps/` contains the collection and generated app pages. The collection uses `CollectionCard.astro` and `collection.css` for an artwork-led storefront, with a larger Daily Llama feature, Idle Hobo near the top, category counts, platform filters, and shareable filter URLs. Every app appears once; without JavaScript, the full collection and all app links remain available.
-- `src/components/ScreenshotGallery.astro` renders every app’s full preview set in a static grid on its detail page. All images are visible without tabs, clicking, or JavaScript; images retain their original proportions. `app-detail.css` styles the app header, download panel, features, and support links.
-- `src/components/StoreLinks.astro` uses the existing App Store badge and a complete Google Play download badge, with their original artwork and proportions.
-- `src/pages/support.astro` gives the contact address and a policy directory; arriving from an app’s page (`/support/?app=slug`) puts that app’s name in the email subject. It does not submit forms or collect information on the site.
+Every inner page is the homepage's stage again: a floor line, things that stand on it and reflect below it, and plain text set beneath it. Nothing sits in a card. Light comes only from an app's own colour (`app-stage.ts`); pages without an app are lit by the warm white of the type alone. `src/styles/pages.css` holds all of it: the set (light, floor, reflections), the two-column sections under the floor, and each page's own rules. Text is ink or one grey (`--c-ink-grey`); display type is the condensed face.
+
+- `src/components/FloorTitle.astro` sets display type standing on the floor, and again flipped beneath it as its reflection. It is plain text; the name made of light stays unique to the homepage.
+- `src/components/Shelf.astro` and `src/styles/shelves.css` are the shelf of app icons, shared with the homepage. `roomy` is the larger inner-page variant.
+- `src/pages/apps/index.astro` is the three shelves with more room and one sentence about each app. All / iPhone / Android are plain links that filter in place and keep the address shareable (`/apps/?platform=iphone` or `android`; `ios` is still accepted). Without JavaScript the toggle is not shown and every app is listed.
+- `src/pages/apps/[slug].astro` is one app under its own light: its name and three drawn phones (`home/Phone.astro`, the homepage's phone) on the floor, with tagline, description and the stage's store badges. Under the floor: every store poster, whole, standing on a second line in a row that scrolls sideways; what the app does as a plain list; help and policy links; and a shelf of the other apps in its category. Daily Llama alone shows its rating and the Epic Games notice.
+- `src/pages/support.astro` gives the contact address in large type and each app's policies as a plain list; arriving from an app’s page (`/support/?app=slug`) puts that app’s name in the email subject. It does not submit forms or collect information on the site.
+- `src/pages/404.astro` is the stage, dark and empty.
+- Motion: on load the light comes up and the phones rise out of the floor once (CSS only). Nothing replays on scroll; with reduced motion nothing moves; every page is complete without JavaScript.
 - `public/` contains static files. Everything in this directory is publicly served. The favicon (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) is the dotted H mark from the header.
-- `docs/asset-sources.json` records the official screenshot sources and copy verification notes.
+- `docs/asset-sources.json` records Daily Llama's store figures, icon sources and copy verification notes; `docs/app-preview-sources.json` records the screenshot sources.
 
-Screenshots are official App Store and Google Play promotional previews, optimized to WebP. Artwork uses the original app icons and store previews, with the complete screenshots shown on every detail page. It does not simulate app functionality or live item-shop data.
+Screenshots are the official App Store and Google Play screenshots, resized to WebP. Artwork uses the original app icons and store screenshots; every app page shows the posters whole, and the drawn phones show the app screen from inside a poster. It does not simulate app functionality or live item-shop data.
 
 ## GitHub Pages launch
 
@@ -97,4 +102,4 @@ Terms links appear only for apps with existing terms documents. All listed apps 
 
 After each deployment, `npm run verify:live` checks all app pages and fetches all 46 legacy URLs from the public server, comparing their content byte-for-byte with the current policy files. It retries during CDN propagation and fails the deployment check if another Pages project overrides a route. The same command can be run locally when auditing production.
 
-The static verifier requires a privacy policy for each listed app except the approved Grade Pal exception, and requires every declared legal URL to be included in the protected live checks. It also checks preserved URLs and exact policy content, retirement of the résumé, local page and asset links, metadata, image alternatives, social artwork, sitemap, and font files. Browser checks additionally cover all 13 app selections, the matching screenshot galleries, image enlargement and dismissal, category deep links, the full app-page screenshot grids, combined category/platform filters, app-specific support links, mobile layouts, and keyboard navigation. Reduced-motion rules are also checked in source; browser emulation was unavailable.
+The static verifier requires a privacy policy for each listed app except the approved Grade Pal exception, and requires every declared legal URL to be included in the protected live checks. It also checks preserved URLs and exact policy content, retirement of the résumé, local page and asset links, metadata, image alternatives, social artwork, sitemap, and font files. Browser checks (Playwright, not part of `npm run verify`) cover the homepage with all 13 apps selected in turn, `/apps/` and its platform links, app pages, support and its `?app=` links, the 404 page, 1440 and 390 pixel widths, keyboard focus, reduced motion and pages with JavaScript off.
