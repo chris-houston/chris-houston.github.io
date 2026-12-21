@@ -65,66 +65,67 @@ const fit = (preview: number, x: number, y: number, w: number, h: number, top: n
 export const appStage: Record<string, AppStage> = {
   'daily-llama': {
     rgb: [26, 169, 238], kind: 'Fortnite companion',
-    screens: [crop(3, 150, 230, 456), crop(1, 150, 226, 456), crop(4, 150, 227, 456)],
+    screens: [crop(6, 202, 309, 613), crop(1, 202, 304, 613), crop(7, 202, 305, 613)],
   },
   'unblock-me-colors': {
     rgb: [168, 85, 255], kind: 'Sliding-block puzzle', lines: ['Unblock Me', 'Colors'],
-    screens: [crop(2, 112, 332, 368), crop(3, 100, 328, 368), cover(1)],
+    screens: [crop(2, 190, 562, 623), crop(3, 169, 555, 623), crop(4, 198, 582, 623)],
   },
   'gel-glide': {
     rgb: [255, 77, 148], kind: 'Swipe puzzle game',
-    screens: [crop(3, 150, 420, 350, -7), crop(2, 118, 398, 380, -2), crop(1, 226, 440, 300, -4)],
+    // previews 4 to 6 are the posters' tilted screens, straightened (see app-previews.ts)
+    screens: [fit(4, 0, 0, 660, 554, 0.008, '#e8d8fc', '#e8d8fc', 0.1), fit(5, 0, 0, 660, 1224, 0.008, '#ccddfb', '#ccddfb', 0.06), fit(6, 0, 0, 660, 1123, 0.008, '#ebefcc', '#ebefcc', 0.06)],
   },
   'idle-harvest': {
     rgb: [242, 164, 58], kind: 'Idle farming game',
-    screens: [cover(2), cover(1, 0.06, '#3f97ea'), cover(3)],
+    screens: [cover(3), cover(2, 0.055, '#d2e957'), cover(5)],
   },
   'idle-hobo': {
     rgb: [58, 124, 255], kind: 'Idle RPG',
-    screens: [crop(2, 84, 350, 424), cover(1, 0.05, '#1d6fd0'), crop(3, 82, 300, 428)],
+    screens: [crop(5, 130, 505, 740), crop(2, 142, 592, 717), crop(3, 139, 508, 724)],
   },
   'grade-pal': {
     rgb: [234, 72, 60], kind: 'Grade tracker',
     screens: [
-      fit(2, 128, 566, 384, 572, 0.085, '#fff', '#fff', 0.1),
-      fit(1, 128, 566, 384, 572, 0.085, '#fff', '#fff', 0.1),
-      fit(3, 128, 566, 384, 572, 0.085, '#fff', '#fff', 0.1),
+      fit(2, 200, 884, 600, 775, 0.085, '#fff', '#fff', 0.05),
+      fit(1, 200, 884, 600, 894, 0.085, '#fff', '#fff', 0.1),
+      fit(3, 200, 884, 600, 894, 0.085, '#fff', '#fff', 0.1),
     ],
   },
   'elementals-alchemy': {
     rgb: [64, 200, 90], kind: 'Element-merging game',
     screens: [
-      fit(2, 171, 342, 313, 580, 0.09, '#f0a04a', '#e58f3c'),
+      fit(2, 267, 534, 489, 906, 0.09, '#f0a04a', '#e58f3c'),
       cover(1),
-      fit(3, 171, 342, 313, 438, 0.09, '#f0a04a', '#e58f3c', 0.05),
+      fit(3, 250, 527, 488, 690, 0.09, '#f0a04a', '#e58f3c', 0.03),
     ],
   },
   'stack-em': {
     rgb: [96, 120, 255], kind: 'Tower-stacking game',
-    screens: [crop(2, 82, 234, 432), crop(1, 80, 156, 432), crop(3, 82, 234, 432)],
+    screens: [crop(2, 139, 396, 731), crop(1, 135, 264, 731), crop(3, 139, 396, 731)],
   },
   'woof': {
     rgb: [20, 160, 240], kind: 'Dog community',
-    screens: [fit(2, 122, 279, 384, 723, 0.085), fit(1, 122, 279, 384, 723, 0.085), fit(3, 122, 279, 384, 723, 0.085)],
+    screens: [fit(2, 191, 448, 600, 1118, 0.085), fit(1, 191, 448, 600, 1118, 0.085), fit(3, 191, 448, 600, 1118, 0.085)],
   },
   'north-pole': {
     rgb: [238, 78, 74], kind: 'Christmas gift planner',
-    screens: [fit(2, 136, 262, 361, 740, 0.085), fit(1, 136, 262, 361, 740, 0.085, '#f4f4f4', '#fff'), fit(3, 136, 262, 361, 740, 0.085)],
+    screens: [fit(2, 213, 409, 564, 1156, 0.085), fit(1, 213, 409, 564, 1156, 0.085, '#f4f4f4', '#fff'), fit(3, 213, 409, 564, 1156, 0.085)],
   },
   'jokes': {
     rgb: [255, 190, 24], kind: 'Jokes and riddles',
-    screens: [fit(3, 140, 262, 362, 740, 0.085), fit(2, 140, 262, 362, 740, 0.085), fit(1, 140, 372, 362, 590, 0.085, '#f7c531')],
+    screens: [fit(3, 219, 409, 566, 1156, 0.085), fit(2, 219, 409, 566, 1156, 0.085), fit(1, 219, 581, 566, 922, 0.085, '#f7c531')],
   },
   '52-card-workout': {
     rgb: [28, 150, 230], kind: 'Card-deck workouts', lines: ['52 Card', 'Workout'],
-    screens: [fit(1, 136, 290, 372, 720, 0.085), fit(2, 136, 290, 372, 720, 0.085), fit(3, 136, 290, 372, 720, 0.085)],
+    screens: [fit(1, 213, 453, 581, 1125, 0.085), fit(2, 213, 453, 581, 1125, 0.085), fit(3, 213, 453, 581, 1125, 0.085)],
   },
   'i-dont-care': {
     rgb: [236, 64, 88], kind: 'Restaurant picker', lines: ['I Don’t', 'Care'],
     screens: [
-      fit(3, 124, 446, 390, 692, 0.085, '#fff', '#fff', 0.08),
-      fit(2, 124, 446, 390, 692, 0.085, '#fff', '#fff', 0.1),
-      fit(1, 124, 446, 390, 692, 0, '#e8473f', '#d8365f'),
+      fit(3, 194, 697, 609, 1081, 0.085, '#fff', '#fff', 0.08),
+      fit(2, 194, 697, 609, 1081, 0.085, '#fff', '#fff', 0.1),
+      fit(1, 194, 697, 609, 1081, 0, '#e6433d', '#d33553'),
     ],
   },
 };
