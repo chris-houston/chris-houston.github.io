@@ -1,13 +1,14 @@
-/* The site header: the same on every page. A floor hairline across the window; the wordmark and
-   the links stand on it (components/Standing.astro). On the homepage it scales with the stage's
+/* The site header: the same on every page. A floor hairline across the window; the wordmark
+   stands on it (components/Standing.astro) and the links sit clear of it. On the homepage it scales with the stage's
    board unit and lines up with the stage's copy column; on the inner pages, with their column. */
 .site-header {
   --u: clamp(.8px, min(calc(100vw / 1440), calc(100vh / 900)), 1.4px);
   --inset: calc(var(--u) * 96 + (100vw - var(--u) * 1440) * .14);
   --height: calc(var(--u) * 88);
   --mark-size: calc(var(--u) * 38);
-  --link-size: calc(var(--u) * 21);
+  --link-size: calc(var(--u) * 17);
   --link-pad: calc(var(--u) * 17);
+  --lift: calc(var(--u) * 14);
   --line: 1px;
   position: fixed; left: 0; right: 0; top: 0; z-index: 40; height: var(--height); height: round(var(--height), 1px); padding: 0 var(--inset) var(--line);
   display: flex; justify-content: space-between; color: var(--c-ink);
@@ -23,31 +24,24 @@
 .stage-intro-dark .site-header, .stage-prelude .site-header { opacity: 0; }
 .stage-prelude .site-header { transition: none; }
 
-/* the wordmark and the links are as tall as the header, so they are easy to hit; the type stands at their foot */
+/* the wordmark and the links are as tall as the header, so they are easy to hit; the wordmark stands at its foot */
 .site-header-mark, .site-header-link { position: relative; display: flex; align-items: flex-end; height: 100%; }
 .site-header-mark { font-size: var(--mark-size); letter-spacing: .035em; transition: font-size .45s var(--ease-glide); }
 .site-header nav, .site-header ul { height: 100%; }
-.site-header ul { display: flex; list-style: none; padding: 0; margin-right: calc(var(--link-pad) * -1 - .05em); font-size: var(--link-size); }
-.site-header-link { padding: 0 var(--link-pad); letter-spacing: .05em; color: var(--c-ink-soft); transition: color .2s ease; }
+.site-header ul { display: flex; list-style: none; padding: 0; margin-right: calc(var(--link-pad) * -1 - .07em); font-size: var(--link-size); }
+.site-header-link { padding: 0 var(--link-pad) var(--lift); letter-spacing: .07em; color: var(--c-ink-soft); transition: color .2s ease; }
 .site-header-link:hover, .site-header-link:focus-visible, .site-header-link[aria-current] { color: var(--c-ink); }
 /* the one focus ring, drawn round the type rather than the tall hit area */
 .site-header-mark:focus-visible, .site-header-link:focus-visible { outline: 0; }
 .site-header-mark:focus-visible .standing, .site-header-link:focus-visible .standing { outline: 2px solid var(--c-ink); outline-offset: calc(var(--focus-gap) + 2px); }
 
-/* links, "stand": every link stands on the floor and reflects faintly; the current page and the one under the pointer reflect fully */
-.site-header[data-links="stand"] .site-header-link .standing-re { opacity: .16; }
-.site-header[data-links="stand"] .site-header-link:is(:hover, :focus-visible, [aria-current]) .standing-re { opacity: .4; }
-.site-header[data-links="stand"].is-stuck .site-header-link .standing-re { opacity: 0; }
-
-/* links, "lift": smaller, clear of the line, their caps level with the top of the wordmark's;
+/* the links are smaller and sit clear of the line, their caps level with the top of the wordmark's
+   (--lift is the gap under them: the difference of the two sizes times the cap height, .668em);
    the floor lights up under the current page, and more faintly under the pointer */
-.site-header[data-links="lift"] { --link-size: calc(var(--u) * 17); --lift: calc(var(--u) * 14.5); }
-.site-header[data-links="lift"] .site-header-link { padding-bottom: var(--lift); letter-spacing: .07em; }
-.site-header[data-links="lift"] .site-header-link .standing-re { display: none; }
-.site-header[data-links="lift"] .site-header-link::after { content: ""; position: absolute; left: var(--link-pad); right: calc(var(--link-pad) + .07em); bottom: calc(var(--line) * -1); height: 2px; background: var(--c-ink); opacity: 0; transition: opacity .2s ease; z-index: 1; }
-.site-header[data-links="lift"] .site-header-link:is(:hover, :focus-visible)::after { opacity: .45; }
-.site-header[data-links="lift"] .site-header-link[aria-current]::after { opacity: 1; }
-.site-header[data-links="lift"] ul { margin-right: calc(var(--link-pad) * -1 - .07em); }
+.site-header-link .standing-re { display: none; }
+.site-header-link::after { content: ""; position: absolute; left: var(--link-pad); right: calc(var(--link-pad) + .07em); bottom: calc(var(--line) * -1); height: 2px; background: var(--c-ink); opacity: 0; transition: opacity .2s ease; z-index: 1; }
+.site-header-link:is(:hover, :focus-visible)::after { opacity: .45; }
+.site-header-link[aria-current]::after { opacity: 1; }
 
 /* load: the wordmark rises through the line, once */
 @media (prefers-reduced-motion: no-preference) {
@@ -58,9 +52,8 @@
 
 /* narrow screens: the same line, smaller type */
 @media (max-width: 760px) {
-  .site-header, .is-page .site-header { --u: 1px; --inset: 20px; --height: 64px; --mark-size: 26px; --link-size: 17px; --link-pad: 11px; }
+  .site-header, .is-page .site-header { --u: 1px; --inset: 20px; --height: 64px; --mark-size: 27px; --link-size: 15px; --link-pad: 11px; --lift: 8px; }
   .site-header.is-stuck { --height: 52px; --mark-size: 22px; }
-  .site-header[data-links="lift"] { --link-size: 15px; --lift: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header, .site-header-mark, .site-header .standing-re, .site-header-link::after { transition-duration: .01s; }

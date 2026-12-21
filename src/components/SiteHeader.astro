@@ -1,12 +1,9 @@
 ---
 /**
  * The site header: a floor line across the page. The wordmark rises through it on load and stands
- * on it with its reflection; the two links are at the right. There is no logo. It is identical on
+ * on it with its reflection; the two links are at the right, smaller, their caps level with its caps. There is no logo. It is identical on
  * every page and knows nothing about which app the homepage stage is showing.
- *
- * `data-links` chooses how the links meet the line (styles/site-header.css):
- *   "stand"  they stand on it like the wordmark, each with a faint reflection
- *   "lift"   they sit clear of it, and the line lights up under the current page
+ * The links sit clear of the line, and the line lights up under the current page.
  * scripts/header.ts turns the line into a solid band once the page has scrolled.
  */
 import '../styles/site-header.css';
@@ -14,7 +11,7 @@ import Standing from './Standing.astro';
 const path = Astro.url.pathname;
 const current = (href: string) => (path.startsWith(href) ? (path === href ? 'page' : 'true') : undefined);
 ---
-<header class="site-header" data-site-header data-links="stand">
+<header class="site-header" data-site-header>
   <a class="site-header-mark" href="/" aria-label="Houston Apps home"><Standing text="Houston Apps" /></a>
   <nav aria-label="Main navigation">
     <ul>

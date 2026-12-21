@@ -1,8 +1,11 @@
 /* Display type standing on a line, with its reflection under it (components/Standing.astro).
    As with .floor-title, a line box .668em tall puts the letters' feet on its bottom edge; the
-   .082em above it is room for the caps. Both halves clip at the line, so a word can rise through it. */
+   .082em above it is room for the caps. Both halves clip at the line, so a word can rise through it;
+   the word's clip leaves .02em at the foot, where round letters dip a hair under the line, and room at the top. */
 .standing { position: relative; display: block; white-space: nowrap; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); line-height: .668; text-transform: uppercase; border-radius: 4px; }
-.standing-up, .standing-re { display: block; height: .75em; overflow: hidden; }
+.standing-up, .standing-re { display: block; height: .75em; }
+.standing-up { clip-path: inset(-.2em -.2em -.02em -.2em); }
+.standing-re { overflow: hidden; }
 .standing b { display: block; padding-top: .082em; font-weight: inherit; }
 /* --line is the thickness of the line the word stands on */
 .standing-re { position: absolute; left: 0; top: calc(100% + var(--line, 1px)); opacity: .34; pointer-events: none; transition: opacity .2s ease;
