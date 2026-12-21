@@ -8,4 +8,4 @@
  * this repository.
  * While it is the empty string the form is not rendered at all and support is by email link only.
  */
-export const SUPPORT_FORM_ENDPOINT: string = '';
+export const SUPPORT_FORM_ENDPOINT: string = 'https://script.google.com/macros/s/AKfycbzgkhh2IPP4ir9DQQG0Xz0GqvzqvoYUHpWNd4DogwRFQPVHKT8W0HEUesheAXddTJOmcg/exec';
