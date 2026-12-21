@@ -10,7 +10,6 @@
  * title in the markup is what shows until it is ready, and wherever it cannot run.
  */
 import { apps } from '../../data/apps';
-import { appPreviews } from '../../data/app-previews';
 import { appStage, type Rgb } from '../../data/app-stage';
 import { metaHtml, shotHtml } from '../../lib/stage-markup';
 import type { LightName } from '../light';
@@ -153,11 +152,11 @@ function initStage(): void {
 
   /* ---------- screens ---------- */
   function setScreens(index: number): void {
-    const app = apps[index], screens = appStage[app.slug]?.screens, previews = appPreviews[app.slug] ?? [];
+    const app = apps[index], screens = appStage[app.slug]?.screens;
     phones.forEach((phone, j) => {
       const screen = screens?.[j];
-      phone.shot.innerHTML = screen ? shotHtml(app, previews, screen) : '';
-      phone.mirrorShot.innerHTML = screen ? shotHtml(app, previews, screen, true) : '';
+      phone.shot.innerHTML = screen ? shotHtml(app, screen) : '';
+      phone.mirrorShot.innerHTML = screen ? shotHtml(app, screen, true) : '';
       phone.place.set(j - 1);
     });
   }
@@ -180,13 +179,10 @@ function initStage(): void {
     const i = ((index % COUNT) + COUNT) % COUNT;
     if (preloaded.has(i)) return;
     preloaded.add(i);
-    const previews = appPreviews[apps[i].slug] ?? [];
     for (const screen of appStage[apps[i].slug]?.screens ?? []) {
-      const preview = previews[screen.preview - 1];
-      if (!preview) continue;
       const image = new Image();
-      image.src = preview.src;
-      image.decode?.().catch(() => { /* a missing preview only leaves that screen blank */ });
+      image.src = screen.src;
+      image.decode?.().catch(() => { /* a missing picture only leaves that screen blank */ });
     }
   }
   /** The apps a visitor is most likely to reach next; everything once they touch the shelf. */

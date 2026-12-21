@@ -4,16 +4,10 @@
  * paths call these functions, so the two can never drift apart.
  */
 import { DAILY_LLAMA_NOTICE, type App } from '../data/apps';
-import type { AppPreview } from '../data/app-previews';
 import { appStage, dailyLlamaRating, type StageScreen } from '../data/app-stage';
-
-/** Height / width of the drawn phone's screen. */
-const SCREEN_RATIO = 2.04 / 0.935;
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, char => ESCAPES[char]);
-
-const pct = (value: number): string => `${Math.round(value * 1000) / 1000}%`;
 
 /** The big name is set on one or two lines; the last word drops to the second line. */
 export function titleLines(app: App): string[] {
@@ -25,42 +19,25 @@ export function titleLines(app: App): string[] {
 }
 
 /**
- * The inside of a phone screen. Everything is in percentages, so it scales with the phone and
- * needs no measuring. `decorative` empties the alt text (reflections, repeated screens).
+ * The drawn status bar: clock, signal, wifi and battery either side of the island. One SVG the width of the screen, so it
+ * scales with the phone; it takes its ink from `currentColor`.
  */
-export function shotHtml(app: App, previews: readonly AppPreview[], screen: StageScreen, decorative = false): string {
-  const preview = previews[screen.preview - 1];
-  if (!preview) return '';
-  const alt = decorative ? '' : escapeHtml(`${app.name}: ${preview.label}`);
-  const img = (style: string) => `<img src="${preview.src}" alt="${alt}" draggable="false" style="${style}">`;
+const STATUS_SVG = '<svg viewBox="0 0 300 62" aria-hidden="true">' +
+  '<text x="55" y="39.6" text-anchor="middle" font-size="15.5" font-weight="600" letter-spacing="-.2" fill="currentColor">9:41</text>' +
+  '<g fill="currentColor"><rect x="209" y="36.4" width="3.2" height="4.2" rx=".9"/><rect x="213.8" y="34.2" width="3.2" height="6.4" rx=".9"/><rect x="218.6" y="31.6" width="3.2" height="9" rx=".9"/><rect x="223.4" y="28.8" width="3.2" height="11.8" rx=".9"/>' +
+  '<path d="M239.5 31.2c2.6 0 5 1 6.8 2.7l1.3-1.4a11.6 11.6 0 0 0-16.2 0l1.3 1.4a9.7 9.7 0 0 1 6.8-2.7zm0 3.7c1.6 0 3.1.6 4.2 1.7l1.3-1.4a7.9 7.9 0 0 0-11 0l1.3 1.4a6 6 0 0 1 4.2-1.7zm0 3.6c-.9 0-1.7.3-2.3.9l2.3 2.4 2.3-2.4c-.6-.6-1.4-.9-2.3-.9z"/>' +
+  '<rect x="256.6" y="29.6" width="19.8" height="10.4" rx="3.1"/><rect x="277.6" y="32.9" width="1.7" height="3.8" rx=".8" opacity=".5"/></g></svg>';
 
-  if (screen.kind === 'cover') {
-    const shift = (screen.shift ?? 0) * 100;
-    const mask = shift ? '-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 4%);mask-image:linear-gradient(180deg,transparent 0,#000 4%);' : '';
-    return `<i class="shot-fill" style="background:${screen.sky ?? '#0b0a09'}"></i>` +
-      img(`left:0;top:${pct(shift)};width:100%;height:100%;object-fit:cover;object-position:50% 0%;${mask}`);
-  }
-
-  const full = screen.w * SCREEN_RATIO;
-  const wanted = screen.kind === 'fit' ? screen.h : full;
-  const h = Math.min(wanted, full, preview.height - screen.y);
-  const clipH = (h / full) * 100;
-  let top = screen.kind === 'fit' ? screen.top * 100 : (100 - clipH) / 2;
-  if (top + clipH > 100) top = 100 - clipH;
-  const bgTop = screen.kind === 'fit' ? screen.bgTop : '#fff';
-  const bgBottom = screen.kind === 'fit' ? screen.bgBottom : bgTop;
-  const fade = screen.kind === 'fit' ? screen.fade : undefined;
-  const rotate = screen.kind === 'crop' && screen.rotate
-    ? `transform:rotate(${screen.rotate}deg);transform-origin:${pct(((screen.x + screen.w / 2) / preview.width) * 100)} ${pct(((screen.y + h / 2) / preview.height) * 100)};`
-    : '';
-
-  let out = '';
-  if (clipH < 99.9) out += `<i class="shot-fill" style="background:linear-gradient(180deg,${bgTop} ${pct(top + 1)},${bgBottom} ${pct(top + clipH - 1)})"></i>`;
-  out += `<i class="shot-clip" style="top:${pct(top)};height:${pct(clipH)}">` +
-    img(`width:${pct((preview.width / screen.w) * 100)};left:${pct((-screen.x / screen.w) * 100)};top:${pct((-screen.y / h) * 100)};${rotate}`) +
-    (fade ? `<i class="shot-feather" style="height:${pct(fade * 100)};background:linear-gradient(180deg,transparent,${bgBottom})"></i>` : '') +
-    '</i>';
-  return out;
+/**
+ * The inside of a phone screen: the app's screen, then the status bar and the home indicator the phone draws over it.
+ * Everything is in percentages, so it scales with the phone and needs no measuring. `decorative` empties the alt text
+ * (reflections, repeated screens).
+ */
+export function shotHtml(app: App, screen: StageScreen, decorative = false): string {
+  const alt = decorative ? '' : escapeHtml(`${app.name}: ${screen.label}`);
+  return `<img src="${screen.src}" alt="${alt}" width="600" height="1308" decoding="async" draggable="false">` +
+    `<i class="shot-status is-${screen.status}">${STATUS_SVG}</i>` +
+    (screen.home ? `<i class="shot-home is-${screen.home}"></i>` : '');
 }
 
 const APPLE_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';

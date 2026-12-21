@@ -85,10 +85,13 @@
 .phone-bezel { position: relative; width: 100%; height: 100%; border-radius: calc(var(--r) - var(--w) * .0115); background: #050505; padding: calc(var(--w) * .021);
   box-shadow: inset 0 0 0 1px #000, inset 0 0 0 1.5px rgba(255, 255, 255, .06); }
 .phone-screen { position: relative; width: 100%; height: 100%; border-radius: calc(var(--r) - var(--w) * .0325); overflow: hidden; background: var(--c-bg); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .6); }
-.phone-shot, .shot-fill { position: absolute; inset: 0; }
-.phone-shot img { position: absolute; display: block; max-width: none; height: auto; }
-.shot-clip { position: absolute; left: 0; width: 100%; overflow: hidden; }
-.shot-feather { position: absolute; left: 0; right: 0; bottom: 0; }
+.phone-shot { position: absolute; inset: 0; }
+.phone-shot img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+/* the phone's own status bar and home indicator, drawn over every screen so each app sits on the same device */
+.shot-status { position: absolute; left: 0; top: 0; width: 100%; color: #0b0b0c; }
+.shot-status svg { display: block; width: 100%; height: auto; font-style: normal; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif; }
+.shot-status.is-light, .shot-home.is-light { color: #fff; }
+.shot-home { position: absolute; left: 32%; right: 32%; bottom: 1.05%; height: .78%; border-radius: 99px; background: currentColor; color: #0b0b0c; opacity: .86; }
 /* the splash: dark glass lit from within, and the app's icon the screen opens out of. Both are made and driven by the script. */
 .phone-splash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(72% 40% at 50% 50%, rgba(var(--rgb), .36), transparent 72%), #050505; }
 /* a picture that is slow to arrive is waited for, visibly: the glass breathes */

@@ -1,51 +1,26 @@
 /**
- * Per-app data for the homepage stage: the light colour, optional line breaks for the big name, and what each of the three phones
+ * Per-app data for the stage: the light colour, optional line breaks for the big name, and what each of the three phones
  * shows ([left, centre, right]).
  *
- * Screen definitions index into `appPreviews[slug]` (1-based `preview`) and are expressed in
- * the preview image's native pixels, so they survive any change of rendered size.
+ * Every screen is its own image in public/images/app-stage/<slug>/, exactly the drawn screen's shape (600 x 1308). It holds
+ * only the app's screen, cut out of a store poster's pictured phone: no bezel, no status bar, no notch, island or camera hole.
+ * The page draws the clock, signal, battery and island itself (see shotHtml), so every app sits on the same device.
+ * scripts/build-stage-screens.py makes the images from the full-size store originals; scripts/stage-screens.json holds the
+ * measured rectangle for each one.
  */
 export type Rgb = readonly [number, number, number];
+/** Ink that reads on the picture: `dark` on a light screen, `light` on a dark one. */
+export type Ink = 'dark' | 'light';
 
-/** A window into the poster that fills the whole phone screen. */
-export type CropScreen = {
-  kind: 'crop';
-  preview: number;
-  x: number;
-  y: number;
-  /** Width of the window; its height follows from the phone's aspect ratio. */
-  w: number;
-  /** Counter-rotation in degrees for posters whose phone is tilted. */
-  rotate?: number;
+export type StageScreen = {
+  src: string;
+  /** What the screen shows, for the alt text. */
+  label: string;
+  /** Ink of the drawn status bar, chosen against the top edge of the screen. */
+  status: Ink;
+  /** Ink of the home indicator; left out where the app's own tab bar reaches the bottom edge. */
+  home?: Ink;
 };
-
-/** A UI region shorter than the screen; the rest is filled with the app's own background. */
-export type FitScreen = {
-  kind: 'fit';
-  preview: number;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** Where the region starts, as a fraction of the screen height. */
-  top: number;
-  bgTop: string;
-  bgBottom: string;
-  /** Fraction of the region's bottom edge feathered into `bgBottom`. */
-  fade?: number;
-};
-
-/** Full-bleed poster art, for posters that do not contain a phone. */
-export type CoverScreen = {
-  kind: 'cover';
-  preview: number;
-  /** Push the art down (fraction of the screen) so a headline clears the island. */
-  shift?: number;
-  /** Fill colour above shifted art. */
-  sky?: string;
-};
-
-export type StageScreen = CropScreen | FitScreen | CoverScreen;
 
 export type AppStage = {
   /** Stage light colour, sampled from the app's icon or artwork. */
@@ -55,75 +30,112 @@ export type AppStage = {
   screens: readonly [StageScreen, StageScreen, StageScreen];
 };
 
-const crop = (preview: number, x: number, y: number, w: number, rotate?: number): CropScreen => ({ kind: 'crop', preview, x, y, w, rotate });
-const cover = (preview: number, shift?: number, sky?: string): CoverScreen => ({ kind: 'cover', preview, shift, sky });
-const fit = (preview: number, x: number, y: number, w: number, h: number, top: number, bgTop = '#fff', bgBottom = bgTop, fade?: number): FitScreen =>
-  ({ kind: 'fit', preview, x, y, w, h, top, bgTop, bgBottom, fade });
+const screen = (slug: string, index: number, label: string, status: Ink, home?: Ink): StageScreen =>
+  ({ src: `/images/app-stage/${slug}/screen-${index}.webp`, label, status, home });
 
 export const appStage: Record<string, AppStage> = {
   'daily-llama': {
     rgb: [26, 169, 238],
-    screens: [crop(6, 202, 309, 613), crop(1, 202, 304, 613), crop(7, 202, 305, 613)],
+    screens: [
+      screen('daily-llama', 1, 'Player stats', 'dark'),
+      screen('daily-llama', 2, 'Item shop', 'dark'),
+      screen('daily-llama', 3, 'Map', 'dark'),
+    ],
   },
   'unblock-me-colors': {
     rgb: [168, 85, 255], lines: ['Unblock Me', 'Colors'],
-    screens: [crop(2, 190, 562, 623), crop(3, 169, 555, 623), crop(4, 198, 582, 623)],
+    screens: [
+      screen('unblock-me-colors', 1, 'Level 1', 'light', 'light'),
+      screen('unblock-me-colors', 2, 'Level 2993', 'light', 'light'),
+      screen('unblock-me-colors', 3, 'Daily level', 'light', 'light'),
+    ],
   },
   'gel-glide': {
     rgb: [255, 77, 148],
-    // previews 4 to 6 are the posters' tilted screens, straightened (see app-previews.ts)
-    screens: [fit(4, 0, 0, 660, 554, 0.008, '#e8d8fc', '#e8d8fc', 0.1), fit(5, 0, 0, 660, 1224, 0.008, '#ccddfb', '#ccddfb', 0.06), fit(6, 0, 0, 660, 1123, 0.008, '#ebefcc', '#ebefcc', 0.06)],
+    screens: [
+      screen('gel-glide', 1, 'Level 2', 'dark', 'dark'),
+      screen('gel-glide', 2, 'Level 301', 'dark', 'dark'),
+      screen('gel-glide', 3, 'Daily puzzle', 'dark', 'dark'),
+    ],
   },
   'idle-harvest': {
     rgb: [242, 164, 58],
-    screens: [cover(3), cover(2, 0.055, '#d2e957'), cover(5)],
+    screens: [
+      screen('idle-harvest', 1, 'Achievements', 'dark'),
+      screen('idle-harvest', 2, 'Upgrades', 'dark'),
+      screen('idle-harvest', 3, 'Daily spin', 'light'),
+    ],
   },
   'idle-hobo': {
     rgb: [58, 124, 255],
-    screens: [crop(5, 130, 505, 740), crop(2, 142, 592, 717), crop(3, 139, 508, 724)],
+    screens: [
+      screen('idle-hobo', 1, 'Battle matchup', 'light', 'light'),
+      screen('idle-hobo', 2, 'Home', 'light'),
+      screen('idle-hobo', 3, 'Jobs', 'light'),
+    ],
   },
   'grade-pal': {
     rgb: [234, 72, 60],
     screens: [
-      fit(2, 200, 884, 600, 775, 0.085, '#fff', '#fff', 0.05),
-      fit(1, 200, 884, 600, 894, 0.085, '#fff', '#fff', 0.1),
-      fit(3, 200, 884, 600, 894, 0.085, '#fff', '#fff', 0.1),
+      screen('grade-pal', 1, 'Grade calculator', 'dark', 'dark'),
+      screen('grade-pal', 2, 'Courses', 'dark', 'dark'),
+      screen('grade-pal', 3, 'One course', 'dark', 'dark'),
     ],
   },
   'elementals-alchemy': {
     rgb: [64, 200, 90],
     screens: [
-      fit(2, 267, 534, 489, 906, 0.09, '#f0a04a', '#e58f3c'),
-      cover(1),
-      fit(3, 250, 527, 488, 690, 0.09, '#f0a04a', '#e58f3c', 0.03),
+      screen('elementals-alchemy', 1, 'A new element', 'light', 'light'),
+      screen('elementals-alchemy', 2, 'Merging', 'light', 'light'),
+      screen('elementals-alchemy', 3, 'More elements', 'light', 'light'),
     ],
   },
   'stack-em': {
     rgb: [96, 120, 255],
-    screens: [crop(2, 139, 396, 731), crop(1, 135, 264, 731), crop(3, 139, 396, 731)],
+    screens: [
+      screen('stack-em', 1, 'A short tower', 'dark', 'dark'),
+      screen('stack-em', 2, 'Start screen', 'dark', 'dark'),
+      screen('stack-em', 3, 'A tall tower', 'dark', 'dark'),
+    ],
   },
   'woof': {
     rgb: [20, 160, 240],
-    screens: [fit(2, 191, 448, 600, 1118, 0.085), fit(1, 191, 448, 600, 1118, 0.085), fit(3, 191, 448, 600, 1118, 0.085)],
+    screens: [
+      screen('woof', 1, 'Explore', 'dark', 'dark'),
+      screen('woof', 2, 'Home feed', 'dark', 'dark'),
+      screen('woof', 3, 'Dog categories', 'dark', 'dark'),
+    ],
   },
   'north-pole': {
     rgb: [238, 78, 74],
-    screens: [fit(2, 213, 409, 564, 1156, 0.085), fit(1, 213, 409, 564, 1156, 0.085, '#f4f4f4', '#fff'), fit(3, 213, 409, 564, 1156, 0.085)],
+    screens: [
+      screen('north-pole', 1, 'Everyone on the list', 'dark'),
+      screen('north-pole', 2, 'Welcome screen', 'dark'),
+      screen('north-pole', 3, 'One person', 'dark'),
+    ],
   },
   'jokes': {
     rgb: [255, 190, 24],
-    screens: [fit(3, 219, 409, 566, 1156, 0.085), fit(2, 219, 409, 566, 1156, 0.085), fit(1, 219, 581, 566, 922, 0.085, '#f7c531')],
+    screens: [
+      screen('jokes', 1, 'A joke', 'dark', 'dark'),
+      screen('jokes', 2, 'Categories', 'dark', 'dark'),
+      screen('jokes', 3, 'Home', 'dark', 'dark'),
+    ],
   },
   '52-card-workout': {
     rgb: [28, 150, 230], lines: ['52 Card', 'Workout'],
-    screens: [fit(1, 213, 453, 581, 1125, 0.085), fit(2, 213, 453, 581, 1125, 0.085), fit(3, 213, 453, 581, 1125, 0.085)],
+    screens: [
+      screen('52-card-workout', 1, 'Home', 'dark', 'dark'),
+      screen('52-card-workout', 2, 'A workout in progress', 'dark', 'dark'),
+      screen('52-card-workout', 3, 'Workout history', 'dark', 'dark'),
+    ],
   },
   'i-dont-care': {
     rgb: [236, 64, 88], lines: ['I Don’t', 'Care'],
     screens: [
-      fit(3, 194, 697, 609, 1081, 0.085, '#fff', '#fff', 0.08),
-      fit(2, 194, 697, 609, 1081, 0.085, '#fff', '#fff', 0.1),
-      fit(1, 194, 697, 609, 1081, 0, '#e6433d', '#d33553'),
+      screen('i-dont-care', 1, 'The wheel', 'dark'),
+      screen('i-dont-care', 2, 'The pick', 'light', 'light'),
+      screen('i-dont-care', 3, 'Places near you', 'dark', 'dark'),
     ],
   },
 };

@@ -5,8 +5,6 @@
  */
 export type AppPreview = {
   src: string; label: string; alt: string; width: number; height: number;
-  /** A screen taken out of a poster and straightened, for the drawn phones only. Not listed with the posters. */
-  screen?: true;
 };
 
 export const appPreviews: Record<string, AppPreview[]> = {
@@ -30,9 +28,6 @@ export const appPreviews: Record<string, AppPreview[]> = {
     { src: "/images/app-previews/gel-glide/preview-1.webp", label: "Level 2", alt: "Level 2 on a tilted phone, with a finger swiping a purple block toward a star.", width: 1000, height: 2164 },
     { src: "/images/app-previews/gel-glide/preview-2.webp", label: "Level 301", alt: "Level 301 on a phone: a blue block among red ones on a checked board.", width: 1000, height: 2164 },
     { src: "/images/app-previews/gel-glide/preview-3.webp", label: "Daily puzzle", alt: "A daily puzzle on a phone: orange blocks, one green block and a blue star.", width: 1000, height: 2164 },
-    { src: "/images/app-previews/gel-glide/screen-1.webp", label: "Level 2", alt: "The top of level 2: a star and three pink blocks on a checked board.", width: 660, height: 554, screen: true },
-    { src: "/images/app-previews/gel-glide/screen-2.webp", label: "Level 301", alt: "Level 301: a blue block among red ones on a checked board.", width: 660, height: 1224, screen: true },
-    { src: "/images/app-previews/gel-glide/screen-3.webp", label: "Daily puzzle", alt: "A daily puzzle: orange blocks, one green block and a blue star.", width: 660, height: 1123, screen: true },
   ],
   "idle-harvest": [
     { src: "/images/app-previews/idle-harvest/preview-1.webp", label: "Title artwork", alt: "The Idle Harvest logo over a cartoon farm with a barn, a tractor, a farmer, a cow and a chicken.", width: 1000, height: 2164 },
@@ -95,5 +90,5 @@ export const appPreviews: Record<string, AppPreview[]> = {
   ],
 };
 
-/** The store posters for an app, as published (without the straightened screens). */
-export const appPosters = (slug: string): AppPreview[] => (appPreviews[slug] ?? []).filter(preview => !preview.screen);
+/** The store posters for an app, as published. The drawn phones use their own pictures (see app-stage.ts). */
+export const appPosters = (slug: string): AppPreview[] => appPreviews[slug] ?? [];

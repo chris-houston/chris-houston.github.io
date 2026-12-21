@@ -1,0 +1,509 @@
+{
+ "daily-llama": [
+  {
+   "src": "daily-llama/ios-8.png",
+   "rect": [
+    255,
+    503,
+    1010,
+    1993
+   ]
+  },
+  {
+   "src": "daily-llama/ios-1.png",
+   "rect": [
+    255,
+    503,
+    1010,
+    1993
+   ]
+  },
+  {
+   "src": "daily-llama/ios-9.png",
+   "rect": [
+    255,
+    503,
+    1010,
+    1993
+   ]
+  }
+ ],
+ "unblock-me-colors": [
+  {
+   "src": "unblock-me-colors/ios-2.jpg",
+   "rect": [
+    230,
+    845,
+    1027,
+    2530
+   ]
+  },
+  {
+   "src": "unblock-me-colors/ios-3.jpg",
+   "rect": [
+    204,
+    837,
+    1012,
+    2528
+   ]
+  },
+  {
+   "src": "unblock-me-colors/ios-4.png",
+   "rect": [
+    241,
+    871,
+    1049,
+    2558
+   ]
+  }
+ ],
+ "gel-glide": [
+  {
+   "src": "gel-glide/ios-1.png",
+   "quad": [
+    [
+     467.6,
+     822.9
+    ],
+    [
+     1226.0,
+     800.9
+    ],
+    [
+     1083.9,
+     2438
+    ],
+    [
+     269.9,
+     2454
+    ]
+   ],
+   "quad_size": [
+    900,
+    1949
+   ],
+   "rect": [
+    6,
+    160,
+    894,
+    1000
+   ],
+   "fade": 0.07
+  },
+  {
+   "src": "gel-glide/ios-2.png",
+   "quad": [
+    [
+     269.4,
+     716.4
+    ],
+    [
+     1140.8,
+     663.3
+    ],
+    [
+     1032.6,
+     2592.6
+    ],
+    [
+     125.8,
+     2608.9
+    ]
+   ],
+   "quad_size": [
+    900,
+    1949
+   ],
+   "rect": [
+    6,
+    160,
+    894,
+    1690
+   ]
+  },
+  {
+   "src": "gel-glide/ios-3.png",
+   "quad": [
+    [
+     360.8,
+     726.4
+    ],
+    [
+     1204.3,
+     785.6
+    ],
+    [
+     967.6,
+     2589.4
+    ],
+    [
+     92.5,
+     2468.6
+    ]
+   ],
+   "quad_size": [
+    900,
+    1949
+   ],
+   "rect": [
+    6,
+    160,
+    894,
+    1750
+   ]
+  }
+ ],
+ "idle-harvest": [
+  {
+   "src": "idle-harvest/ios-5.jpg",
+   "rect": [
+    0,
+    90,
+    1242,
+    1730
+   ],
+   "fade": 0.05,
+   "fill": "smear"
+  },
+  {
+   "src": "idle-harvest/ios-3.jpg",
+   "rect": [
+    0,
+    150,
+    1242,
+    1630
+   ],
+   "fade": 0.05,
+   "fill": "smear"
+  },
+  {
+   "src": "idle-harvest/ios-4.jpg",
+   "rect": [
+    0,
+    60,
+    1242,
+    1560
+   ],
+   "fade": 0.03,
+   "fill": "smear"
+  }
+ ],
+ "idle-hobo": [
+  {
+   "src": "idle-hobo/ios-3.png",
+   "rect": [
+    158,
+    751,
+    1060,
+    2385
+   ],
+   "fill_cols": [
+    250,
+    560
+   ]
+  },
+  {
+   "src": "idle-hobo/ios-2.png",
+   "vsmear": [
+    [
+     146,
+     226,
+     2203,
+     2105,
+     2412
+    ]
+   ],
+   "flat": [
+    [
+     146,
+     2412,
+     218,
+     2620,
+     1030,
+     2470
+    ],
+    [
+     1046,
+     2412,
+     1085,
+     2620,
+     1030,
+     2470
+    ],
+    [
+     1012,
+     2525,
+     1085,
+     2620,
+     1030,
+     2470
+    ]
+   ],
+   "rect": [
+    161,
+    815,
+    1065,
+    2598
+   ]
+  },
+  {
+   "src": "idle-hobo/ios-5.png",
+   "rect": [
+    154,
+    735,
+    1072,
+    2546
+   ]
+  }
+ ],
+ "grade-pal": [
+  {
+   "src": "grade-pal/ios-2.png",
+   "rect": [
+    248,
+    1165,
+    993,
+    2110
+   ],
+   "fill": "smear"
+  },
+  {
+   "src": "grade-pal/ios-1.png",
+   "rect": [
+    248,
+    1165,
+    993,
+    2075
+   ]
+  },
+  {
+   "src": "grade-pal/ios-4.png",
+   "rect": [
+    248,
+    1165,
+    993,
+    2140
+   ],
+   "fill": "smear"
+  }
+ ],
+ "elementals-alchemy": [
+  {
+   "src": "elementals-alchemy/ios-3.png",
+   "rect": [
+    318,
+    660,
+    912,
+    1520
+   ],
+   "fade": 0.04
+  },
+  {
+   "src": "elementals-alchemy/ios-2.png",
+   "rect": [
+    326,
+    664,
+    958,
+    1790
+   ]
+  },
+  {
+   "src": "elementals-alchemy/ios-4.png",
+   "rect": [
+    318,
+    1210,
+    916,
+    1930
+   ],
+   "fade": 0.1
+  }
+ ],
+ "stack-em": [
+  {
+   "src": "stack-em/ios-2.png",
+   "rect": [
+    163,
+    638,
+    1084,
+    2499
+   ]
+  },
+  {
+   "src": "stack-em/ios-1.png",
+   "rect": [
+    160,
+    490,
+    1081,
+    2351
+   ]
+  },
+  {
+   "src": "stack-em/ios-3.png",
+   "rect": [
+    163,
+    638,
+    1084,
+    2499
+   ]
+  }
+ ],
+ "woof": [
+  {
+   "src": "woof/play-2.png",
+   "rect": [
+    206,
+    545,
+    854,
+    1718
+   ]
+  },
+  {
+   "src": "woof/play-1.png",
+   "rect": [
+    206,
+    545,
+    854,
+    1713
+   ]
+  },
+  {
+   "src": "woof/play-3.png",
+   "rect": [
+    206,
+    536,
+    854,
+    1731
+   ]
+  }
+ ],
+ "north-pole": [
+  {
+   "src": "north-pole/play-2.png",
+   "rect": [
+    230,
+    475,
+    839,
+    1664
+   ]
+  },
+  {
+   "src": "north-pole/play-1.png",
+   "rect": [
+    230,
+    475,
+    839,
+    1664
+   ]
+  },
+  {
+   "src": "north-pole/play-3.png",
+   "rect": [
+    230,
+    475,
+    839,
+    1682
+   ]
+  }
+ ],
+ "jokes": [
+  {
+   "src": "jokes/play-3.png",
+   "rect": [
+    224,
+    506,
+    847,
+    1688
+   ]
+  },
+  {
+   "src": "jokes/play-2.png",
+   "rect": [
+    235,
+    511,
+    867,
+    1700
+   ],
+   "fill": "head"
+  },
+  {
+   "src": "jokes/play-1.png",
+   "patches": [
+    [
+     222,
+     500,
+     657,
+     500,
+     190,
+     70,
+     true
+    ]
+   ],
+   "rect": [
+    222,
+    506,
+    845,
+    1640
+   ],
+   "fill": "head"
+  }
+ ],
+ "52-card-workout": [
+  {
+   "src": "52-card-workout/play-1.png",
+   "rect": [
+    232,
+    582,
+    832,
+    1691
+   ]
+  },
+  {
+   "src": "52-card-workout/play-2.png",
+   "rect": [
+    232,
+    578,
+    832,
+    1700
+   ]
+  },
+  {
+   "src": "52-card-workout/play-3.png",
+   "rect": [
+    232,
+    575,
+    832,
+    1691
+   ]
+  }
+ ],
+ "i-dont-care": [
+  {
+   "src": "i-dont-care/ios-3.jpg",
+   "rect": [
+    253,
+    900,
+    987,
+    2208
+   ],
+   "anchor": "bottom"
+  },
+  {
+   "src": "i-dont-care/ios-4.jpg",
+   "rect": [
+    251,
+    900,
+    985,
+    2208
+   ]
+  },
+  {
+   "src": "i-dont-care/ios-2.jpg",
+   "rect": [
+    253,
+    900,
+    987,
+    2070
+   ]
+  }
+ ]
+}
