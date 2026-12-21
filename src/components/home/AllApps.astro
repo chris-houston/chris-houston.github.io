@@ -1,32 +1,13 @@
 ---
 /** Every app, grouped on three lit shelves. Each item links to the app's page. */
-import { apps, type App } from '../../data/apps';
-import { appStage } from '../../data/app-stage';
-const shelves: { category: App['category']; line: string }[] = [
-  { category: 'Games', line: 'Puzzles, idle games and a tower stacker.' },
-  { category: 'Everyday', line: 'For school, the gym, dinner and Christmas.' },
-  { category: 'Companions', line: 'For Fortnite players and dog owners.' },
-];
-const platforms = (app: App) => [app.stores.ios && 'iPhone', app.stores.android && 'Android'].filter(Boolean).join(' · ');
+import Shelf from '../Shelf.astro';
+import { apps } from '../../data/apps';
+import { shelves } from '../../data/shelves';
 ---
 <section class="home-section all-apps" id="apps" aria-labelledby="apps-heading" data-all-apps>
   <header class="section-head">
     <h2 id="apps-heading" data-reveal>All {apps.length} apps</h2>
     <p data-reveal style="--order:1">I make these on my own. Pick one to read more about it.</p>
   </header>
-  {shelves.map(shelf => (
-    <div class="app-shelf" data-reveal>
-      <div class="app-shelf-head"><h3>{shelf.category}</h3><p>{shelf.line}</p></div>
-      <ul class="app-shelf-row">
-        {apps.filter(app => app.category === shelf.category).map((app, k) => (
-          <li><a class="shelf-item" href={`/apps/${app.slug}/`} style={`--c:${appStage[app.slug].rgb.join(',')};--k:${k}`}>
-            <span class="shelf-item-art"><img src={app.icon} alt="" width="104" height="104" loading="lazy" draggable="false" /></span>
-            <span class="shelf-item-reflection" aria-hidden="true"><img src={app.icon} alt="" width="104" height="104" loading="lazy" draggable="false" /></span>
-            <span class="shelf-item-name">{app.name}</span><span class="shelf-item-tagline">{app.tagline}</span>
-            <span class="shelf-item-platforms">{platforms(app)}</span>
-          </a></li>
-        ))}
-      </ul>
-    </div>
-  ))}
+  {shelves.map(shelf => <Shelf title={shelf.category} line={shelf.line} apps={apps.filter(app => app.category === shelf.category)} />)}
 </section>

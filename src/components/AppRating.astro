@@ -1,9 +1,0 @@
----
-/** Daily Llama's US App Store rating. The numbers live in data/app-stage.ts (dailyLlamaRating). */
-import { dailyLlama } from '../data/apps';
-import { dailyLlamaRating } from '../data/app-stage';
-const { score, count, store, checked } = dailyLlamaRating;
----
-<a class="app-rating" href={dailyLlama.stores.ios} target="_blank" rel="noopener noreferrer" aria-label={`Daily Llama: rated ${score} out of 5, with over ${count.replace('+', '')} ratings on the ${store}, checked ${checked}`}>
-  <span class="rating-star" aria-hidden="true">★</span><strong>{score}<span>/ 5</span></strong><span class="rating-detail">{count} ratings<small>{store} · {checked}</small></span>
-</a>

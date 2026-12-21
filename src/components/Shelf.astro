@@ -1,0 +1,30 @@
+---
+/**
+ * One shelf of apps: a name in condensed caps, then icons standing on a line with their
+ * reflections. Used by the homepage (All 13 apps), /apps/ and each app's page.
+ * `roomy` is the larger inner-page variant; `describe` adds one sentence about each app.
+ * The `head` slot adds to the column under the name.
+ */
+import '../styles/shelves.css';
+import type { App } from '../data/apps';
+import { appStage } from '../data/app-stage';
+import { firstSentence } from '../lib/stage-markup';
+interface Props { title: string; line?: string; apps: App[]; level?: 2 | 3; roomy?: boolean; describe?: boolean; class?: string; }
+const { title, line, apps, level = 3, roomy = false, describe = false, class: className } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+const platforms = (app: App) => [app.stores.ios && 'iPhone', app.stores.android && 'Android'].filter(Boolean).join(' · ');
+---
+<div class:list={['app-shelf', className, { 'is-roomy': roomy }]} data-reveal data-shelf-group>
+  <div class="app-shelf-head"><Heading class="app-shelf-title">{title}</Heading>{line && <p>{line}</p>}<slot name="head" /></div>
+  <ul class="app-shelf-row">
+    {apps.map((app, k) => (
+      <li data-platforms={[app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ')}><a class="shelf-item" href={`/apps/${app.slug}/`} style={`--c:${appStage[app.slug].rgb.join(',')};--k:${k}`}>
+        <span class="shelf-item-art"><img src={app.icon} alt="" width="104" height="104" loading="lazy" draggable="false" /></span>
+        <span class="shelf-item-reflection" aria-hidden="true"><img src={app.icon} alt="" width="104" height="104" loading="lazy" draggable="false" /></span>
+        <span class="shelf-item-name">{app.name}</span><span class="shelf-item-tagline">{app.tagline}</span>
+        {describe && <span class="shelf-item-about">{firstSentence(app.description)}</span>}
+        <span class="shelf-item-platforms">{platforms(app)}</span>
+      </a></li>
+    ))}
+  </ul>
+</div>

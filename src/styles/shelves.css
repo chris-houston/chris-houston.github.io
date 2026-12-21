@@ -1,0 +1,80 @@
+/* The shelf: a category name in condensed caps, then app icons standing on a lit line with their
+   reflections, each with its name, tagline and platforms. It is the same component on the homepage
+   (All 13 apps), on /apps/ (the roomy variant, with a sentence about each app) and under each app
+   (More games). One design pixel = var(--u), set by whatever page the shelf is on. */
+.app-shelf { --icon: calc(var(--u) * 104); --col: calc(var(--u) * 164); --head: calc(var(--u) * 264); --shelf-soft: rgba(var(--ink-rgb), .5); --shelf-faint: var(--c-ink-faint);
+  position: relative; display: flex; align-items: flex-start; margin-bottom: calc(var(--u) * 84); }
+.app-shelf ul { list-style: none; padding: 0; margin: 0; }
+.app-shelf-head { flex: none; width: var(--head); padding-top: calc(var(--u) * 6); }
+.app-shelf-title { display: inline; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; line-height: .92; letter-spacing: 0; font-size: calc(var(--u) * 39); color: var(--c-ink-display); }
+.app-shelf-head p { margin-top: calc(var(--u) * 14); width: calc(var(--u) * 190); font-size: calc(var(--u) * 14); line-height: 1.45; color: var(--shelf-line, rgba(var(--ink-rgb), .48)); }
+.app-shelf-row { position: relative; flex: 1; display: flex; }
+.app-shelf-row::before { content: ""; position: absolute; left: calc(var(--head) * -1); right: 0; top: var(--icon); height: calc(var(--u) * 84); pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent); border-top: 1px solid var(--c-line);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 92%, transparent); }
+.app-shelf-row li { flex: none; width: var(--col); }
+.shelf-item { position: relative; display: block; width: 100%; text-align: left; border-radius: calc(var(--u) * 10); }
+.shelf-item-art { position: relative; display: block; width: var(--icon); height: var(--icon); border-radius: var(--radius-icon); overflow: hidden; z-index: 1;
+  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transition: transform .5s var(--ease-out), box-shadow .4s ease; }
+.shelf-item img { display: block; width: 100%; height: 100%; }
+.shelf-item-reflection { position: absolute; left: 0; top: calc(var(--icon) + 1px); width: var(--icon); height: var(--icon); border-radius: var(--radius-icon); overflow: hidden; opacity: .5; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent 50%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent 50%); transition: transform .5s var(--ease-out), opacity .4s ease; }
+.shelf-item-reflection img { transform: scaleY(-1); }
+.shelf-item::before { content: ""; position: absolute; left: calc(var(--icon) / 2 - var(--u) * 100); top: var(--icon); width: calc(var(--u) * 200); height: calc(var(--u) * 64); pointer-events: none; opacity: .34; transition: opacity .4s ease;
+  background: radial-gradient(50% 100% at 50% 0, rgba(var(--c), .6), transparent 72%); }
+.shelf-item::after { content: ""; position: absolute; left: calc(var(--icon) / 2 - var(--u) * 72); top: var(--icon); width: calc(var(--u) * 144); height: 1px; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: linear-gradient(90deg, transparent, rgb(var(--c)), transparent); }
+.shelf-item-name { display: block; margin-top: calc(var(--u) * 58); font-size: calc(var(--u) * 15.5); font-weight: 600; letter-spacing: -.022em; white-space: nowrap; color: var(--c-ink); }
+.shelf-item-tagline { display: block; margin-top: calc(var(--u) * 5); width: calc(var(--col) - var(--u) * 30); font-size: calc(var(--u) * 13.5); line-height: 1.38; color: var(--shelf-soft); transition: color .3s ease; }
+.shelf-item-platforms { display: block; margin-top: calc(var(--u) * 9); font-size: calc(var(--u) * 11.5); font-weight: 500; color: var(--shelf-faint); }
+.shelf-item:hover .shelf-item-art, .shelf-item:focus-visible .shelf-item-art { transform: translateY(calc(var(--u) * -10)) scale(1.05); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .35); }
+.shelf-item:hover .shelf-item-reflection, .shelf-item:focus-visible .shelf-item-reflection { transform: translateY(calc(var(--u) * 10)) scale(1.05); opacity: .3; }
+.shelf-item:hover::before, .shelf-item:hover::after, .shelf-item:focus-visible::before, .shelf-item:focus-visible::after { opacity: 1; }
+.shelf-item:hover .shelf-item-tagline, .shelf-item:focus-visible .shelf-item-tagline { color: rgba(var(--ink-rgb), .8); }
+
+/* ---------- the roomy shelf (inner pages): the name sits above the line, the icons are larger,
+   and the text under them is set in the two page greys ---------- */
+.app-shelf.is-roomy { --icon: calc(var(--u) * 128); --col: calc(var(--u) * 208); --head: 0px; --shelf-soft: var(--c-ink-grey); --shelf-faint: var(--c-ink-grey); --shelf-line: var(--c-ink-grey); display: block; margin-bottom: calc(var(--u) * 104); }
+.is-roomy .app-shelf-head { display: flex; align-items: baseline; gap: calc(var(--u) * 20); width: auto; padding: 0 0 calc(var(--u) * 34); }
+.is-roomy .app-shelf-title { font-size: calc(var(--u) * 56); }
+.is-roomy .app-shelf-head p { margin: 0; width: auto; font-size: max(15px, calc(var(--u) * 16)); }
+.is-roomy .app-shelf-row::before { -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+.is-roomy .shelf-item-name { margin-top: calc(var(--u) * 64); font-size: max(16px, calc(var(--u) * 18)); white-space: normal; padding-right: calc(var(--u) * 20); }
+.is-roomy .shelf-item-tagline { margin-top: calc(var(--u) * 6); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.42; color: var(--c-ink); }
+.shelf-item-about { display: block; margin-top: calc(var(--u) * 8); width: calc(var(--col) - var(--u) * 30); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.42; color: var(--shelf-soft); }
+.is-roomy .shelf-item-platforms { margin-top: calc(var(--u) * 12); font-size: max(13px, calc(var(--u) * 14)); font-weight: 400; }
+.is-roomy .shelf-item:hover .shelf-item-tagline, .is-roomy .shelf-item:focus-visible .shelf-item-tagline { color: var(--c-ink); }
+/* roomy text, but with the name back in the left column: the shelf under an app's page */
+.app-shelf.is-beside { --icon: calc(var(--u) * 112); --col: calc(var(--u) * 196); --head: calc(var(--u) * 264); display: flex; }
+.is-beside .app-shelf-head { display: block; padding: calc(var(--u) * 4) calc(var(--u) * 24) 0 0; width: var(--head); }
+.is-beside .app-shelf-title { font-size: calc(var(--u) * 39); line-height: .95; }
+.is-beside .app-shelf-head p { margin-top: calc(var(--u) * 18); color: var(--c-ink); }
+.is-beside .app-shelf-row::before { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 80%, transparent); }
+
+/* ---------- narrow screens: each shelf scrolls sideways ---------- */
+@media (max-width: 760px) {
+  .app-shelf, .app-shelf.is-roomy { --icon: 96px; --col: 148px; --head: 0px; display: block; margin-bottom: 44px; }
+  .app-shelf-head { width: auto; }
+  .app-shelf-head p { width: auto; margin-top: 8px; }
+  .app-shelf .app-shelf-row { margin: 22px -20px 0; padding: 12px 20px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .app-shelf-row::-webkit-scrollbar { display: none; }
+  .app-shelf-row::before { left: 0; top: 108px; height: 72px; }
+  .shelf-item::before { left: -48px; }
+  .shelf-item::after { left: -20px; }
+  .shelf-item-name { margin-top: 50px; font-size: 15px; white-space: normal; padding-right: 10px; }
+  .shelf-item-tagline { width: 126px; font-size: 13px; }
+  .shelf-item-platforms { font-size: 11.5px; }
+  .app-shelf.is-roomy { --col: 196px; margin-bottom: 56px; }
+  .is-roomy .app-shelf-head, .is-beside .app-shelf-head { display: block; padding: 0; width: auto; }
+  .is-roomy .app-shelf-title { font-size: 40px; }
+  .is-beside .app-shelf-title { font-size: 36px; }
+  .is-beside .app-shelf-head p { margin-top: 12px; }
+  .app-shelf.is-roomy .app-shelf-row { margin-top: 14px; }
+  .is-roomy .shelf-item-name { font-size: 16px; }
+  .is-roomy .shelf-item-tagline, .shelf-item-about { width: 170px; font-size: 14px; }
+  .is-roomy .shelf-item-platforms { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shelf-item-art, .shelf-item-reflection { transition-duration: .01s; }
+}
