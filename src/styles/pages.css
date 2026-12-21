@@ -111,19 +111,77 @@
 .apps-note { padding-bottom: calc(var(--u) * 104); color: var(--c-ink-grey); }
 .apps-note .text-link { color: var(--c-ink); }
 
-/* ---------- support ---------- */
-.support-set { --floor: calc(var(--u) * 380); --lx: calc(var(--u) * 330); }
-.support-main { padding-bottom: calc(var(--u) * 120); }
-.support-email { display: inline-block; font-size: min(calc(var(--u) * 88), 7.2vw); line-height: 1; text-transform: none; text-decoration: underline; text-decoration-thickness: calc(var(--u) * 3); text-underline-offset: .16em; text-decoration-color: rgba(var(--ink-rgb), .3); border-radius: 4px; transition: text-decoration-color .2s ease; }
-.support-email:hover { text-decoration-color: currentColor; }
-.support-text { margin-top: calc(var(--u) * 40); max-width: calc(var(--u) * 640); font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; }
-.support-text p + p { margin-top: calc(var(--u) * 12); color: var(--c-ink-grey); }
-.policies li { display: flex; align-items: center; gap: calc(var(--u) * 18); }
-.policies img { width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: var(--radius-icon); flex: none; }
-.policies .policy-app { flex: 1; font-weight: 600; }
-.policies .policy-app a:hover { text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
-.policies .policy-links { display: grid; grid-template-columns: auto calc(var(--u) * 132); gap: calc(var(--u) * 28); text-align: right; color: var(--c-ink-grey); }
-.policies .policy-links a:hover { color: var(--c-ink); }
+/* ---------- support ----------
+   Without JavaScript: the address, then every app as a row (icon, name, email link, policies).
+   With it (html.has-picker): the apps stand in a row on their own floor line as a radio group,
+   and the chosen one's details are set beneath. */
+.support-set { --floor: calc(var(--u) * 296); --lx: calc(var(--u) * 240); }
+.support-set .set-below { min-height: calc(var(--u) * 92); }
+.support { padding-bottom: calc(var(--u) * 120); }
+.pick, .when-picker, .panel-address, .panel-text, .panel-about { display: none; }
+.support-general { max-width: calc(var(--u) * 640); font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; }
+.support-general p + p { margin-top: calc(var(--u) * 12); }
+.support-address, .panel-address { -webkit-user-select: all; user-select: all; }
+.support-apps { margin-top: calc(var(--u) * 56); }
+.support-apps li { display: flex; align-items: center; gap: calc(var(--u) * 28); padding: calc(var(--u) * 15) 0; border-top: 1px solid var(--c-line); }
+.support-apps li:last-child { border-bottom: 1px solid var(--c-line); }
+.panel-main { flex: 1; display: flex; align-items: center; gap: calc(var(--u) * 18); }
+.panel-main img { width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: var(--radius-icon); flex: none; }
+.panel-name { flex: 1; font-size: inherit; font-weight: 600; }
+.panel-email { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: rgba(var(--ink-rgb), .5); border-radius: 2px; transition: text-decoration-color .2s ease; }
+.panel-email:hover { text-decoration-color: currentColor; }
+.panel-links { display: flex; gap: calc(var(--u) * 28); width: calc(var(--u) * 290); color: var(--c-ink-grey); }
+.panel-links a:hover { color: var(--c-ink); }
+
+.has-picker .when-list { display: none; }
+.has-picker .when-picker { display: inline; }
+.has-picker .pick { display: block; }
+.pick-question { font-size: max(17px, calc(var(--u) * 21)); line-height: 1.3; }
+.pick-row { --icon: calc(var(--u) * 72); position: relative; display: flex; margin-top: calc(var(--u) * 34); padding-top: calc(var(--u) * 10); }
+/* the line the icons stand on, as on the shelves */
+.pick-row::before { content: ""; position: absolute; left: calc(var(--u) * -96); right: calc(var(--u) * -96); top: calc(var(--icon) + var(--u) * 10); height: calc(var(--u) * 76); pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent); border-top: 1px solid var(--c-line);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.pick-cell { position: relative; flex: 1 1 0; min-width: 0; }
+.pick-item { position: relative; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pick-art { position: relative; z-index: 2; display: block; width: var(--icon); height: var(--icon); border-radius: var(--radius-icon); overflow: hidden; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transition: transform .45s var(--ease-out), box-shadow .45s ease; }
+.pick-item img { display: block; width: 100%; height: 100%; }
+.pick-reflection { position: absolute; left: 0; top: calc(var(--icon) + 1px); width: var(--icon); height: var(--icon); border-radius: var(--radius-icon); overflow: hidden; opacity: .5; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent 50%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent 50%); transition: transform .45s var(--ease-out), opacity .4s ease; }
+.pick-reflection img { transform: scaleY(-1); }
+/* the app's own light on the floor under its icon: faint at rest, up when it is chosen.
+   It is added to whatever it falls on, so a neighbour's reflection shows through it. */
+.pick-item::before { content: ""; position: absolute; z-index: 1; mix-blend-mode: screen; left: calc(var(--icon) / 2 - var(--u) * 110); top: var(--icon); width: calc(var(--u) * 220); height: calc(var(--u) * 70); pointer-events: none; opacity: .22; transition: opacity .45s ease;
+  background: radial-gradient(50% 100% at 50% 0, rgba(var(--c), .7), transparent 72%); }
+.pick-item::after { content: ""; position: absolute; z-index: 1; left: calc(var(--icon) / 2 - var(--u) * 70); top: var(--icon); width: calc(var(--u) * 140); height: 1px; pointer-events: none; opacity: 0; transition: opacity .45s ease;
+  background: linear-gradient(90deg, transparent, rgb(var(--c)), transparent); }
+.pick-name { display: block; margin-top: calc(var(--u) * 44); padding-right: calc(var(--u) * 10); font-size: max(12px, calc(var(--u) * 13.5)); line-height: 1.25; color: var(--c-ink-grey); transition: color .3s ease; }
+.pick-item:hover .pick-art { transform: translateY(calc(var(--u) * -3)); }
+.pick-item:hover::before { opacity: .6; }
+.pick-item:hover .pick-name { color: var(--c-ink); }
+.pick-cell input:checked + .pick-item .pick-art { transform: translateY(calc(var(--u) * -9)); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .34), 0 0 calc(var(--u) * 26) rgba(var(--c), .5); }
+.pick-cell input:checked + .pick-item .pick-reflection { transform: translateY(calc(var(--u) * 9)); opacity: .34; }
+.pick-cell input:checked + .pick-item::before, .pick-cell input:checked + .pick-item::after { opacity: 1; }
+.pick-cell input:checked + .pick-item .pick-name { color: var(--c-ink); }
+.pick-cell input:focus-visible + .pick-item .pick-art { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
+
+.has-picker .support-general { margin-top: calc(var(--u) * 52); font-size: max(16px, calc(var(--u) * 18)); }
+.has-picker .has-choice .support-general { display: none; }
+.has-picker .support-apps { margin: 0; min-height: calc(var(--u) * 150); }
+.has-picker .has-choice .support-apps { min-height: calc(var(--u) * 232); }
+.has-picker .support-apps li { display: none; padding: calc(var(--u) * 46) 0 0; border: 0; align-items: flex-start; gap: 0; }
+.has-picker .support-apps li.is-open { display: flex; }
+.has-picker .panel-main { flex: none; display: block; width: calc(var(--u) * 624); padding-right: calc(var(--u) * 40); }
+.has-picker .panel-main img { display: none; }
+.has-picker .panel-name { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; font-size: calc(var(--u) * 64); line-height: .9; color: var(--c-ink-display); text-wrap: balance; }
+.has-picker .panel-email { display: inline-block; margin-top: calc(var(--u) * 22); font-size: max(19px, calc(var(--u) * 25)); line-height: 1.25; font-weight: 600; letter-spacing: -.022em;
+  text-decoration-thickness: 2px; text-underline-offset: .28em; text-decoration-color: rgb(var(--c)); }
+.has-picker .panel-address { display: block; margin-top: calc(var(--u) * 10); font-size: max(15px, calc(var(--u) * 16)); color: var(--c-ink-grey); }
+.has-picker .panel-side { flex: 1; max-width: calc(var(--u) * 500); padding-top: calc(var(--u) * 2); font-size: max(16px, calc(var(--u) * 18)); }
+.has-picker .panel-text { display: block; }
+.has-picker .panel-text + .panel-text { margin-top: calc(var(--u) * 10); }
+.has-picker .panel-links { flex-wrap: wrap; gap: calc(var(--u) * 8) calc(var(--u) * 28); width: auto; margin-top: calc(var(--u) * 26); color: var(--c-ink); }
+.has-picker .panel-about { display: inline; }
 
 /* ---------- not found: the stage, dark and empty ---------- */
 .empty-set { --floor: calc(var(--u) * 520); --lx: calc(var(--u) * 624); min-height: calc(100vh - var(--u) * 110); }
@@ -138,6 +196,8 @@
   .app-phones:not(.is-mirror) { clip-path: inset(-40% -40% 0 -40%); }
   .app-phones:not(.is-mirror) .phone-body, .app-phones:not(.is-mirror) .phone-dim { animation: set-phone-rise .9s var(--ease-out) .12s both; }
   .app-phones.is-mirror { animation: set-mirror-in .7s ease .5s both; }
+  .has-picker .support-apps li.is-open { animation: support-panel-in .28s ease both; }
+  @keyframes support-panel-in { from { opacity: 0; } }
   @keyframes set-light-up { from { opacity: 0; } }
   @keyframes set-phone-rise { from { transform: translateY(46%); } }
   @keyframes set-mirror-in { from { opacity: 0; } }
@@ -172,11 +232,33 @@
   .apps-set .floor-title.is-mirror { display: none; }
   .apps-set .set-below { min-height: 40px; }
   .platform-toggle { padding: 30px 0 20px; gap: 26px; }
-  .support-email { font-size: 7.4vw; text-decoration-thickness: 2px; }
-  .support-text { margin-top: 30px; }
-  .policies li { flex-wrap: wrap; gap: 8px 14px; }
-  .policies .policy-links { flex-basis: 100%; display: flex; padding-left: 54px; gap: 22px; text-align: left; }
+  .support-set .set-below { min-height: 64px; }
+  .support { padding-bottom: 80px; }
+  .support-apps { margin-top: 40px; }
+  .support-apps li { flex-wrap: wrap; gap: 6px 14px; }
+  .panel-main { flex: 1 1 100%; flex-wrap: wrap; gap: 4px 14px; }
+  .panel-email { flex-basis: 100%; padding-left: 54px; }
+  .panel-side { padding-left: 54px; }
+  .panel-links { width: auto; gap: 22px; }
+  .pick-row { --icon: 60px; margin: 6px -20px 0; padding: 28px 20px 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .pick-row::-webkit-scrollbar { display: none; }
+  .pick-row::before { left: 0; right: auto; width: 1160px; top: calc(var(--icon) + 28px); -webkit-mask-image: none; mask-image: none; }
+  .pick-cell { flex: none; width: 86px; }
+  .pick-cell input:checked + .pick-item .pick-art { box-shadow: 0 0 0 .5px rgba(255, 255, 255, .34), 0 0 16px rgba(var(--c), .45); }
+  .pick-name { margin-top: 34px; font-size: 12.5px; }
+  .has-picker .support-general { margin-top: 30px; }
+  .has-picker .support-apps, .has-picker .has-choice .support-apps { min-height: 0; }
+  .has-picker .support-apps li { padding-top: 30px; }
+  .has-picker .support-apps li.is-open { display: block; }
+  .has-picker .panel-main { width: auto; padding: 0; }
+  .has-picker .panel-name { font-size: 46px; }
+  .has-picker .panel-email { margin-top: 20px; padding: 0; }
+  .has-picker .panel-side { max-width: none; padding: 26px 0 0; }
   .empty-set { min-height: 0; padding-bottom: 80px; }
   .empty-text { padding-top: 110px; }
   .empty-text .text-link { display: block; margin: 10px 0 0; width: fit-content; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pick-art, .pick-reflection, .pick-item::before, .pick-item::after, .pick-name { transition: none; }
 }
