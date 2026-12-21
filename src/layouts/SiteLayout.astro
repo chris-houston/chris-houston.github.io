@@ -10,8 +10,8 @@ interface Props {
   variant?: 'stage' | 'page';
 }
 const {
-  title = 'Houston Apps — 13 mobile apps by Chris Houston',
-  description = 'Daily Llama, mobile games, and everyday apps for iPhone and Android, designed and built by Chris Houston.',
+  title = 'Houston Apps · Apps for iPhone and Android by Chris Houston',
+  description = 'Daily Llama, mobile games and everyday apps for iPhone and Android, made by Chris Houston.',
   variant = 'page',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -24,7 +24,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0a09" />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
