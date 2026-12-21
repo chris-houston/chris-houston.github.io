@@ -1,8 +1,8 @@
 /**
  * The app name, made of light.
  *
- * The name is thousands of points drawn as WebGL points. On load they fall through the beam,
- * gather into the app's icon, then into its name; on every switch they burst, whirl and re-form;
+ * The name is thousands of points drawn as WebGL points. On load they fall through the beam
+ * and gather into the app's name; on every switch they burst, whirl and re-form;
  * and they move away from the pointer. All per-point motion runs in the vertex shader
  * (motion.ts), so a frame costs the CPU a few uniforms.
  *
@@ -28,8 +28,8 @@ export interface LightName {
   readonly active: boolean;
   /** Load sequence: dust starts to fall in the beam and rise out of the floor. */
   fall(): void;
-  /** Load sequence: the dust becomes the name. Unless `direct`, it gathers into the icon for a moment first. */
-  form(direct?: boolean): void;
+  /** Load sequence: the dust becomes the name. */
+  form(): void;
   /** How far the hero has scrolled away, 0 to 1: the points let go of the name and pour down the page. */
   scroll(amount: number): void;
   /** An app was chosen. */
@@ -56,11 +56,10 @@ export interface LightOptions {
   onTier?(tier: TierName): void;
 }
 
-type Mode = 'pre' | 'fall' | 'icon' | 'name';
+type Mode = 'pre' | 'fall' | 'name';
 type RetargetOptions = { energy?: number; fly?: number; ramp?: number; stagger?: number; burst?: boolean };
 
 const SWEEP_EVERY = 8.5, SWEEP_DURATION = 1.5;
-const IDLE_ICON_AFTER = 18;          // left alone this long, the name gathers into the icon once
 const MAX_AGE = 30;                  // seconds; journeys are long settled by then
 const FALLBACK_RGB = [200, 200, 200] as const;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -113,10 +112,9 @@ export function createLightName(options: LightOptions): LightName | null {
   let rebuildPending = false;         // the tier changed the point count; applied at the next switch or cross-fade
   let scrollAmount = 0, scrollDrawn = 0;
   let fade = 0, fadeTarget = 0, bloom = tier.bloom ? 1 : 0, reflection = tier.reflection ? 1 : 0;
-  let lastSwitch = -10, iconUntil = 0, iconExit: RetargetOptions | undefined, introIconShown = false;
+  let lastSwitch = -10;
   let settledAt = -1, nextSweep = Infinity, sweepStart = -10;
-  const idleIconShown = new Set<number>();
-  const pointer = { x: 0, y: 0, trailX: 0, trailY: 0, vx: 0, vy: 0, strength: 0, inside: false, movedAt: -10, seenAt: -10 };
+  const pointer = { x: 0, y: 0, trailX: 0, trailY: 0, vx: 0, vy: 0, strength: 0, inside: false, movedAt: -10 };
 
   // geometry, read back from the layout
   let width = 1, height = 1, dpr = 1, originX = 0, originY = 0, unit = 1, beamX = 800;
@@ -302,9 +300,6 @@ export function createLightName(options: LightOptions): LightName | null {
     const age = Math.min(now - journey.startedAt, MAX_AGE);
     const moving = age < journey.settlesAfter;
 
-    // the icon gives way to the name
-    if (mode === 'icon' && now > iconUntil) { toName(1, iconExit); return; }   // toName schedules the next frame
-
     if (!moving && mode !== 'pre' && mode !== 'fall') {
       if (settledAt < 0) { settledAt = now; if (mode === 'name') nextSweep = now + 0.05; }
       // a pending point-count change is made behind a quick fade when nothing is moving
@@ -317,15 +312,6 @@ export function createLightName(options: LightOptions): LightName | null {
             settleOn(fresh.name(apps[index])); fadeTarget = 1; settledAt = -1;
             options.onChange(); requestFrame();
           });
-        }
-      }
-      // left alone for a while, the name gathers into the app's icon once, then comes back
-      if (mode === 'name' && tier.idleFps > 0 && !rebuildPending && !idleIconShown.has(want) && now - settledAt > IDLE_ICON_AFTER && now - pointer.seenAt > 4) {
-        const icon = useSampler().icon(apps[want]);
-        idleIconShown.add(want);
-        if (icon) {
-          mode = 'icon'; lastSwitch = -10; iconExit = { energy: 0.55, fly: 0.22 }; iconUntil = now + 2;
-          retarget(icon, 1, { energy: 0.5, fly: 0.2, ramp: 0.34, stagger: 0.14 });
         }
       }
     }
@@ -373,7 +359,6 @@ export function createLightName(options: LightOptions): LightName | null {
     lastFrame = 0;
     let wait = Math.max(0, nextSweep - now) * 1000;
     if (tier.idleFps > 0) wait = Math.min(wait, 1000 / tier.idleFps);
-    if (mode === 'icon') wait = Math.min(wait, Math.max(0, iconUntil - now) * 1000);
     if (Number.isFinite(wait)) idleTimer = window.setTimeout(() => { idleTimer = 0; requestFrame(); }, wait);
   }
 
@@ -387,7 +372,7 @@ export function createLightName(options: LightOptions): LightName | null {
     const reach = tier.pointerRadius;
     const inside = x > -reach && x < Math.max(targets.width, 240) + reach && y > -targets.height - reach && y < reach * 0.6;
     if (inside && !pointer.inside && pointer.strength < 0.05) { pointer.trailX = x; pointer.trailY = y; }
-    pointer.x = x; pointer.y = y; pointer.movedAt = now; pointer.seenAt = now; pointer.inside = inside;
+    pointer.x = x; pointer.y = y; pointer.movedAt = now; pointer.inside = inside;
     if (inside || pointer.strength > 0.01) requestFrame();
   }
   function onPointerLeave(): void { pointer.inside = false; if (pointer.strength > 0.01) requestFrame(); }
@@ -451,15 +436,10 @@ export function createLightName(options: LightOptions): LightName | null {
       journey = { ...journey, startedAt: clock() };
       requestFrame();
     },
-    form(direct = false) {
-      if (direct) introIconShown = true;
+    form() {
       if (!ready) { if (pending !== 'finish') { pending = 'form'; pendingAt = clock(); } return; }
-      if (mode === 'name' || mode === 'icon') return;
-      const icon = introIconShown ? null : useSampler().icon(apps[want]);
-      if (icon) {
-        introIconShown = true; mode = 'icon'; fadeTarget = 1; lastSwitch = -10; iconExit = undefined; iconUntil = clock() + 0.86;
-        retarget(icon, 1, { burst: false, fly: 0, ramp: 0.42, stagger: 0.16 });
-      } else toName(1, { burst: false, fly: 0, ramp: 0.45, stagger: 0.3 });
+      if (mode === 'name') return;
+      toName(1, { burst: false, fly: 0, ramp: 0.45, stagger: 0.3 });
     },
     set(index, direction) {
       want = index;
@@ -468,7 +448,7 @@ export function createLightName(options: LightOptions): LightName | null {
     },
     finish() {
       if (!ready) { pending = 'finish'; return; }
-      if (mode !== 'name') toName(1, mode === 'icon' ? {} : { burst: false, fly: 0, ramp: 0.4, stagger: 0.25 });
+      if (mode !== 'name') toName(1, { burst: false, fly: 0, ramp: 0.4, stagger: 0.25 });
     },
     scroll(amount) {
       const next = tier.pointerRadius > 84 ? clamp(amount, 0, 1) : 0;   // the lowest tier simply scrolls away
@@ -497,7 +477,7 @@ export function createLightName(options: LightOptions): LightName | null {
       const late = pending === 'finish' || (pending === 'form' && clock() - pendingAt > 0.35);
       if (late) {
         // the text title is already up: appear in place and cross-fade with it
-        mode = 'name'; fade = fadeTarget = 1; introIconShown = true;
+        mode = 'name'; fade = fadeTarget = 1;
         settleOn(first.name(apps[want]));
       }
       setActive(true);

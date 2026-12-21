@@ -15,7 +15,6 @@ import { appStage, type Rgb } from '../../data/app-stage';
 import { metaHtml, padIndex, shotHtml } from '../../lib/stage-markup';
 import type { LightName } from '../light';
 import { forcedTier, initialTier, recallTier, type TierName } from '../light/tiers';
-import { Sparks } from '../sparks';
 import { clamp, lerp, SpringSet } from './spring';
 import { TextTitle } from './text-title';
 
@@ -26,8 +25,8 @@ const rgbOf = (index: number): Rgb => appStage[apps[index].slug]?.rgb ?? FALLBAC
 const wrap = (v: number): number => ((v + 1.5) % 3 + 3) % 3 - 1.5;
 const fixed2 = (v: number): string => v.toFixed(2);
 const smooth = (v: number): number => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
-/** How much of the optional motion runs: 2 everything, 1 lighter, 0 only the essentials. Follows the light's quality tier. */
-const fxOf = (tier: TierName | null | undefined): number => (tier === 'ultra' || tier === 'high' ? 2 : tier === 'medium' ? 1 : 0);
+/** Whether the optional pointer-following motion runs at full strength (1) or is held back (0). Follows the light's quality tier. */
+const fxOf = (tier: TierName | null | undefined): number => (tier === 'ultra' || tier === 'high' || tier === 'medium' ? 1 : 0);
 /** Seconds an app icon takes to fly from the shelf to the centre phone. */
 const FLIGHT_TIME = 0.5;
 /** The splash icon's width as a share of the screen's. */
@@ -72,18 +71,15 @@ function initStage(): void {
   stage.insertBefore(mirror, contact);
   const mirrorWorld = $('.rig-world', mirror)!;
 
-  // floor effects, drawn by the script only: the ripple under a landing and the sparks of a flight
+  // layers made and driven by the script only: the icon in flight and each screen's splash
   const layer = (className: string, html = ''): HTMLElement => {
     const el = document.createElement('i');
     el.className = className; el.setAttribute('aria-hidden', 'true'); el.innerHTML = html;
     return el;
   };
-  const ripples = layer('stage-ripples', '<i></i><i></i>');
-  stage.insertBefore(ripples, mirror);
   const flyer = layer('stage-flyer', '<img alt="" draggable="false">');
   const flyerImage = flyer.firstElementChild as HTMLImageElement;
   stage.appendChild(flyer);
-  const sparks = new Sparks(stage, 'stage-sparks', flyer);
 
   const springs = new SpringSet();
   const phones = phoneEls.map((el, j) => {
@@ -128,13 +124,13 @@ function initStage(): void {
   let fanOpen = true, intro = false, introStart = 0, introStep = 0;
   let swingDir = 1, awayIndex = -1, awayValue = '', flicker = 1, lastSelect = -1e4, frameNow = performance.now();
   // launching: after a swap the screens wait as splashes until their pictures are decoded and the phones face front
-  let armed = false, launchHold = false, decoded = true, decodeToken = 0, gateOpenAt = 0, rotations = 0;
-  let screenW = 247, screenH = 538, screenRadius = 33, pointerAt = -1e4;
+  let armed = false, launchHold = false, decoded = true, decodeToken = 0, gateOpenAt = 0;
+  let screenW = 247, screenH = 538, screenRadius = 33;
   let flight: { index: number; startedAt: number; x0: number; y0: number; size0: number } | null = null;
   let hoveredPhone = -1, pointerInDock = false, dockX = 0, tipIndex = -1, tipPlaced = false;
   let colourA: number[] = [...rgbOf(0)], colourB: number[] = [...colourA];
   let unit = 1, rigUnit = 1, iconSize = 56, iconPitch = 76, iconBase: number[] = [];
-  let scrolled = 0, heroVisible = true, pendingShow = -1;
+  let scrolled = 0, heroVisible = true;
   let light: LightName | null = null;
 
   const textTitle = new TextTitle(apps, [title, titleMirror]);
@@ -173,21 +169,11 @@ function initStage(): void {
       if (phone.launcherIcon.getAttribute('src') !== icon) phone.launcherIcon.src = icon;
       phone.launch.set(0);
       phone.pop.value = 0; phone.pop.velocity = 0; phone.pop.target = j === 1 && centreWaitsForFlyer ? 0 : 1;
-      phone.el.classList.remove('is-glinting');
     });
     const pictures = phones.flatMap(phone => $$<HTMLImageElement>('img', phone.shot));
     const done = () => { if (token === decodeToken && !decoded) { decoded = true; wake(); } };
     Promise.all(pictures.map(img => (img.decode ? img.decode() : Promise.resolve()).catch(() => { /* a broken picture must not hold the screen */ }))).then(done);
     setTimeout(done, 4000);
-  }
-  /** One light crossing the glass. */
-  function glint(j: number): void {
-    const el = phones[j].el;
-    el.classList.remove('is-glinting'); void el.offsetWidth; el.classList.add('is-glinting');
-  }
-  function ripple(): void {
-    if (fx < 1 || compact) return;
-    ripples.classList.remove('is-on'); void ripples.offsetWidth; ripples.classList.add('is-on');
   }
   const preloaded = new Set<number>();
   function preload(index: number): void {
@@ -258,17 +244,9 @@ function initStage(): void {
     const lean = Math.sin(Math.PI * b) * 16 * (x1 > flight.x0 ? 1 : -1);
     flyer.style.transform = `translate3d(${fixed2(x)}px,${fixed2(y)}px,0) rotate(${fixed2(lean)}deg) scale(${(size / 100).toFixed(4)})`;
     flyer.style.opacity = '1';
-    if (fx >= 1 && b > 0.02 && b < 1) {
-      const rgb = rgbOf(flight.index), count = fx >= 2 ? 4 : 1;
-      for (let n = 0; n < count; n++) {
-        const white = Math.random() < 0.3;
-        sparks.emit(x + (Math.random() - 0.5) * size * 0.7, y + (Math.random() - 0.5) * size * 0.7, (Math.random() - 0.5) * 60 * unit, (40 + Math.random() * 90) * unit,
-          0.45 + Math.random() * 0.5, (1.4 + Math.random() * 2.2) * unit, white ? [255, 255, 255] : rgb.map(v => lerp(v, 255, 0.3)), 260 * unit);
-      }
-    }
-    if (a >= 1) land(x1, y1);
+    if (a >= 1) land();
   }
-  function land(x: number, y: number): void {
+  function land(): void {
     if (!flight) return;
     const index = flight.index;
     flight = null;
@@ -277,7 +255,6 @@ function initStage(): void {
     hop[index].velocity += 16;                                       // the shelf icon settles back into its slot
     const centre = phones[1];
     if (armed && centre.launch.target === 0) { centre.pop.value = 1; centre.pop.target = 1; centre.pop.velocity = 7; }   // it is the splash icon now
-    if (fx >= 1) sparks.burst(x, y, fx >= 2 ? 22 : 10, 230 * unit, rgbOf(index).map(v => lerp(v, 255, 0.3)), 1.8 * unit);
   }
 
 
@@ -368,7 +345,6 @@ function initStage(): void {
     const now = performance.now(), rapid = now - lastSelect < 420;   // stepping fast: no flight, just the turn
     lastSelect = now; frameNow = frameId ? frameNow : now;
     current = i;
-    rotations = 0;
     updateShelf();
     updateCopy(dir);
     light?.set(current, dir);
@@ -386,15 +362,7 @@ function initStage(): void {
       if (Math.round(spinGoal) === Math.round(spin.value)) spinGoal += dir;   // one more half-turn; otherwise a swap is already on its way
       if (rapid) { cancelFlight(); if (armed) phones[1].pop.target = 1; } else startFlight(current);
     }
-    scheduleIdle();
     wake();
-  }
-  /** From further down the page: go back up, then switch once the stage is in view. */
-  function show(index: number): void {
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-    if (window.scrollY < stage!.offsetHeight * 0.27) { select(index); return; }
-    pendingShow = index;
-    setTimeout(() => { if (pendingShow === index) { pendingShow = -1; select(index); } }, 1600);
   }
   /** Bring a side phone to the centre. */
   function rotateTo(j: number): void {
@@ -403,22 +371,7 @@ function initStage(): void {
     if (!steps) return;
     phones.forEach(phone => { phone.place.target -= steps; });
     hoveredPhone = -1;
-    if (!reducedMotion) setTimeout(() => { if (Math.round(wrap(phones[j].place.target)) === 0 && shown === current) glint(j); }, 420);
     wake();
-  }
-  /* Left alone, the fan deals the next phone to the front: once round, so every screen has its turn, then it rests. */
-  let idleTimer = 0;
-  function scheduleIdle(): void {
-    clearTimeout(idleTimer);
-    if (reducedMotion || rotations >= 3) return;
-    idleTimer = window.setTimeout(() => {
-      const quiet = performance.now() - pointerAt > 2500 && hoveredPhone < 0 && !pointerInDock && !stage!.contains(document.activeElement);
-      if (quiet && heroVisible && !document.hidden && !intro && !armed && shown === current && scrolled < 0.05) {
-        const next = phones.findIndex(phone => Math.round(wrap(phone.place.target)) === 1);
-        if (next >= 0) { rotations++; rotateTo(next); }
-      }
-      scheduleIdle();
-    }, 7000);
   }
 
   /* ---------- frame ---------- */
@@ -450,10 +403,8 @@ function initStage(): void {
         let waiting = false;
         phones.forEach((phone, j) => {
           if (phone.launch.target === 1) return;
-          if (frameNow - gateOpenAt >= (j === 1 ? 0 : j === 0 ? 100 : 170)) {
-            phone.launch.target = 1;
-            if (j === 1) { ripple(); setTimeout(() => { if (!armed) glint(1); }, 520); }
-          } else waiting = true;
+          if (frameNow - gateOpenAt >= (j === 1 ? 0 : j === 0 ? 100 : 170)) phone.launch.target = 1;
+          else waiting = true;
         });
         if (!waiting && phones.every(phone => phone.launch.value > 0.995)) armed = false;
       }
@@ -606,10 +557,9 @@ function initStage(): void {
     const steps = Math.max(1, Math.ceil(dt / 0.004)), h = dt / steps;
     for (let s = 0; s < steps; s++) advance(h);
     render();
-    if (sparks.alive) sparks.frame(dt);
     if (!heroVisible) { frameId = 0; return; }              // nothing to draw for: resumes in wake()
     // a screen still waiting for its picture does not keep the loop awake: the decode wakes it
-    if (intro || shown !== current || springs.busy || flight || sparks.alive || (armed && decoded && !launchHold)) { frameId = requestAnimationFrame(tick); return; }
+    if (intro || shown !== current || springs.busy || flight || (armed && decoded && !launchHold)) { frameId = requestAnimationFrame(tick); return; }
     // at rest: settle everything exactly, draw once more, and stop
     frameId = 0;
     springs.snap();
@@ -643,8 +593,8 @@ function initStage(): void {
     $$('.stage-title .swap-layer').forEach(layer => { layer.classList.add('is-in'); layer.style.setProperty('--delay', '0ms'); });
     $$('.stage-meta', copy!).forEach(meta => { meta.classList.add('is-in'); meta.style.setProperty('--delay', '260ms'); });
   }
-  /** The beam strikes like a lamp: on, a dip, on, a smaller dip, then steady. Two dips, once. */
-  const strike = (t: number): number => (t < 0 ? 0 : t < 70 ? 0.6 : t < 125 ? 0.22 : t < 200 ? 0.85 : t < 245 ? 0.5 : 1);
+  /** The beam strikes like a lamp: on, one soft dip, then steady. */
+  const strike = (t: number): number => (t < 0 ? 0 : t < 80 ? 0.6 : t < 150 ? 0.34 : 1);
   // the light strikes; the phones come up out of the floor as one dark slab with their reflection; the slab
   // fans open and each glass wakes with the app's icon; the shelf drops in as a wave; the icons launch into
   // their screens, centre first; the words and the name arrive with them. Readable inside two seconds.
@@ -657,8 +607,8 @@ function initStage(): void {
     if (introStep < 4 && t >= 640) { introStep = 4; fanOpen = true; phones.forEach(phone => { phone.lit.target = 1; }); phones[1].pop.target = 1; }
     if (introStep === 4 && t >= 730) { phones[0].pop.target = 1; phones[2].pop.target = 1; }
     arrival.forEach((spring, i) => { if (!spring.target && t >= 620 + i * 38) spring.target = 1; });
-    if (introStep < 5 && t >= 900) { introStep = 5; phones[0].pop.target = 1; phones[2].pop.target = 1; launchHold = false; revealCopy(true); light?.form(true); }
-    if (introStep === 5 && t >= 2300 && !armed) { intro = false; flicker = 1; beam.stiffness = 44; stage!.classList.remove('is-rising'); scheduleIdle(); }
+    if (introStep < 5 && t >= 900) { introStep = 5; phones[0].pop.target = 1; phones[2].pop.target = 1; launchHold = false; revealCopy(true); light?.form(); }
+    if (introStep === 5 && t >= 2300 && !armed) { intro = false; flicker = 1; beam.stiffness = 44; stage!.classList.remove('is-rising'); }
     if (introStep === 5 && t >= 6000) endIntro();     // pictures that never arrive do not hold the page in its opening
   }
   /** Any deliberate input skips what is left of the load sequence. */
@@ -676,7 +626,6 @@ function initStage(): void {
       phone.fan.target = 1; if (phone.fan.value < 0.6) { phone.fan.value = 1; phone.fan.velocity = 0; }
     });
     if (decoded) armed = false;
-    scheduleIdle();
     if (introStep < 5) revealCopy(false);
     introStep = 5;
     light?.finish();
@@ -738,7 +687,6 @@ function initStage(): void {
 
   stage.addEventListener('pointermove', event => {
     if (reducedMotion || event.pointerType === 'touch') return;
-    pointerAt = performance.now();
     const r = stage.getBoundingClientRect();
     tiltX.target = clamp(((event.clientX - r.left) / r.width) * 2 - 1, -1, 1);
     tiltY.target = clamp(((event.clientY - r.top) / r.height) * 2 - 1, -1, 1);
@@ -751,12 +699,9 @@ function initStage(): void {
     phone.el.addEventListener('click', () => rotateTo(j));
   });
 
-  // the sections below the stage ask for an app with this event (see scripts/home-sections)
-  document.addEventListener('stage:show', event => show((event as CustomEvent<{ index: number }>).detail.index));
-
   motionQuery.addEventListener('change', () => {
     reducedMotion = motionQuery.matches;
-    if (reducedMotion) { endIntro(); cancelFlight(); setFx(0); clearTimeout(idleTimer); tiltX.target = 0; tiltY.target = 0; spinGoal = Math.round(spin.value); }
+    if (reducedMotion) { endIntro(); cancelFlight(); setFx(0); tiltX.target = 0; tiltY.target = 0; spinGoal = Math.round(spin.value); }
     wake();
   });
   const relayout = () => { compact = compactQuery.matches; measure(); onScroll(); wake(); if (!frameId) render(); };
@@ -772,12 +717,10 @@ function initStage(): void {
       light?.scroll(compact ? 0 : s);
       if (!frameId && heroVisible) render();
     }
-    if (pendingShow >= 0 && scrolled < 0.3) { const index = pendingShow; pendingShow = -1; select(index); }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   new IntersectionObserver(entries => {
     heroVisible = entries[entries.length - 1].isIntersecting;
-    stage.classList.toggle('is-asleep', !heroVisible);
     if (heroVisible) { wake(); if (!frameId) render(); }
     else if (frameId) { cancelAnimationFrame(frameId); frameId = 0; }
   }, { threshold: 0 }).observe(stage);
@@ -794,7 +737,7 @@ function initStage(): void {
       light.scroll(compact ? 0 : scrolled);
       // catch up with whatever the load sequence has already done
       if (!intro) light.finish();
-      else if (introStep >= 5) light.form(true);
+      else if (introStep >= 5) light.form();
       else if (introStep >= 2) light.fall();
     }).catch(() => { /* the text title is already on screen */ });
   }

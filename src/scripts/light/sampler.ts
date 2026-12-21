@@ -1,5 +1,5 @@
 /**
- * Turns an app's name (and its icon) into targets for the points of light.
+ * Turns an app's name into targets for the points of light.
  *
  * Each name is rasterised once with the display face and sampled on a hexagonal grid; every
  * grid cell that holds ink becomes a target, placed at the ink's centroid and sized by its
@@ -14,14 +14,13 @@ import { titleLines } from '../../lib/stage-markup';
 /** The name always fits this block (design units). */
 export const BLOCK_WIDTH = 556, BLOCK_HEIGHT = 264;
 const CAP_ONE_LINE = 236, LINE_GAP = 15;
-const ICON_SIDE = 236;
 const FULL_DUST = 420;                 // visible ambient dust points at full quality
 const DISPLAY_FONT = 'Archivo';
 const FALLBACK_RGB: Rgb = [200, 200, 200];
 
 type Colour = [number, number, number];
 
-/** Where every point should be for one name or icon. Arrays are `count` long. */
+/** Where every point should be for one name. Arrays are `count` long. */
 export interface Targets {
   /** Points that form the shape; the rest are dust. */
   shapePoints: number;
@@ -39,7 +38,7 @@ export interface Targets {
   dust: Uint8Array;
 }
 
-type IconRecord = { pixels: Uint8ClampedArray | null; accents: Colour[]; loading: Promise<void> };
+type IconRecord = { accents: Colour[]; loading: Promise<void> };
 type Row = { text: string; size: number; base: number; left: number };
 type Layout = { rows: Row[]; width: number; height: number };
 
@@ -131,7 +130,6 @@ export class Sampler {
   private readonly iconGrid: number;
   private readonly layouts = new Map<string, Layout>();
   private readonly names = new Map<string, Targets>();
-  private readonly iconTargets = new Map<string, Targets>();
   private readonly icons = new Map<string, IconRecord>();
   private textCtx: CanvasRenderingContext2D | null = null;
   private seed = 1234567;
@@ -181,11 +179,11 @@ export class Sampler {
   /** Height of an app's name in design units. */
   height(slug: string): number { return this.layouts.get(slug)?.height ?? 0; }
 
-  /** Reads the icon's pixels (for the icon made of points, and accent colours in the name). */
+  /** Reads the icon's pixels for the accent colours scattered through the name. */
   loadIcon(app: App): Promise<void> {
     const known = this.icons.get(app.slug);
     if (known) return known.loading;
-    const record: IconRecord = { pixels: null, accents: [], loading: Promise.resolve() };
+    const record: IconRecord = { accents: [], loading: Promise.resolve() };
     this.icons.set(app.slug, record);
     record.loading = new Promise<void>(resolve => {
       const image = new Image();
@@ -200,12 +198,11 @@ export class Sampler {
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             if (ctx) {
               ctx.drawImage(image, 0, 0, grid, grid);
-              record.pixels = ctx.getImageData(0, 0, grid, grid).data;
-              const key = this.keyColour(app.slug);
+              const pixels = ctx.getImageData(0, 0, grid, grid).data, key = this.keyColour(app.slug);
               // hues far enough from the light colour ride along as scattered accents
-              record.accents = dominantHues(record.pixels, grid * grid).filter(c => Math.abs(c[0] - key[0]) + Math.abs(c[1] - key[1]) + Math.abs(c[2] - key[2]) > 150);
+              record.accents = dominantHues(pixels, grid * grid).filter(c => Math.abs(c[0] - key[0]) + Math.abs(c[1] - key[1]) + Math.abs(c[2] - key[2]) > 150);
             }
-          } catch { record.pixels = null; }
+          } catch { /* the name simply has no accents */ }
         }
         resolve();
       };
@@ -312,39 +309,6 @@ export class Sampler {
       targets.colour.set([lerp(key[0], 255, m), lerp(key[1], 255, m), lerp(key[2], 255, m)], i * 3);
     }
     this.names.set(app.slug, targets);
-    return targets;
-  }
-
-  /** Targets for the app's icon, pixel for pixel, or null if its pixels could not be read. */
-  icon(app: App): Targets | null {
-    const cached = this.iconTargets.get(app.slug);
-    if (cached) return cached;
-    const pixels = this.icons.get(app.slug)?.pixels;
-    if (!pixels) return null;
-    const N = this.count, G = this.iconGrid, pitch = ICON_SIDE / G, radius = 0.225 * G;
-    const cells: number[] = [];
-    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
-      // inside the icon's rounded-square mask, and not transparent
-      const qx = Math.max(0, radius - x - 0.5, x + 0.5 - (G - radius)), qy = Math.max(0, radius - y - 0.5, y + 0.5 - (G - radius));
-      if ((qx / radius) ** 4 + (qy / radius) ** 4 > 1) continue;
-      const offset = (y * G + x) * 4;
-      if (pixels[offset + 3] < 128) continue;
-      cells.push(x, y, offset);
-    }
-    const available = cells.length / 3, n = Math.min(N, available), order = this.shuffled(available);
-    const base = this.name(app);
-    const targets: Targets = { ...base, shapePoints: n, pitch, width: ICON_SIDE, height: ICON_SIDE, x: base.x.slice(), y: base.y.slice(), size: base.size.slice(), alpha: base.alpha.slice(), wander: base.wander.slice(), colour: base.colour.slice(), dust: base.dust.slice() };
-    for (let i = 0; i < N; i++) {
-      if (i < n) {
-        const q = order[i] * 3, offset = cells[q + 2];
-        targets.x[i] = (cells[q] + 0.5) * pitch; targets.y[i] = -ICON_SIDE + (cells[q + 1] + 0.5) * pitch;
-        targets.size[i] = pitch * 1.22; targets.alpha[i] = 1; targets.wander[i] = 0; targets.dust[i] = 0;
-        targets.colour.set([pixels[offset], pixels[offset + 1], pixels[offset + 2]], i * 3);
-      } else if (i < base.shapePoints) {
-        this.placeDust(targets, i, this.dust > 0 && this.random() < 0.12, 0.5);   // spare letter points become dust for the moment
-      }
-    }
-    this.iconTargets.set(app.slug, targets);
     return targets;
   }
 
