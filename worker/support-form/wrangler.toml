@@ -1,0 +1,10 @@
+# Cloudflare Worker behind the support form on https://chris-houston.github.io/support/
+# No secrets belong in this file. The Discord webhook is a secret set with:
+#   npx wrangler secret put DISCORD_WEBHOOK_URL
+name = "support-form"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://chris-houston.github.io"
