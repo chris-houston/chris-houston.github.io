@@ -6,7 +6,9 @@
 .home-sections h2, .home-sections h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; line-height: .92; letter-spacing: 0; }
 .home-sections h2 { font-size: calc(var(--u) * 136); color: var(--c-ink-display); white-space: nowrap;
   -webkit-box-reflect: below calc(var(--u) * -22) linear-gradient(180deg, transparent 52%, rgba(0, 0, 0, .2)); }
-.home-section[id] { scroll-margin-top: 0; }
+/* a link to a section lands with its heading just under the header: html's scroll-padding clears the header,
+   and this takes back most of the section's own top padding */
+.home-section[id] { scroll-margin-top: calc(var(--u) * -120); }
 
 /* ---------- scroll choreography (scripts/home-sections.ts) ----------
    Every waiting state below sits under .is-live, which only the script sets: without it, and with reduced
@@ -33,7 +35,6 @@
 .app-shelf { position: relative; display: flex; align-items: flex-start; margin-bottom: calc(var(--u) * 84); }
 .app-shelf-head { flex: none; width: calc(var(--u) * 264); padding-top: calc(var(--u) * 6); }
 .app-shelf-head h3 { display: inline; font-size: calc(var(--u) * 39); color: var(--c-ink-display); }
-.app-shelf-count { margin-left: calc(var(--u) * 8); font-size: calc(var(--u) * 14); font-weight: 600; color: rgba(var(--ink-rgb), .42); vertical-align: top; position: relative; top: calc(var(--u) * 2); font-variant-numeric: tabular-nums; }
 .app-shelf-head p { margin-top: calc(var(--u) * 14); width: calc(var(--u) * 190); font-size: calc(var(--u) * 14); line-height: 1.45; color: rgba(var(--ink-rgb), .48); }
 .app-shelf-row { position: relative; flex: 1; display: flex; }
 .app-shelf-row::before { content: ""; position: absolute; left: calc(var(--u) * -264); right: 0; top: calc(var(--u) * 104); height: calc(var(--u) * 84); pointer-events: none;
@@ -80,6 +81,7 @@
   .home-section { width: calc(100% - 40px); }
   .home-sections h2 { font-size: clamp(56px, 19vw, 96px); white-space: normal; -webkit-box-reflect: unset; }
   .all-apps { padding-top: 72px; }
+  .home-section[id] { scroll-margin-top: -78px; }
   .section-head { display: block; margin-bottom: 48px; }
   .section-head p { width: auto; padding: 18px 0 0; font-size: 16px; }
   .app-shelf { display: block; margin-bottom: 44px; }

@@ -1,24 +1,20 @@
 ---
 /**
  * The site header. It is identical on every page and knows nothing about which app the
- * homepage stage is showing. scripts/header.ts draws the mark, the stream and the dial.
+ * homepage stage is showing. scripts/header.ts draws the mark and the stream under the links.
  */
 import '../styles/site-header.css';
 import Wordmark from './Wordmark.astro';
-import { apps } from '../data/apps';
 const path = Astro.url.pathname;
-const sections = [
-  { id: 'apps', label: 'Apps' },
-];
+const current = (href: string) => (path.startsWith(href) ? (path === href ? 'page' : 'true') : undefined);
 ---
 <header class="site-nav" data-site-nav>
   <Wordmark />
-  <p class="site-nav-studio"><b>{apps.length} apps</b> for iPhone and Android, by Chris Houston</p>
+  <p class="site-nav-studio">Apps for iPhone and Android, by Chris Houston</p>
   <nav aria-label="Main navigation">
     <ul>
-      {sections.map(section => <li class="site-nav-section"><a class="site-nav-link" href={`/#${section.id}`} data-section={section.id}>{section.label}</a></li>)}
-      <li class="site-nav-section"><a class="site-nav-link" href="/support/" aria-current={path.startsWith('/support/') ? 'page' : undefined}>Support</a></li>
-      <li><a class="site-nav-all" href="/apps/" aria-current={path.startsWith('/apps/') ? (path === '/apps/' ? 'page' : 'true') : undefined}><i class="site-nav-dial" aria-hidden="true"></i>All {apps.length} apps</a></li>
+      <li><a class="site-nav-link" href="/apps/" aria-current={current('/apps/')}>Apps</a></li>
+      <li><a class="site-nav-link" href="/support/" aria-current={current('/support/')}>Support</a></li>
     </ul>
   </nav>
 </header>

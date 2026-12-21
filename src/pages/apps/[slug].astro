@@ -13,31 +13,32 @@ export function getStaticPaths() { return apps.map(app => ({ params: { slug: app
 interface Props { app: App; }
 const { app } = Astro.props;
 const isLlama = app.slug === 'daily-llama';
-const platforms = [app.stores.ios && 'iOS', app.stores.android && 'Android'].filter(Boolean).join(' + ');
+const platforms = [app.stores.ios && 'iPhone', app.stores.android && 'Android'].filter(Boolean).join(' and ');
+const moreLabel = { Games: 'More games', Everyday: 'More everyday apps', Companions: 'More companion apps' }[app.category];
 const related = apps.filter(other => other.slug !== app.slug && other.category === app.category).slice(0, 3);
 ---
-<SiteLayout title={`${app.name} — Houston Apps`} description={app.description}>
+<SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`}>
   <div class="app-detail" style={`--detail-color:${appColors[app.slug]}`}>
     <div class="detail-stage">
       <section class="detail-hero container" aria-labelledby="app-title">
         <a class="detail-back" href="/apps/"><Arrow /> All apps</a>
         <div class="detail-hero-grid">
           <div class="detail-intro">
-            <div class="detail-identity"><img src={app.icon} width="128" height="128" alt="" fetchpriority="high" /><div><p class="eyebrow">{app.category} <span aria-hidden="true">/</span> {platforms}</p><h1 id="app-title">{app.name}</h1></div></div>
-            <p class="detail-tagline">{isLlama ? 'Your Fortnite companion.' : app.tagline}</p>
+            <div class="detail-identity"><img src={app.icon} width="128" height="128" alt="" fetchpriority="high" /><h1 id="app-title">{app.name}</h1></div>
+            <p class="detail-tagline">{app.tagline}</p>
             <p class="detail-description">{app.description}</p>
             {isLlama && <AppRating />}
           </div>
           <aside class="detail-download" aria-label={`Download ${app.name}`}>
-            <h2>Get the app.</h2><p>Available for {platforms}.</p><StoreLinks app={app} />
-            <a class="detail-support-link" href={`/support/?app=${app.slug}`}>App support <Arrow diagonal /></a>
+            <p>For {platforms}.</p><StoreLinks app={app} />
+            <a class="detail-support-link text-link" href={`/support/?app=${app.slug}`}>Support</a>
           </aside>
         </div>
       </section>
       <ScreenshotGallery app={app} />
     </div>
-    {app.features.length > 0 && <section class="detail-features container" aria-labelledby="features-heading"><div><p class="eyebrow">The essentials</p><h2 id="features-heading">What you<br /> can do.</h2></div><ol>{app.features.map((feature, index) => <li><span aria-hidden="true">{String(index + 1).padStart(2,'0')}</span><h3>{feature}</h3></li>)}</ol></section>}
-    <section class="detail-help container" aria-label="App support and policies"><div><h2>Need a hand?</h2><a href={`/support/?app=${app.slug}`}>Get support for {app.name} <Arrow diagonal /></a></div><div class="detail-policies">{app.privacy && <a href={app.privacy}>Privacy policy <Arrow diagonal /></a>}{app.terms && <a href={app.terms}>Terms of service <Arrow diagonal /></a>}</div></section>
-    {related.length > 0 && <section class="detail-related container" aria-labelledby="related-heading"><div class="detail-section-heading"><h2 id="related-heading">More to explore.</h2><a href="/apps/">All apps <Arrow diagonal /></a></div><div class="detail-related-grid">{related.map((other, index) => <CollectionCard app={other} index={index + 2} />)}</div></section>}
+    {app.features.length > 0 && <section class="detail-features container" aria-labelledby="features-heading"><h2 id="features-heading">Features</h2><ul>{app.features.map(feature => <li>{feature}</li>)}</ul></section>}
+    <section class="detail-help container" aria-labelledby="help-heading"><div><h2 id="help-heading">Support</h2><a class="text-link" href={`/support/?app=${app.slug}`}>Email me about {app.name}</a></div><div class="detail-policies">{app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}{app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}</div></section>
+    {related.length > 0 && <section class="detail-related container" aria-labelledby="related-heading"><div class="detail-section-heading"><h2 id="related-heading">{moreLabel}</h2><a class="text-link" href="/apps/">All apps</a></div><div class="detail-related-grid">{related.map((other, index) => <CollectionCard app={other} index={index + 2} />)}</div></section>}
   </div>
 </SiteLayout>

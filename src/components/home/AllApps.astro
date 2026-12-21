@@ -4,25 +4,21 @@
 import { apps, type App } from '../../data/apps';
 import { appStage } from '../../data/app-stage';
 const shelves: { category: App['category']; line: string }[] = [
-  { category: 'Games', line: 'Puzzles, idle worlds and one-more-go arcade.' },
-  { category: 'Everyday', line: 'Small tools for school, the gym, dinner and December.' },
-  { category: 'Companions', line: 'For the games and the dogs you already love.' },
+  { category: 'Games', line: 'Puzzles, idle games and a tower stacker.' },
+  { category: 'Everyday', line: 'For school, the gym, dinner and Christmas.' },
+  { category: 'Companions', line: 'For Fortnite players and dog owners.' },
 ];
 const platforms = (app: App) => [app.stores.ios && 'iPhone', app.stores.android && 'Android'].filter(Boolean).join(' · ');
-const count = (category: App['category']) => apps.filter(app => app.category === category).length;
-const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
-const say = (n: number, capital = false) => { const word = words[n] ?? String(n); return capital ? word : word.toLowerCase(); };
-const summary = `${say(count('Games'), true)} games, ${say(count('Everyday'))} everyday tools and ${say(count('Companions'))} companions, all designed and built by one developer. Pick any of them to put it under the light.`;
 ---
 <section class="home-section all-apps" id="apps" aria-labelledby="apps-heading" data-all-apps>
   <i class="all-apps-glow" aria-hidden="true"></i>
   <header class="section-head">
     <h2 id="apps-heading" data-lit>All {apps.length} apps</h2>
-    <p data-reveal>{summary}</p>
+    <p data-reveal>I make these on my own. Pick one to put it under the light.</p>
   </header>
   {shelves.map(shelf => (
     <div class="app-shelf" data-shelf>
-      <div class="app-shelf-head"><h3>{shelf.category}</h3><span class="app-shelf-count">{String(count(shelf.category)).padStart(2, '0')}</span><p>{shelf.line}</p></div>
+      <div class="app-shelf-head"><h3>{shelf.category}</h3><p>{shelf.line}</p></div>
       <ul class="app-shelf-row">
         {apps.filter(app => app.category === shelf.category).map((app, k) => (
           <li><a class="shelf-item" href={`/apps/${app.slug}/`} data-index={apps.indexOf(app)} style={`--c:${appStage[app.slug].rgb.join(',')};--k:${k}`}>

@@ -1,4 +1,4 @@
-/* The site header: the same on every page. The mark, the stream under the links and the dial
+/* The site header: the same on every page. The mark and the stream under the links
    are drawn by scripts/header.ts on .site-nav-canvas; without it the header is plain links.
    It scales with the same board unit as the homepage stage so the two line up. */
 .site-nav {
@@ -37,7 +37,6 @@
 
 .site-nav-studio { margin-left: calc(var(--u) * 20); padding-left: calc(var(--u) * 20); border-left: 1px solid var(--c-line-strong); font-size: calc(var(--u) * 13.5); line-height: calc(var(--u) * 18); color: rgba(var(--ink-rgb), .5); white-space: nowrap;
   transition: opacity var(--dur-base) ease, transform .5s var(--ease-glide); }
-.site-nav-studio b { font-weight: 600; color: var(--c-ink); }
 .site-nav.is-stuck .site-nav-studio { opacity: 0; transform: translateX(calc(var(--u) * -10)); pointer-events: none; }
 
 .site-nav nav { margin-left: auto; }
@@ -47,29 +46,20 @@
 .site-nav-link { padding: calc(var(--u) * 6) 0; }
 .site-nav ul a:hover, .site-nav ul a:focus-visible, .site-nav ul a[aria-current] { color: var(--c-ink); }
 .site-nav:not(.is-live) .site-nav-link:hover, .site-nav-link:focus-visible { text-decoration: underline; text-underline-offset: .5em; }
-.site-nav .site-nav-all { display: flex; align-items: center; gap: calc(var(--u) * 11); height: calc(var(--u) * 40); margin-left: calc(var(--u) * 4); padding: 0 calc(var(--u) * 18) 0 calc(var(--u) * 12); border-radius: var(--radius-pill); color: var(--c-ink); white-space: nowrap;
-  background: var(--c-surface); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .07); transition: background .25s ease, box-shadow .25s ease, transform .45s var(--ease-settle); }
-.site-nav .site-nav-all:active { transition-duration: .25s, .25s, var(--dur-press); }
-.site-nav .site-nav-all:hover, .site-nav .site-nav-all:focus-visible, .site-nav .site-nav-all[aria-current] { background: rgba(var(--brand-light-rgb), .12); box-shadow: inset 0 0 0 1px rgba(var(--brand-light-rgb), .5), 0 0 calc(var(--u) * 26) calc(var(--u) * -6) rgba(var(--brand-light-rgb), .45); }
-.site-nav-dial { display: block; flex: none; width: calc(var(--u) * 27); height: calc(var(--u) * 24); }
-.site-nav:not(.is-live) .site-nav-dial { width: calc(var(--u) * 8); height: calc(var(--u) * 8); border-radius: 50%; background: var(--c-ink); }
 
-/* narrow screens: the mark, the wordmark and the way to every app */
+/* narrow screens: the mark, the wordmark and the two links */
 @media (max-width: 760px) {
   .site-nav { --u: 1px; --inset: 10px; top: 10px; height: 52px; padding: 0 8px 0 14px; }
   .site-nav::before { opacity: 1; }
   .site-nav.is-stuck { transform: none; height: 52px; }
   .site-nav::before, .site-nav::after { transform: none; }
-  .site-nav-studio, .site-nav-section { display: none; }
+  .site-nav-studio { display: none; }
+  .site-nav { padding: 0 16px 0 14px; }
+  .site-nav ul { gap: 22px; font-size: 14.5px; }
+  .site-nav-link { padding: 10px 0; }
   .wordmark { gap: 10px; }
   .wordmark-mark, .site-nav.is-stuck .wordmark-mark { width: 24px; height: 24px; }
   .wordmark-text { font-size: 20px; }
-  .site-nav .site-nav-all { height: 36px; padding: 0 14px 0 10px; gap: 8px; font-size: 13.5px; }
-  .site-nav-dial { width: 22px; height: 20px; }
-}
-@media (max-width: 350px) {
-  .site-nav-dial { display: none; }
-  .site-nav .site-nav-all { padding: 0 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-nav, .site-nav::before, .site-nav::after, .site-nav-studio, .wordmark-mark { transition-duration: .01s; transition-delay: 0s; }

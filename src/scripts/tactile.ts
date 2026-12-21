@@ -6,7 +6,7 @@
  */
 import { oncePerFrame } from './frame-loop';
 
-const SELECTOR = '.store-badge, .site-nav-all, .contact-support, .dock-keys button';
+const SELECTOR = '.store-badge, .dock-keys button';
 const REACH = 6;   // most a control moves, in pixels
 
 function initTactile(): void {

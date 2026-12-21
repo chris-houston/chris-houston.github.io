@@ -28,7 +28,7 @@ The site is dark, sans-serif only, and shares one header, footer, palette and pa
 
 - `src/styles/tokens.css` is the single source of design tokens: colours, type, spacing, radii and motion. `src/styles/base.css` holds the `@font-face` rules and reset.
 - `src/layouts/SiteLayout.astro` wraps every page with `SiteHeader.astro` and `SiteFooter.astro`. `variant="stage"` is the homepage; the default `variant="page"` adds `src/styles/pages.css` spacing for the inner pages.
-- `src/components/SiteHeader.astro`, `Wordmark.astro` and `src/scripts/header.ts` are the page header: the H mark drawn from 13 points, the wordmark, section links and the “All 13 apps” control. It is generic and identical on every page; it never reflects which app is selected on the homepage.
+- `src/components/SiteHeader.astro`, `Wordmark.astro` and `src/scripts/header.ts` are the page header: the H mark drawn from 13 points, the wordmark and two links (Apps, Support). It is generic and identical on every page; it never reflects which app is selected on the homepage.
 - Fonts are self-hosted in `public/fonts/` with their OFL licence texts: Archivo (condensed black, display) and Instrument Sans (variable 400 to 700, text). Both use `font-display: swap`; the layout preloads them.
 
 ### Homepage
@@ -48,7 +48,7 @@ The site is dark, sans-serif only, and shares one header, footer, palette and pa
 
 - `src/data/apps.ts` holds the app names, descriptions, categories, icon paths, store URLs, and policy links.
 - `src/data/app-previews.ts` holds 40 official previews across all 13 apps; `docs/app-preview-sources.json` records their store sources.
-- `src/data/app-stage.ts` holds what the homepage stage adds per app: light colour, three short feature labels, how the name breaks into lines, and which three previews go in the phones and how each is cropped. It also holds Daily Llama’s US App Store rating snapshot, used by the homepage and `src/components/AppRating.astro`. Recheck the rating and count before updating the copy and verification date.
+- `src/data/app-stage.ts` holds what the homepage stage adds per app: light colour, a plain descriptor, how the name breaks into lines, and which three previews go in the phones and how each is cropped. It also holds Daily Llama’s US App Store rating snapshot, used by the homepage and `src/components/AppRating.astro`. Recheck the rating and count before updating the copy and verification date.
 - `src/data/app-themes.ts` holds the muted per-app colours used on the collection and app pages.
 
 ### Performance tiers
@@ -73,8 +73,8 @@ The name made of light picks a quality tier and adjusts it while running (`src/s
 - `src/pages/apps/` contains the collection and generated app pages. The collection uses `CollectionCard.astro` and `collection.css` for an artwork-led storefront, with a larger Daily Llama feature, Idle Hobo near the top, category counts, platform filters, and shareable filter URLs. Every app appears once; without JavaScript, the full collection and all app links remain available.
 - `src/components/ScreenshotGallery.astro` renders every app’s full preview set in a static grid on its detail page. All images are visible without tabs, clicking, or JavaScript; images retain their original proportions. `app-detail.css` styles the app header, download panel, features, and support links.
 - `src/components/StoreLinks.astro` uses the existing App Store badge and a complete Google Play download badge, with their original artwork and proportions.
-- `src/pages/support.astro` provides app-specific email links and a policy directory. It does not submit forms or collect information on the site.
-- `public/` contains static files. Everything in this directory is publicly served.
+- `src/pages/support.astro` gives the contact address and a policy directory; arriving from an app’s page (`/support/?app=slug`) puts that app’s name in the email subject. It does not submit forms or collect information on the site.
+- `public/` contains static files. Everything in this directory is publicly served. The favicon (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) is the dotted H mark from the header.
 - `docs/asset-sources.json` records the official screenshot sources and copy verification notes.
 
 Screenshots are official App Store and Google Play promotional previews, optimized to WebP. Artwork uses the original app icons and store previews, with the complete screenshots shown on every detail page. It does not simulate app functionality or live item-shop data.
@@ -89,7 +89,7 @@ The approved redesign is published from `master`. Keep the previous commit avail
 
 ## Compatibility
 
-All 26 existing root policy, credits, and advertising URLs are retained in `public/`. Their content is unchanged except that Gel Glide and Stack Em no longer reference nonexistent terms documents, following the owner’s confirmation that separate terms are optional. Their privacy and data-handling statements remain unchanged. A further 20 URLs from the older `chris-houston/apps` project are preserved under `public/apps/`, along with the two images used by those legal pages. These were copied unchanged from its `main` snapshot `fba858b` during launch, so installed apps can continue using their `/apps/` policy addresses. The collection at `/apps/` and the app detail pages are generated by Astro; no old homepage is copied over them. Homework Pal is retired from the app listings, support picker, and sharing artwork; its existing privacy-policy URL remains available for installed copies. The old `/resume/` route is deliberately removed and returns the site’s 404 page after deployment. The résumé is not included in the static output or linked from the site. A deployed 404 does not immediately remove historical search-engine entries or copies in Git history.
+All 26 existing root policy, credits, and advertising URLs are retained in `public/`. Their content is unchanged except that Gel Glide and Stack Em no longer reference nonexistent terms documents, following the owner’s confirmation that separate terms are optional. Their privacy and data-handling statements remain unchanged. A further 20 URLs from the older `chris-houston/apps` project are preserved under `public/apps/`, along with the two images used by those legal pages. These were copied unchanged from its `main` snapshot `fba858b` during launch, so installed apps can continue using their `/apps/` policy addresses. The collection at `/apps/` and the app detail pages are generated by Astro; no old homepage is copied over them. Homework Pal is retired from the app listings and sharing artwork; its existing privacy-policy URL remains available for installed copies. The old `/resume/` route is deliberately removed and returns the site’s 404 page after deployment. The résumé is not included in the static output or linked from the site. A deployed 404 does not immediately remove historical search-engine entries or copies in Git history.
 
 Terms links appear only for apps with existing terms documents. All listed apps have a privacy-policy link except legacy Grade Pal, whose policy link is intentionally omitted at the owner’s request; the app remains listed and supported. Apps without legal documents are omitted from the policy directory. The verifier rejects every missing local link; there are no exceptions for broken legal links.
 
