@@ -1,13 +1,13 @@
 /**
- * The support page. The message is about nothing in particular until an app's icon is chosen;
- * choosing one shows that app's name, guidance and links and puts the choice in the address
- * (/support/?app=slug, which is also how an app's page links here). Choosing the same icon again,
- * or Clear, goes back to no particular app. Without this script the page is the plain list of every app.
+ * The support page's form (only in the page when SUPPORT_FORM_ENDPOINT is set in src/data/site.ts).
+ * Its first field is a radio group: "General question", the default, or one of the apps. Choosing
+ * an app shows that app's name and links beside the form and puts the choice in the address
+ * (/support/?app=slug, which is also how an app's page links here); "General question" is the bare
+ * address. Without this script the page is the plain list of every app.
  *
- * When the page carries the contact form (SUPPORT_FORM_ENDPOINT is set in src/data/site.ts) this
- * also runs it: one form, always there, sent as JSON text to that endpoint (the relay in
- * relay/apps-script, which answers { ok: true } or { ok: false, error: code }). Nothing typed is
- * stored anywhere; a draft lives in the fields, so it survives a change of app and a failed send.
+ * The form is sent as JSON text to the endpoint (the relay in relay/apps-script, which answers
+ * { ok: true } or { ok: false, error: code }). Nothing typed is stored anywhere; a draft lives in
+ * the fields, so it survives a change of app and a failed send.
  */
 import { SUPPORT_FORM_ENDPOINT } from '../data/site';
 
@@ -187,67 +187,38 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
     orLink.href = `mailto:${address}?subject=${encodeURIComponent(next.subject)}`;
     if (colour) write.style.setProperty('--c', colour);
     else write.style.removeProperty('--c');
-    // a new choice after a sent message starts a new message; what is typed is never cleared here
-    if (!done.hidden) showForm();
   };
 }
 
 const root = document.querySelector<HTMLElement>('[data-support]');
-if (root) {
+const setTopic = root && contactForm(root);
+if (root && setTopic) {
   const radios = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="app"]'));
   const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-app]'));
-  const row = root.querySelector<HTMLElement>('[data-support-row]');
-  const clear = root.querySelector<HTMLButtonElement>('[data-support-clear]');
-  const general = radios.find(radio => radio.value === GENERAL);
-  const setTopic = contactForm(root);
-  if (setTopic) root.classList.add('has-form');
+  root.classList.add('has-form');
 
+  /** Shows the chosen app's name and links beside the form and tells the form what it is about. */
   const show = (slug: string) => {
     for (const panel of panels) panel.classList.toggle('is-open', panel.dataset.app === slug);
-    root.classList.toggle('has-choice', slug !== GENERAL);
-    if (clear) clear.hidden = slug === GENERAL;
-    if (!setTopic) return;
     const panel = panels.find(item => item.dataset.app === slug);
     const appName = panel?.querySelector('.panel-name')?.textContent?.trim() ?? '';
-    setTopic(
-      slug === GENERAL || !appName ? GENERAL_TOPIC : { subject: `${appName} support`, app: slug, appName },
-      slug === GENERAL ? '' : panel?.style.getPropertyValue('--c') ?? ''
-    );
-  };
-
-  /** Shows a choice and keeps it in the address; no particular app is the bare address. */
-  const choose = (slug: string) => {
-    show(slug);
-    const query = slug === GENERAL ? '' : `?app=${encodeURIComponent(slug)}`;
-    history.replaceState(history.state, '', window.location.pathname + query);
-  };
-  /** Back to no particular app. The focus follows only when it was on what is going away. */
-  const reset = (focus: boolean) => {
-    if (!general) return;
-    general.checked = true;
-    choose(GENERAL);
-    if (focus) general.focus();
+    root.classList.toggle('has-choice', appName !== '');
+    setTopic(appName ? { subject: `${appName} support`, app: slug, appName } : GENERAL_TOPIC, panel?.style.getPropertyValue('--c') ?? '');
   };
 
   for (const radio of radios) {
-    radio.addEventListener('change', () => choose(radio.value));
-    if (radio === general) continue;
-    // a click on the icon that is already chosen puts it back
-    radio.labels?.forEach(label => label.addEventListener('click', event => {
-      if (!radio.checked) return;
-      event.preventDefault();
-      reset(document.activeElement === radio);
-    }));
+    // a choice is kept in the address; a general question is the bare address
+    radio.addEventListener('change', () => {
+      show(radio.value);
+      const query = radio.value === GENERAL ? '' : `?app=${encodeURIComponent(radio.value)}`;
+      history.replaceState(history.state, '', window.location.pathname + query);
+    });
   }
-  clear?.addEventListener('click', () => reset(true));
 
   const requested = new URLSearchParams(window.location.search).get('app');
-  const chosen = radios.find(radio => radio.value === requested) ?? general;
+  const chosen = radios.find(radio => radio.value === requested) ?? radios.find(radio => radio.value === GENERAL);
   if (chosen) {
     chosen.checked = true;
     show(chosen.value);
-    // on a phone the row scrolls sideways: bring the chosen icon into it
-    const cell = chosen.closest<HTMLElement>('.pick-cell');
-    if (row && cell && row.scrollWidth > row.clientWidth) row.scrollLeft = cell.offsetLeft - (row.clientWidth - cell.offsetWidth) / 2;
   }
 }
