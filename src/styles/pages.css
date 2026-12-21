@@ -5,7 +5,6 @@
 .is-page h1, .is-page h2, .is-page h3 { font-weight: 600; letter-spacing: -.035em; }
 .is-page h1 { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; letter-spacing: 0; color: var(--c-ink-display); }
 .is-page h2 { font-size: clamp(34px, 4.2vw, 54px); line-height: 1.1; }
-.is-page a:focus-visible, .is-page button:focus-visible, .is-page select:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; }
 /* links in running text and lists: underlined, nothing more */
 .text-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: rgba(var(--ink-rgb), .45); }
 .text-link:hover { color: var(--c-ink); text-decoration-color: currentColor; }

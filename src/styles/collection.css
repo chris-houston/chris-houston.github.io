@@ -14,7 +14,7 @@
 .catalog-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
 .catalog-card { position: relative; min-width: 0; border: 1px solid #53504c45; border-radius: 22px; overflow: hidden; background: #171715; transition: transform .25s,border-color .25s,box-shadow .25s; }
 .catalog-card:hover { transform: translateY(-5px); border-color: #b8ae9c; box-shadow: 0 20px 40px #03030333; }
-.catalog-card:focus-within { outline: 3px solid #dbd6cd; outline-offset: 4px; }
+.catalog-card:has(.catalog-card-link:focus-visible) { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
 .catalog-card-link { display: flex; flex-direction: column; height: 100%; }
 .catalog-card-link:focus-visible { outline: none; }
 .catalog-art { --catalog-icon-size: 132px; --catalog-preview-height: 200px; position: relative; height: 245px; display: flex; align-items: center; justify-content: center; gap: 24px; padding: 22px; flex-shrink: 0; overflow: hidden; isolation: isolate; background: linear-gradient(130deg,color-mix(in srgb,var(--catalog-color) 68%,#191817),#171614); }
