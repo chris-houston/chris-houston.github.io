@@ -8,20 +8,6 @@
 .site-footer ul { margin-left: auto; display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10) calc(var(--u) * 30); list-style: none; padding: 0; font-weight: 500; }
 .site-footer ul a { color: rgba(var(--ink-rgb), .62); transition: color .2s ease; }
 .site-footer ul a:hover { color: var(--c-ink); }
-/* the footer lights up as it comes into view (scripts/header.ts sets these classes; without them it is simply lit) */
-.site-footer-inner { position: relative; }
-.site-footer.is-waiting .site-footer-inner::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--ease-in);
-  background: linear-gradient(90deg, rgba(var(--brand-light-rgb), .7), rgba(var(--brand-light-rgb), .12) 60%, transparent); }
-.site-footer.is-waiting .wordmark, .site-footer.is-waiting .site-footer-inner > span, .site-footer.is-waiting li { opacity: .25; transition: opacity .4s ease; }
-.site-footer.is-lit .site-footer-inner::before { transform: none; transition: transform 1.2s var(--ease-out); }
-.site-footer.is-lit .wordmark, .site-footer.is-lit .site-footer-inner > span, .site-footer.is-lit li { opacity: 1; transition: opacity .8s ease; }
-.site-footer.is-lit .site-footer-inner > span { transition-delay: .15s; }
-.site-footer.is-lit li { transition-delay: calc(.2s + var(--stagger)); }
-.site-footer.is-lit .wordmark-text b { animation: footer-glow 1.6s var(--ease-out); }
-@keyframes footer-glow { 30% { text-shadow: 0 0 calc(var(--u) * 26) rgba(var(--brand-light-rgb), .9); } }
-@media (prefers-reduced-motion: reduce) {
-  .site-footer.is-waiting .site-footer-inner::before, .site-footer.is-lit .wordmark-text b { transition: none; animation: none; }
-}
 @media (max-width: 760px) {
   .site-footer-inner { flex-direction: column; align-items: flex-start; gap: 14px; padding: 28px 0 36px; }
   .site-footer ul { margin-left: 0; }

@@ -1,57 +1,33 @@
 /**
- * The site header, drawn in points of light on one small 2D canvas:
- *  - the mark: an H of thirteen points, one per app
- *  - a stream of points that leaves the mark and runs under whichever link is hovered
- *    or focused
+ * The site header. The mark (an H of thirteen points, one per app) is plain CSS and is there on
+ * first paint on every page. This script adds two things:
+ *  - a stream of points of light, drawn on one small 2D canvas, that leaves the mark and runs
+ *    under whichever link is hovered or focused
+ *  - the condensed bar once the page has scrolled
  *
  * The header is the same on every page: it never reads or reflects the app on the homepage
  * stage. Its light is the brand's fixed warm white. The loop only runs while something is
  * moving; without this script the header is plain links.
  */
-import './tactile';
-import { apps } from '../data/apps';
-import { appStage, type Rgb } from '../data/app-stage';
-
-type Vec = [number, number];
 type Colour = [number, number, number];
 type Box = { x: number; y: number; w: number; h: number };
 
-const POINTS = 13;
 const STREAM_POINTS = 40;
 /** The canvas overhangs the header by this much so glows are not clipped. */
 const OVERHANG = 26;
 const BRAND_LIGHT: Colour = [245, 242, 237];
 const BRAND_LIGHT_HOT: Colour = [255, 255, 255];
-/** The H: five down each side, three across. */
-const H_GRID: readonly Vec[] = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [2, 2], [3, 2], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4]];
-/** The stream leaves from the middle of the crossbar. */
-const STREAM_SOURCE = 6;
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-/** An app colour, lifted until it reads as light on the dark header. */
-function lifted(rgb: Rgb): Colour {
-  const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-  const t = lum < 0.55 ? (0.55 - lum) / (1 - lum) : 0;
-  return [lerp(rgb[0], 255, t), lerp(rgb[1], 255, t), lerp(rgb[2], 255, t)];
-}
-
-class Dot {
-  x = 0; y = 0; vx = 0; vy = 0;
-  alpha = 0;
-  colour: Colour = [...BRAND_LIGHT];
-}
 
 type StreamPoint = { x: number; y: number; vx: number; vy: number; alpha: number; along: number; lane: number; size: number; phase: number; locked: boolean; lockedTo: number; drive: number };
 
 function initHeader(): void {
   const header = document.querySelector<HTMLElement>('[data-site-nav]');
-  if (!header || apps.length !== POINTS) return;
+  if (!header) return;
   const markEl = header.querySelector<HTMLElement>('.wordmark-mark');
-  const wordmark = header.querySelector<HTMLElement>('.wordmark');
   const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('.site-nav-link'));
-  if (!markEl || !wordmark) return;
+  if (!markEl) return;
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
@@ -61,16 +37,10 @@ function initHeader(): void {
   header.insertBefore(canvas, header.firstChild);
   header.classList.add('is-live');
 
-  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let reducedMotion = motionQuery.matches;
-  motionQuery.addEventListener('change', () => { reducedMotion = motionQuery.matches; });
-
   // a tiny deterministic generator, so the header looks the same on every load
   let seed = 99;
   const random = () => { seed = (seed * 1664525 + 1013904223) | 0; return ((seed >>> 8) & 0xffff) / 65536; };
 
-  const appColours = apps.map(app => lifted(appStage[app.slug]?.rgb ?? [200, 200, 200]));
-  const mark = Array.from({ length: POINTS }, () => new Dot());
   const stream: StreamPoint[] = Array.from({ length: STREAM_POINTS }, (_, i) => ({
     x: 0, y: 0, vx: 0, vy: 0, alpha: 0, along: i / STREAM_POINTS + random() * 0.02, lane: random() * 2 - 1,
     size: 0.55 + random() * 0.75, phase: random() * 6.28, locked: false, lockedTo: -1, drive: random(),
@@ -80,8 +50,9 @@ function initHeader(): void {
   let markBox: Box = { x: 0, y: 0, w: 0, h: 0 };
   let linkRails: { x0: number; w: number; y: number }[] = [];
   let hoveredLink = -1;
-  let markHover = 0, markHoverTarget = 0;
-  let now = 0, last = 0, frameId = 0, measureUntil = 0, placed = false, born = 0;
+  let now = 0, last = 0, frameId = 0, measureUntil = 0, placed = false;
+  /** The stream leaves from the middle of the mark's crossbar. */
+  const source = { x: 0, y: 0 };
 
   function measure(): void {
     const rect = header!.getBoundingClientRect();
@@ -92,41 +63,17 @@ function initHeader(): void {
     const ox = rect.left - OVERHANG, oy = rect.top - OVERHANG;
     const box = (el: Element): Box => { const b = el.getBoundingClientRect(); return { x: b.left - ox, y: b.top - oy, w: b.width, h: b.height }; };
     markBox = box(markEl!);
+    source.x = markBox.x + markBox.w / 2; source.y = markBox.y + markBox.h / 2;
     linkRails = links.map(link => { const b = box(link); return { x0: b.x - 2 * unit, w: b.w + 4 * unit, y: b.y + b.h + 5.5 * unit }; });
   }
 
-  const home: Vec = [0, 0];
-  function markHome(k: number): void {
-    const cell = markBox.w / 5, spread = 1 + 0.16 * markHover;
-    home[0] = markBox.x + markBox.w / 2 + (H_GRID[k][0] - 2) * cell * 0.86 * spread;
-    home[1] = markBox.y + markBox.h / 2 + (H_GRID[k][1] - 2) * cell * spread;
-  }
   const streamTarget = () => hoveredLink;
 
   /** Advances everything by dt seconds; returns whether anything is still moving. */
   function step(dt: number): boolean {
     let busy = false;
-    markHover += (markHoverTarget - markHover) * (1 - Math.exp(-dt * 10));
-    if (Math.abs(markHover - markHoverTarget) > 0.002) busy = true;
-    const arrival = clamp((now - born - 0.35) / 0.9, 0, 1);
-
-    const stiffness = 260, damping = 2 * Math.sqrt(stiffness) * 0.5;
-    for (let k = 0; k < POINTS; k++) {
-      const dot = mark[k];
-      markHome(k);
-      dot.vx += (stiffness * (home[0] - dot.x) - damping * dot.vx) * dt;
-      dot.vy += (stiffness * (home[1] - dot.y) - damping * dot.vy) * dt;
-      dot.x += dot.vx * dt; dot.y += dot.vy * dt;
-      if (Math.abs(home[0] - dot.x) + Math.abs(home[1] - dot.y) > 0.05 || Math.abs(dot.vx) + Math.abs(dot.vy) > 0.6) busy = true;
-      else { dot.x = home[0]; dot.y = home[1]; dot.vx = dot.vy = 0; }
-      for (let c = 0; c < 3; c++) dot.colour[c] = lerp(BRAND_LIGHT[c], appColours[k][c], markHover);
-      const targetAlpha = clamp(arrival * 1.6 - (k / POINTS) * 0.6, 0, 1);
-      dot.alpha += (targetAlpha - dot.alpha) * (1 - Math.exp(-dt * 8));
-      if (Math.abs(targetAlpha - dot.alpha) > 0.004) busy = true;
-    }
-
     const target = streamTarget(), rail = target >= 0 ? linkRails[target] : null;
-    const source = mark[STREAM_SOURCE], flow = hoveredLink >= 0 ? 0.3 : 0;
+    const flow = hoveredLink >= 0 ? 0.3 : 0;
     let anyVisible = false;
     for (const p of stream) {
       let tx: number, ty: number, targetAlpha: number;
@@ -176,11 +123,6 @@ function initHeader(): void {
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx!.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
     ctx!.globalCompositeOperation = 'lighter';
-    const markRadius = (markBox.w / 5) * 0.43;
-    for (const dot of mark) {
-      glow(dot.x, dot.y, markRadius * (3.2 + 1.4 * markHover), dot.colour, dot.alpha * (0.12 + 0.3 * markHover));
-      disc(dot.x, dot.y, markRadius * (1 + 0.1 * markHover), dot.colour, dot.alpha * 0.94);
-    }
     stream.forEach((p, k) => {
       if (p.alpha < 0.01) return;
       const twinkle = 0.75 + 0.25 * Math.sin(now * 5 + p.phase * 3);
@@ -190,14 +132,9 @@ function initHeader(): void {
     ctx!.globalCompositeOperation = 'source-over';
   }
 
-  /** First frame: the points start scattered a little and gather into place. */
+  /** First frame: the stream waits inside the mark. */
   function place(): void {
-    const scatter = (range: number) => (reducedMotion ? 0 : (random() - 0.5) * range * unit);
-    for (let k = 0; k < POINTS; k++) {
-      markHome(k); mark[k].x = home[0] + scatter(46); mark[k].y = home[1] + scatter(46);
-      if (reducedMotion) mark[k].alpha = 1;
-    }
-    for (const p of stream) { p.x = mark[STREAM_SOURCE].x; p.y = mark[STREAM_SOURCE].y; }
+    for (const p of stream) { p.x = source.x; p.y = source.y; }
     placed = true;
   }
 
@@ -207,7 +144,7 @@ function initHeader(): void {
     const dt = Math.min(0.034, Math.max(0.001, now - last));
     last = now;
     if (now < measureUntil || !placed) measure();
-    if (!placed) { born = reducedMotion ? now - 5 : now; place(); }
+    if (!placed) place();
     const busy = step(dt);
     draw();
     if (busy || now < measureUntil) schedule();
@@ -221,10 +158,6 @@ function initHeader(): void {
   }
 
   /* ---------- behaviour ---------- */
-  const scatter = (set: Dot[], min: number, range: number) => {
-    if (reducedMotion) return;
-    for (const dot of set) { const a = random() * 6.28, s = (min + random() * range) * unit; dot.vx += Math.cos(a) * s; dot.vy += Math.sin(a) * s; }
-  };
   links.forEach((link, k) => {
     const on = () => { hoveredLink = k; wake(); };
     const off = () => { if (hoveredLink === k) hoveredLink = -1; wake(); };
@@ -232,8 +165,6 @@ function initHeader(): void {
     link.addEventListener('focus', () => { if (link.matches(':focus-visible')) on(); });
     link.addEventListener('blur', off);
   });
-  wordmark.addEventListener('pointerenter', () => { markHoverTarget = 1; scatter(mark, 20, 60); wake(); });
-  wordmark.addEventListener('pointerleave', () => { markHoverTarget = 0; wake(); });
 
   /* ---------- scroll: the condensed bar ---------- */
   function onScroll(): void {
@@ -249,13 +180,4 @@ function initHeader(): void {
   wake(1600);
 }
 
-/** The footer (also the same on every page) lights up as it comes into view, and dims again when it leaves. */
-function initFooter(): void {
-  const footer = document.querySelector<HTMLElement>('.site-footer');
-  if (!footer || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  footer.classList.add('is-waiting');
-  new IntersectionObserver(entries => footer.classList.toggle('is-lit', entries[entries.length - 1].isIntersecting), { threshold: 0.35 }).observe(footer);
-}
-
 initHeader();
-initFooter();

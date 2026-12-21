@@ -1,6 +1,5 @@
 ---
-/** Every app, grouped on three lit shelves. Each item links to the app's page; with scripts
-    running, a plain click puts the app under the light on the stage instead. */
+/** Every app, grouped on three lit shelves. Each item links to the app's page. */
 import { apps, type App } from '../../data/apps';
 import { appStage } from '../../data/app-stage';
 const shelves: { category: App['category']; line: string }[] = [
@@ -11,17 +10,16 @@ const shelves: { category: App['category']; line: string }[] = [
 const platforms = (app: App) => [app.stores.ios && 'iPhone', app.stores.android && 'Android'].filter(Boolean).join(' · ');
 ---
 <section class="home-section all-apps" id="apps" aria-labelledby="apps-heading" data-all-apps>
-  <i class="all-apps-glow" aria-hidden="true"></i>
   <header class="section-head">
-    <h2 id="apps-heading" data-lit>All {apps.length} apps</h2>
-    <p data-reveal>I make these on my own. Pick one to put it under the light.</p>
+    <h2 id="apps-heading" data-reveal>All {apps.length} apps</h2>
+    <p data-reveal style="--order:1">I make these on my own. Pick one to read more about it.</p>
   </header>
   {shelves.map(shelf => (
-    <div class="app-shelf" data-shelf>
+    <div class="app-shelf" data-reveal>
       <div class="app-shelf-head"><h3>{shelf.category}</h3><p>{shelf.line}</p></div>
       <ul class="app-shelf-row">
         {apps.filter(app => app.category === shelf.category).map((app, k) => (
-          <li><a class="shelf-item" href={`/apps/${app.slug}/`} data-index={apps.indexOf(app)} style={`--c:${appStage[app.slug].rgb.join(',')};--k:${k}`}>
+          <li><a class="shelf-item" href={`/apps/${app.slug}/`} style={`--c:${appStage[app.slug].rgb.join(',')};--k:${k}`}>
             <span class="shelf-item-art"><img src={app.icon} alt="" width="104" height="104" loading="lazy" draggable="false" /></span>
             <span class="shelf-item-reflection" aria-hidden="true"><img src={app.icon} alt="" width="104" height="104" loading="lazy" draggable="false" /></span>
             <span class="shelf-item-name">{app.name}</span><span class="shelf-item-tagline">{app.tagline}</span>

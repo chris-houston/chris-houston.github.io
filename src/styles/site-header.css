@@ -1,5 +1,5 @@
-/* The site header: the same on every page. The mark and the stream under the links
-   are drawn by scripts/header.ts on .site-nav-canvas; without it the header is plain links.
+/* The site header: the same on every page. The mark is plain CSS; the stream under the links
+   is drawn by scripts/header.ts on .site-nav-canvas; without it the header is plain links.
    It scales with the same board unit as the homepage stage so the two line up. */
 .site-nav {
   --u: clamp(.8px, min(calc(100vw / 1440), calc(100vh / 900)), 1.4px);
@@ -8,8 +8,8 @@
   display: flex; align-items: center; z-index: 40; border-radius: calc(var(--u) * 18); font-size: calc(var(--u) * 16); line-height: 1.2;
   transition: opacity var(--dur-slow) ease, transform .6s var(--ease-glide), height .5s var(--ease-glide);
 }
-/* the condensed bar: the glass grows out from the middle and settles, then its edge of light draws from the centre */
-.site-nav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; transform: scale(.94, .62); transition: opacity .3s ease, transform .6s var(--ease-settle);
+/* the condensed bar: the glass grows out from the middle, then its edge of light draws from the centre */
+.site-nav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; transform: scale(.94, .62); transition: opacity .3s ease, transform .5s var(--ease-out);
   background: var(--c-glass); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .07), 0 calc(var(--u) * 18) calc(var(--u) * 44) calc(var(--u) * -18) rgba(0, 0, 0, .8); }
 .site-nav::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: 0; height: 1px; opacity: 0; pointer-events: none; transform: scaleX(0); transition: opacity .4s ease, transform .8s var(--ease-glide) .1s;
@@ -22,17 +22,16 @@
 .stage-intro-dark .site-nav, .stage-prelude .site-nav { opacity: 0; transform: translate3d(0, calc(var(--u) * -14), 0); }
 .stage-prelude .site-nav { transition: none; }
 
-.wordmark { display: flex; align-items: center; gap: calc(var(--u) * 13); white-space: nowrap; outline: 0; transition: transform .4s var(--ease-settle); }
-.wordmark:active { transform: scale(.97); transition-duration: var(--dur-press); }
+.wordmark { display: flex; align-items: center; gap: calc(var(--u) * 13); white-space: nowrap; border-radius: calc(var(--u) * 6); transition: transform var(--dur-press) var(--ease-out); }
+.wordmark:active { transform: scale(.97); }
 .wordmark-mark { flex: none; display: block; width: calc(var(--u) * 30); height: calc(var(--u) * 30); transition: width .5s var(--ease-glide), height .5s var(--ease-glide); }
-/* without the canvas the mark is a plain H of dots */
-.wordmark-mark.is-static, .site-nav:not(.is-live) .wordmark-mark { background: radial-gradient(circle, var(--c-ink) 34%, transparent 38%) 0 0 / 20% 20%;
+/* the mark: a plain H of thirteen dots, there on first paint on every page */
+.wordmark-mark { background: radial-gradient(circle, var(--c-ink) 34%, transparent 38%) 0 0 / 20% 20%;
   -webkit-mask: linear-gradient(#000, #000) 0 0 / 20% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 20% 100% no-repeat, linear-gradient(#000, #000) 0 50% / 100% 20% no-repeat;
   mask: linear-gradient(#000, #000) 0 0 / 20% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 20% 100% no-repeat, linear-gradient(#000, #000) 0 50% / 100% 20% no-repeat; }
 .wordmark-text { display: block; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: calc(var(--u) * 23); line-height: 1; letter-spacing: .035em; text-transform: uppercase; color: rgba(var(--ink-rgb), .5); transform: translateY(calc(var(--u) * .5)); transition: color .3s ease; }
 .wordmark:hover .wordmark-text { color: rgba(var(--ink-rgb), .78); }
 .wordmark-text b { font-weight: inherit; color: var(--c-ink); margin-right: .26em; }
-.wordmark:focus-visible .wordmark-text { text-decoration: underline; text-underline-offset: .2em; }
 .site-nav.is-stuck .wordmark-mark { width: calc(var(--u) * 26); height: calc(var(--u) * 26); }
 
 .site-nav-studio { margin-left: calc(var(--u) * 20); padding-left: calc(var(--u) * 20); border-left: 1px solid var(--c-line-strong); font-size: calc(var(--u) * 13.5); line-height: calc(var(--u) * 18); color: rgba(var(--ink-rgb), .5); white-space: nowrap;
@@ -41,11 +40,11 @@
 
 .site-nav nav { margin-left: auto; }
 .site-nav ul { display: flex; align-items: center; gap: calc(var(--u) * 36); list-style: none; padding: 0; font-size: calc(var(--u) * 14.5); font-weight: 500; }
-.site-nav ul a { display: block; color: var(--c-ink-soft); transition: color .25s ease, transform .4s var(--ease-settle); outline: 0; }
-.site-nav-link:active { transform: scale(.95); transition-duration: .25s, var(--dur-press); }
+.site-nav ul a { display: block; color: var(--c-ink-soft); border-radius: calc(var(--u) * 4); transition: color .25s ease, transform var(--dur-press) var(--ease-out); }
+.site-nav-link:active { transform: scale(.95); }
 .site-nav-link { padding: calc(var(--u) * 6) 0; }
 .site-nav ul a:hover, .site-nav ul a:focus-visible, .site-nav ul a[aria-current] { color: var(--c-ink); }
-.site-nav:not(.is-live) .site-nav-link:hover, .site-nav-link:focus-visible { text-decoration: underline; text-underline-offset: .5em; }
+.site-nav:not(.is-live) .site-nav-link:hover { text-decoration: underline; text-underline-offset: .5em; }
 
 /* narrow screens: the mark, the wordmark and the two links */
 @media (max-width: 760px) {

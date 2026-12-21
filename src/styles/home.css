@@ -4,32 +4,20 @@
 .home-section { position: relative; width: calc(var(--u) * 1248); margin: 0 auto; }
 .home-sections ul { list-style: none; padding: 0; }
 .home-sections h2, .home-sections h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; line-height: .92; letter-spacing: 0; }
-.home-sections h2 { font-size: calc(var(--u) * 136); color: var(--c-ink-display); white-space: nowrap;
-  -webkit-box-reflect: below calc(var(--u) * -22) linear-gradient(180deg, transparent 52%, rgba(0, 0, 0, .2)); }
+.home-sections h2 { font-size: calc(var(--u) * 136); color: var(--c-ink-display); white-space: nowrap; }
 /* a link to a section lands with its heading just under the header: html's scroll-padding clears the header,
    and this takes back most of the section's own top padding */
 .home-section[id] { scroll-margin-top: calc(var(--u) * -120); }
 
-/* ---------- scroll choreography (scripts/home-sections.ts) ----------
-   Every waiting state below sits under .is-live, which only the script sets: without it, and with reduced
-   motion, the sections are simply complete. The script writes a progress number or a class from the scroll
-   position, so everything here runs backward as readily as forward; the easing belongs to the stylesheet. */
-/* headings are lit by a light that crosses them as they come up the page */
-.is-live [data-lit] { --lit: 0;
-  -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--lit) * 160% - 60%), rgba(0, 0, 0, .12) calc(var(--lit) * 160% - 12%));
-  mask-image: linear-gradient(100deg, #000 calc(var(--lit) * 160% - 60%), rgba(0, 0, 0, .12) calc(var(--lit) * 160% - 12%)); }
-.is-live [data-lit].is-lit { -webkit-mask-image: none; mask-image: none; }
-/* plain lines rise and settle, and sink again when they leave by the bottom */
-.is-live [data-reveal] { opacity: 0; transform: translate3d(0, calc(var(--u) * 28), 0); transition: opacity .3s ease, transform .4s var(--ease-in); }
-.is-live [data-reveal].is-shown { opacity: 1; transform: none; transition: opacity .7s ease, transform .95s var(--ease-out); transition-delay: calc(var(--order, 0) * var(--stagger)); }
+/* ---------- reveals (scripts/home-sections.ts) ----------
+   Each heading, line and shelf arrives once as it first comes into view, and stays. The waiting states sit
+   under .is-live, which only the script sets: without it, and with reduced motion, the sections are complete. */
+.is-live [data-reveal]:not(.app-shelf) { opacity: 0; transform: translate3d(0, calc(var(--u) * 24), 0); }
+.is-live [data-reveal]:not(.app-shelf).is-shown { opacity: 1; transform: none; transition: opacity .6s ease, transform .8s var(--ease-out); transition-delay: calc(var(--order, 0) * var(--stagger)); }
 
 /* ---------- all apps ---------- */
 .all-apps { padding-top: calc(var(--u) * 150); }
 .all-apps::before { content: ""; position: absolute; left: 50%; top: 0; width: 100vw; margin-left: -50vw; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .08) 30%, rgba(255, 255, 255, .08) 70%, transparent); }
-@property --glow-colour { syntax: "<color>"; inherits: false; initial-value: rgb(245, 242, 237); }
-.all-apps-glow { --glow-colour: rgb(245, 242, 237); position: absolute; left: 0; top: 0; width: calc(var(--u) * 760); height: calc(var(--u) * 560); margin: calc(var(--u) * -330) 0 0 calc(var(--u) * -380); pointer-events: none; opacity: 0;
-  background: radial-gradient(closest-side, var(--glow-colour), transparent); transition: opacity .5s ease, transform .7s var(--ease-glide), --glow-colour .5s ease; will-change: transform, opacity; }
-.all-apps-glow.is-on { opacity: .3; }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: calc(var(--u) * 96); }
 .section-head p { width: calc(var(--u) * 392); padding-bottom: calc(var(--u) * 26); font-size: calc(var(--u) * 17); line-height: 1.5; color: var(--c-ink-soft); }
 .app-shelf { position: relative; display: flex; align-items: flex-start; margin-bottom: calc(var(--u) * 84); }
@@ -41,12 +29,12 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent); border-top: 1px solid var(--c-line);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 92%, transparent); }
 .app-shelf-row li { flex: none; width: calc(var(--u) * 164); }
-.shelf-item { position: relative; display: block; width: 100%; text-align: left; outline: 0; transition: opacity var(--dur-base) ease; }
+.shelf-item { position: relative; display: block; width: 100%; text-align: left; border-radius: calc(var(--u) * 10); }
 .shelf-item-art { position: relative; display: block; width: calc(var(--u) * 104); height: calc(var(--u) * 104); border-radius: var(--radius-icon); overflow: hidden; z-index: 1;
-  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transition: transform .5s var(--ease-spring), box-shadow .4s ease; }
+  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transition: transform .5s var(--ease-out), box-shadow .4s ease; }
 .shelf-item img { display: block; width: 100%; height: 100%; }
 .shelf-item-reflection { position: absolute; left: 0; top: calc(var(--u) * 105); width: calc(var(--u) * 104); height: calc(var(--u) * 104); border-radius: var(--radius-icon); overflow: hidden; opacity: .5; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent 50%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent 50%); transition: transform .5s var(--ease-spring), opacity .4s ease; }
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent 50%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent 50%); transition: transform .5s var(--ease-out), opacity .4s ease; }
 .shelf-item-reflection img { transform: scaleY(-1); }
 .shelf-item::before { content: ""; position: absolute; left: calc(var(--u) * -48); top: calc(var(--u) * 104); width: calc(var(--u) * 200); height: calc(var(--u) * 64); pointer-events: none; opacity: .34; transition: opacity .4s ease;
   background: radial-gradient(50% 100% at 50% 0, rgba(var(--c), .6), transparent 72%); }
@@ -55,31 +43,20 @@
 .shelf-item-name { display: block; margin-top: calc(var(--u) * 58); font-size: calc(var(--u) * 15.5); font-weight: 600; letter-spacing: -.022em; white-space: nowrap; color: var(--c-ink); }
 .shelf-item-tagline { display: block; margin-top: calc(var(--u) * 5); width: calc(var(--u) * 134); font-size: calc(var(--u) * 13.5); line-height: 1.38; color: rgba(var(--ink-rgb), .5); transition: color .3s ease; }
 .shelf-item-platforms { display: block; margin-top: calc(var(--u) * 9); font-size: calc(var(--u) * 11.5); font-weight: 500; color: var(--c-ink-faint); }
-.shelf-item:hover .shelf-item-art, .shelf-item:focus-visible .shelf-item-art { transform: translateY(calc(var(--u) * -10)) scale(1.05); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .35), 0 calc(var(--u) * 6) calc(var(--u) * 44) rgba(var(--c), .6); }
+.shelf-item:hover .shelf-item-art, .shelf-item:focus-visible .shelf-item-art { transform: translateY(calc(var(--u) * -10)) scale(1.05); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .35); }
 .shelf-item:hover .shelf-item-reflection, .shelf-item:focus-visible .shelf-item-reflection { transform: translateY(calc(var(--u) * 10)) scale(1.05); opacity: .3; }
 .shelf-item:hover::before, .shelf-item:hover::after, .shelf-item:focus-visible::before, .shelf-item:focus-visible::after { opacity: 1; }
 .shelf-item:hover .shelf-item-tagline, .shelf-item:focus-visible .shelf-item-tagline { color: rgba(var(--ink-rgb), .8); }
-.shelf-item:focus-visible .shelf-item-art { box-shadow: 0 0 0 2px var(--c-bg), 0 0 0 3.5px var(--c-ink); }
-.all-apps.is-hovering .shelf-item:not(:hover):not(:focus-visible) { opacity: .42; }
-/* a shelf lights up one app at a time as it climbs the page: a light runs along its edge, and each icon
-   lands on it with its glow flaring as the light reaches it */
-.is-live .app-shelf-head { opacity: 0; transform: translate3d(calc(var(--u) * -18), 0, 0); transition: opacity .3s ease, transform .4s var(--ease-in); }
-.is-live .app-shelf.is-on .app-shelf-head { opacity: 1; transform: none; transition: opacity .6s ease, transform .9s var(--ease-out); }
-.is-live .shelf-item { opacity: 0; transform: translate3d(0, calc(var(--u) * 40), 0) scale(.84); transform-origin: calc(var(--u) * 52) calc(var(--u) * 104); transition: opacity .25s ease, transform .35s var(--ease-in); }
-.is-live .shelf-item.is-lit { opacity: 1; transform: none; transition: opacity .45s ease, transform .85s var(--ease-settle); }
-.is-live .shelf-item.is-lit::before { animation: shelf-flare 1.1s var(--ease-out); }
-.is-live .shelf-item.is-lit::after { animation: shelf-line 1.1s var(--ease-out); }
-@keyframes shelf-flare { from { opacity: 1; transform: scale(1.5, 1.7); } }
-@keyframes shelf-line { from { opacity: 1; } }
-.shelf-item::before { transform-origin: 50% 0; }
-.is-live .app-shelf-row::after { content: ""; position: absolute; left: calc(var(--u) * -264); right: 0; top: calc(var(--u) * 104); height: 1px; pointer-events: none; transform-origin: 0 50%;
-  transform: scaleX(var(--p, 0)); opacity: calc((1 - var(--p, 0)) * 4); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35) 70%, #fff); }
+/* a shelf arrives once: its heading, then its apps left to right */
+.is-live .app-shelf-head, .is-live .shelf-item { opacity: 0; transform: translate3d(0, calc(var(--u) * 24), 0); }
+.is-live .app-shelf.is-shown .app-shelf-head, .is-live .app-shelf.is-shown .shelf-item { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease-out); }
+.is-live .app-shelf.is-shown .shelf-item { transition-delay: calc((var(--k, 0) + 1) * var(--stagger)); }
 
 /* ---------- narrow screens: a plain, readable stack (the full mobile design comes later) ---------- */
 @media (max-width: 760px) {
   .home-sections { --u: 1px; }
   .home-section { width: calc(100% - 40px); }
-  .home-sections h2 { font-size: clamp(56px, 19vw, 96px); white-space: normal; -webkit-box-reflect: unset; }
+  .home-sections h2 { font-size: clamp(56px, 19vw, 96px); white-space: normal; }
   .all-apps { padding-top: 72px; }
   .home-section[id] { scroll-margin-top: -78px; }
   .section-head { display: block; margin-bottom: 48px; }
@@ -97,11 +74,8 @@
   .shelf-item-name { margin-top: 50px; font-size: 15px; white-space: normal; padding-right: 10px; }
   .shelf-item-tagline { width: 126px; font-size: 13px; }
   .shelf-item-platforms { font-size: 11.5px; }
-  .all-apps-glow { display: none; }
-  .is-live .app-shelf-row::after { display: none; }
-  .is-live .shelf-item { transform: translate3d(0, 24px, 0) scale(.9); transform-origin: 48px 96px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shelf-item-art, .shelf-item-reflection, .all-apps-glow { transition-duration: .01s; }
+  .shelf-item-art, .shelf-item-reflection { transition-duration: .01s; }
 }
