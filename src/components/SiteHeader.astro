@@ -9,8 +9,6 @@ import { apps } from '../data/apps';
 const path = Astro.url.pathname;
 const sections = [
   { id: 'apps', label: 'Apps' },
-  { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
 ];
 ---
 <header class="site-nav" data-site-nav>
@@ -19,6 +17,7 @@ const sections = [
   <nav aria-label="Main navigation">
     <ul>
       {sections.map(section => <li class="site-nav-section"><a class="site-nav-link" href={`/#${section.id}`} data-section={section.id}>{section.label}</a></li>)}
+      <li class="site-nav-section"><a class="site-nav-link" href="/support/" aria-current={path.startsWith('/support/') ? 'page' : undefined}>Support</a></li>
       <li><a class="site-nav-all" href="/apps/" aria-current={path.startsWith('/apps/') ? (path === '/apps/' ? 'page' : 'true') : undefined}><i class="site-nav-dial" aria-hidden="true"></i>All {apps.length} apps</a></li>
     </ul>
   </nav>
