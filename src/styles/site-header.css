@@ -26,9 +26,7 @@
 .wordmark:active { transform: scale(.97); }
 .wordmark-mark { flex: none; display: block; width: calc(var(--u) * 30); height: calc(var(--u) * 30); transition: width .5s var(--ease-glide), height .5s var(--ease-glide); }
 /* the mark: a plain H of thirteen dots, there on first paint on every page */
-.wordmark-mark { background: radial-gradient(circle, var(--c-ink) 34%, transparent 38%) 0 0 / 20% 20%;
-  -webkit-mask: linear-gradient(#000, #000) 0 0 / 20% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 20% 100% no-repeat, linear-gradient(#000, #000) 0 50% / 100% 20% no-repeat;
-  mask: linear-gradient(#000, #000) 0 0 / 20% 100% no-repeat, linear-gradient(#000, #000) 100% 0 / 20% 100% no-repeat, linear-gradient(#000, #000) 0 50% / 100% 20% no-repeat; }
+.wordmark-mark { color: var(--c-ink); }
 .wordmark-text { display: block; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); font-size: calc(var(--u) * 23); line-height: 1; letter-spacing: .035em; text-transform: uppercase; color: rgba(var(--ink-rgb), .5); transform: translateY(calc(var(--u) * .5)); transition: color .3s ease; }
 .wordmark:hover .wordmark-text { color: rgba(var(--ink-rgb), .78); }
 .wordmark-text b { font-weight: inherit; color: var(--c-ink); margin-right: .26em; }
