@@ -1,24 +1,36 @@
 /* The inner pages (all apps, an app, support, not found). Each one is the homepage's stage again:
    a floor line, things that stand on it and reflect below it, and plain text set beneath it.
-   Nothing sits in a box. One design pixel = var(--u), as on the homepage below its hero.
-   Text is ink or the one grey (--c-ink-grey); display type is the condensed face, in caps. */
-.is-page main { --u: clamp(.86px, calc(100vw / 1440), 1.3px); --rgb: var(--ink-rgb); position: relative; overflow: hidden; background: var(--c-bg);
-  font-size: max(16px, calc(var(--u) * 17)); line-height: 1.55; color: var(--c-ink); }
+   Nothing sits in a box. One design pixel = var(--u), as on the homepage below its hero; --g is the
+   same pixel without its lower limit, for the few things that must shrink with a narrow window.
+   Text is ink or the one grey (--c-ink-grey); display type is the condensed face, in caps.
+   Space comes in two sizes: --space-section between sections, --space-inner within one. */
+.is-page main { --u: clamp(.86px, calc(100vw / 1440), 1.3px); --g: min(var(--u), calc((100vw - 40px) / 1248)); --rgb: var(--ink-rgb);
+  --space-section: calc(var(--u) * 96); --space-inner: calc(var(--u) * 36);
+  position: relative; overflow: hidden; background: var(--c-bg); font-size: max(16px, calc(var(--u) * 17)); line-height: 1.55; color: var(--c-ink); }
 .is-page main ul { list-style: none; padding: 0; }
-.wrap { position: relative; width: calc(var(--u) * 1248); margin-inline: auto; }
+/* the column: every page's left edge, and the header's */
+.wrap { position: relative; width: min(calc(var(--u) * 1248), calc(100% - 40px)); margin-inline: auto; }
 .display { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; letter-spacing: 0; color: var(--c-ink-display); }
 .grey { color: var(--c-ink-grey); }
-/* links in running text and lists: underlined, nothing more */
-.text-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: rgba(var(--ink-rgb), .5); border-radius: 2px; transition: text-decoration-color .2s ease; }
-.text-link:hover { text-decoration-color: currentColor; }
+.band { padding-bottom: var(--space-section); }
+.lead { max-width: 34em; font-size: max(19px, calc(var(--u) * 23)); line-height: 1.42; letter-spacing: -.014em; text-wrap: pretty; }
+/* previous and next: the hero's two arrow buttons */
+.arrow-keys { display: flex; gap: calc(var(--u) * 8); }
+.arrow-keys button { display: grid; place-items: center; width: calc(var(--u) * 40); height: calc(var(--u) * 40); padding: 0; border-radius: calc(var(--u) * 12); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .13); color: rgba(var(--ink-rgb), .85);
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, opacity var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); }
+.arrow-keys button svg { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
+.arrow-keys button:hover, .arrow-keys button:focus-visible { background: var(--c-surface-hover); border-color: rgba(255, 255, 255, .32); }
+.arrow-keys button:active { transform: scale(.92); }
+.arrow-keys button:disabled { opacity: .35; cursor: default; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .13); transform: none; }
 
 /* ---------- a set: light from above, a floor line, reflections under it ---------- */
 .set { position: relative; isolation: isolate; }
-.set-above { display: flex; align-items: flex-end; min-height: var(--floor, calc(var(--u) * 420)); padding-top: calc(var(--u) * 132); }
-.set-below { min-height: calc(var(--u) * 150); }
-/* the floor: a hairline across the whole window and the faint sheen of the surface under it */
+.set-above { display: flex; align-items: flex-end; min-height: var(--floor); padding-top: calc(var(--u) * 132); }
+.set-below { min-height: calc(var(--u) * 56); }
+/* the floor: a hairline across the whole window and the faint sheen of the surface under it,
+   which ends where the set does and never runs under what follows */
 .set-below::before, .set-below::after { content: ""; position: absolute; left: 50%; top: 0; width: 100vw; margin-left: -50vw; pointer-events: none; z-index: -1; }
-.set-below::before { height: calc(var(--u) * 260); background: linear-gradient(180deg, var(--c-bg-floor), var(--c-bg) 60%); }
+.set-below::before { height: 100%; background: linear-gradient(180deg, var(--c-bg-floor), var(--c-bg) 60%); }
 .set-below::after { height: 1px; background: linear-gradient(90deg, transparent 4%, rgba(255, 255, 255, .1) 28%, rgba(255, 255, 255, .1) 72%, transparent 96%); }
 /* the light: a cone from above onto --lx (measured from the column's left edge), a halo, and a pool on the floor */
 .set-light, .set-pool { position: absolute; left: var(--lx, 50%); pointer-events: none; z-index: -1; }
@@ -39,32 +51,30 @@
 
 /* ---------- display type standing on the floor. The line box is exactly as tall as the face's
    ascent above the baseline needs, so the letters' feet are the bottom edge of the box. ---------- */
-.floor-title { --size: 190; margin: 0 0 0 -.022em; font-size: calc(var(--u) * var(--size)); line-height: .668; white-space: nowrap; position: relative; z-index: 2; }
+.floor-title { --size: 96; --fade: calc(var(--u) * 120); margin: 0 0 0 -.022em; font-size: calc(var(--u) * var(--size)); line-height: .668; white-space: nowrap; position: relative; z-index: 2; }
 .floor-title span { display: block; }
 .floor-title span + span { margin-top: .105em; }
 .floor-title.is-mirror { position: absolute; left: 0; bottom: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .17; filter: blur(calc(var(--u) * 1.4)); pointer-events: none;
-  -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--u) * 46), transparent calc(var(--u) * 120)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--u) * 46), transparent calc(var(--u) * 120)); }
+  -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--fade) * .38), transparent var(--fade)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--fade) * .38), transparent var(--fade)); }
 
-/* ---------- a section under the floor: its name in the left column, as on the shelves ---------- */
-.part { display: grid; grid-template-columns: calc(var(--u) * 264) minmax(0, 1fr); padding-bottom: calc(var(--u) * 96); }
-.part-title { font-size: calc(var(--u) * 39); line-height: .95; padding-top: calc(var(--u) * 4); padding-right: calc(var(--u) * 24); }
-.plain-list li { padding: calc(var(--u) * 15) 0; border-top: 1px solid var(--c-line); }
-.plain-list li:last-child { border-bottom: 1px solid var(--c-line); }
+/* ---------- a page's title (Apps, Support, not found): one size, one floor. The caps start
+   64 design pixels under the header and the reflection is as short as the room under the line. ---------- */
+.page-set { --floor: calc(var(--u) * 216); --lx: calc(var(--u) * 150); }
+.page-set .floor-title.is-mirror { --fade: calc(var(--u) * 50); }
+.page-body { padding-top: var(--space-inner); }
 
 /* ---------- an app's page ---------- */
-.app-set { --floor: calc(var(--u) * 672); --lx: calc(var(--u) * 928); }
+.app-set { --floor: calc(var(--g) * 672); --lx: calc(100% - var(--g) * 320); }
 .app-set .set-above { justify-content: space-between; }
-.app-copy { display: flex; flex-direction: column; align-items: flex-start; width: calc(var(--u) * 600); position: relative; z-index: 3; }
+.app-set .floor-title { font-size: calc(var(--g) * var(--size)); }
+.app-copy { display: flex; flex-direction: column; align-items: flex-start; width: calc(var(--g) * 600); position: relative; z-index: 3; }
 .app-copy .floor-title { order: 9; margin-top: calc(var(--u) * 34); }
 .app-tagline { max-width: calc(var(--u) * 520); font-size: calc(var(--u) * 28); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
-.app-about { margin-top: calc(var(--u) * 12); max-width: calc(var(--u) * 470); font-size: max(15px, calc(var(--u) * 16.5)); line-height: 1.5; color: var(--c-ink-grey); }
-.app-get { margin-top: calc(var(--u) * 24); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 14) calc(var(--u) * 10); }
-.app-rating { flex-basis: 100%; font-size: max(13px, calc(var(--u) * 13.5)); line-height: 1.3; color: var(--c-ink-grey); }
-.app-rating { display: flex; align-items: center; gap: calc(var(--u) * 12); }
-.app-rating div { display: flex; align-items: center; gap: calc(var(--u) * 8); }
-.app-rating b { font-size: calc(var(--u) * 19); font-weight: 700; letter-spacing: -.02em; color: var(--c-ink); }
+.app-get { margin-top: calc(var(--u) * 22); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 10) calc(var(--u) * 12); }
+.app-platforms { font-size: max(14px, calc(var(--u) * 14.5)); color: var(--c-ink-grey); white-space: nowrap; }
+.app-copy .rating { margin-top: calc(var(--u) * 16); }
 /* three phones standing in a row: the middle one forward, the two behind it in its shadow */
-.app-phones { --ru: var(--u); position: relative; flex: none; width: calc(var(--u) * 640); height: calc(var(--ru) * 500); z-index: 2; }
+.app-phones { --ru: var(--g); position: relative; flex: none; width: calc(var(--ru) * 640); height: calc(var(--ru) * 500); z-index: 2; }
 .app-phones .phone { --w: calc(var(--ru) * 236); pointer-events: none; }
 .app-phones .s1 { z-index: 2; }
 .app-phones .s0, .app-phones .s2 { --w: calc(var(--ru) * 204); }
@@ -77,76 +87,63 @@
 .app-phones.is-mirror { position: absolute; right: 0; bottom: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; filter: blur(calc(var(--ru) * 1.6)) saturate(.9); opacity: .42;
   -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 8%, transparent 22%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 8%, transparent 22%); }
 .app-phones.is-mirror::after { display: none; }
-.app-set .set-below { min-height: calc(var(--u) * 190); }
+.app-set .set-below { min-height: calc(var(--g) * 140); }
 
-/* the store posters, whole, standing in a row on their own floor line; the row runs off the right edge and scrolls */
-.posters { position: relative; min-width: 0; margin-right: calc((100vw - var(--u) * 1248) / -2); }
-.posters::before { content: ""; position: absolute; left: calc(var(--u) * -264); right: 0; top: calc(var(--u) * 440); height: calc(var(--u) * 84); pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent); border-top: 1px solid var(--c-line);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%); mask-image: linear-gradient(90deg, transparent, #000 14%); }
-.poster-row { display: flex; gap: calc(var(--u) * 26); overflow-x: auto; padding-right: calc((100vw - var(--u) * 1248) / 2); padding-bottom: calc(var(--u) * 18);
-  scrollbar-width: thin; scrollbar-color: rgba(var(--ink-rgb), .28) transparent; }
-.poster-row:focus-visible { outline-offset: -2px; }
-.poster { position: relative; flex: none; }
-.poster img { display: block; height: calc(var(--u) * 440); width: auto; max-width: none; }
-.poster-reflection { position: absolute; left: 0; right: 0; top: calc(var(--u) * 440 + 1px); height: calc(var(--u) * 84); overflow: hidden; opacity: .3; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 80%); mask-image: linear-gradient(180deg, #000, transparent 80%); }
-.poster-reflection img { transform: scaleY(-1); }
-.poster figcaption { margin-top: calc(var(--u) * 50); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--c-ink-grey); }
-.features li { font-size: max(19px, calc(var(--u) * 25)); line-height: 1.3; letter-spacing: -.018em; }
-.features { max-width: calc(var(--u) * 820); }
-.app-help { max-width: calc(var(--u) * 640); font-size: max(16px, calc(var(--u) * 18)); }
-.app-help p + p { margin-top: calc(var(--u) * 14); }
-.app-help .links { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 8) calc(var(--u) * 28); }
-.app-more .app-shelf { margin-bottom: calc(var(--u) * 88); }
+/* the store posters, whole: one row across the column that scrolls sideways when there are more
+   than fit. Then (the page's script) two arrow buttons under it, and the side with more to show fades out. */
+.gallery-row { --gap: calc(var(--u) * 20); --n: 5; display: flex; gap: var(--gap); margin: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: calc(var(--u) * 14); }
+.gallery-row::-webkit-scrollbar { display: none; }
+.gallery-row li { flex: none; width: calc((100% - var(--gap) * (var(--n) - 1)) / var(--n)); scroll-snap-align: start; }
+.gallery-row img { width: 100%; height: auto; border-radius: calc(var(--u) * 14); }
+.gallery { --edge: calc(var(--u) * 72); }
+.gallery.has-after .gallery-row { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent); }
+.gallery.has-before .gallery-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge)); mask-image: linear-gradient(90deg, transparent, #000 var(--edge)); }
+.gallery.has-before.has-after .gallery-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); }
+.gallery-keys { justify-content: flex-end; margin-top: var(--space-inner); }
+/* one ruled line: help at the left, the policies at the right */
+.app-strip-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px calc(var(--u) * 32); padding-top: calc(var(--u) * 22); border-top: 1px solid var(--c-line-strong); }
+.app-strip-links { display: flex; flex-wrap: wrap; gap: 10px calc(var(--u) * 28); }
+.app-strip-fine { margin-top: calc(var(--u) * 14); max-width: 62em; font-size: max(13px, calc(var(--u) * 13.5)); line-height: 1.5; color: var(--c-ink-grey); }
 
-/* ---------- all apps ---------- */
-.apps-set { --floor: calc(var(--u) * 380); --lx: calc(var(--u) * 200); }
-.apps-set .set-above { justify-content: space-between; }
-.platform-toggle { display: flex; gap: calc(var(--u) * 30); padding-bottom: calc(var(--u) * 22); font-size: max(16px, calc(var(--u) * 18)); position: relative; z-index: 2; }
-.platform-toggle a { color: var(--c-ink-grey); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; text-decoration-color: rgba(var(--ink-rgb), .4); border-radius: 2px; }
-.platform-toggle a:hover { color: var(--c-ink); }
-.platform-toggle a[aria-current] { color: var(--c-ink); font-weight: 600; text-decoration-thickness: 2px; text-decoration-color: currentColor; }
-.apps-shelves { padding-top: calc(var(--u) * 24); }
-.apps-note { padding-bottom: calc(var(--u) * 104); color: var(--c-ink-grey); }
-.apps-note .text-link { color: var(--c-ink); }
+/* ---------- all apps: the filter is a segmented control under the title ---------- */
+.segmented { display: inline-flex; margin-bottom: var(--space-inner); border: 1px solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-bg-raised); overflow: hidden; }
+.segmented button { height: 40px; min-width: 76px; padding: 0 18px; border: 0; border-left: 1px solid var(--c-line-strong); background: none; font-size: 15px; line-height: 1; font-weight: 500; color: var(--c-ink-grey); transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+.segmented button:first-child { border-left: 0; }
+.segmented button:hover { color: var(--c-ink); }
+.segmented button[aria-pressed="true"] { background: var(--c-ink); color: var(--c-bg); font-weight: 600; }
+.segmented button:focus-visible { outline-offset: -4px; }
+.segmented button[aria-pressed="true"]:focus-visible { outline-color: var(--c-bg); }
 
 /* ---------- support ----------
    Without JavaScript, or with no form endpoint: the title on its floor, the address, then every app
    as a row (icon, name, email link, policies). With both (html.has-picker, then .has-form once the
    form's script runs): a narrow column at the left with one sentence and the address, and at the
    right one form whose first field is the choice of app. */
-.support-set { --floor: calc(var(--u) * 236); --lx: calc(var(--u) * 180); }
-.support-set .set-above { padding-top: calc(var(--u) * 152); }
-.support-set .set-below { min-height: calc(var(--u) * 70); }
-.support-body { padding: calc(var(--u) * 26) 0 calc(var(--u) * 120); }
+.support-body { padding-bottom: var(--space-section); }
 .support-intro, .support-write, .form-trap { display: none; }
 .support-general { max-width: calc(var(--u) * 640); font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; }
 .support-general p + p { margin-top: calc(var(--u) * 12); }
 .support-address { -webkit-user-select: all; user-select: all; }
-.support-apps { margin-top: calc(var(--u) * 56); }
+.support-apps { margin-top: var(--space-inner); }
 .support-apps li { display: flex; align-items: center; gap: calc(var(--u) * 28); padding: calc(var(--u) * 15) 0; border-top: 1px solid var(--c-line); }
 .support-apps li:last-child { border-bottom: 1px solid var(--c-line); }
 .panel-main { flex: 1; display: flex; align-items: center; gap: calc(var(--u) * 18); }
 .panel-main img { width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: var(--radius-icon); flex: none; }
 .panel-name { flex: 1; font-size: inherit; font-weight: 600; }
-.panel-email { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: rgba(var(--ink-rgb), .5); border-radius: 2px; transition: text-decoration-color .2s ease; }
-.panel-email:hover { text-decoration-color: currentColor; }
 .panel-links { display: flex; gap: calc(var(--u) * 28); width: calc(var(--u) * 290); color: var(--c-ink-grey); }
 .panel-links a:hover { color: var(--c-ink); }
 
 /* the working page: one sentence and the address at the left, the form at the right */
 .has-picker .support-general, .has-picker .support-apps { display: none; }
 .has-picker .support-intro { display: block; }
-.has-picker .support-body { display: grid; grid-template-columns: calc(var(--u) * 354) minmax(0, 1fr); column-gap: calc(var(--u) * 72); align-items: start; padding-top: calc(var(--u) * 14); }
-.support-lead { font-size: max(17px, calc(var(--u) * 21)); line-height: 1.42; letter-spacing: -.012em; text-wrap: pretty; }
+.has-picker .support-body { display: grid; grid-template-columns: calc(var(--u) * 354) minmax(0, 1fr); column-gap: calc(var(--u) * 72); align-items: start; }
 .support-or { margin-top: calc(var(--u) * 18); font-size: max(16px, calc(var(--u) * 17)); color: var(--c-ink-grey); }
 .support-or a { color: var(--c-ink); }
 .has-form .support-write { display: block; grid-column: 2; }
 
 /* The form. Every field has the same label (bold, with a grey hint beside it) over a lit surface a
    step above the page with a hairline edge. The first field, the choice of app, is that surface
-   with the 13 icons set in it in a row; the line under it names the app. Whatever the page scrolls
+   with every app's icon set in it in a row; the line under it names the app. Whatever the page scrolls
    into view (a field with a mistake, the notice, the confirmation) stops clear of the header: the
    page's scroll-padding-top is the header's height and these margins are the air under it. */
 .support-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 20) calc(var(--u) * 18); }
@@ -172,7 +169,7 @@
 /* The choice of app: one row of icons, each a toggle button as tall as the field. The chosen icon
    wears a 2px ink ring with a 2px gap and the others dim; the keyboard's focus ring is drawn round
    the whole button instead, so the two never look alike. */
-.pick-row { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); margin-top: calc(var(--u) * 8); padding: 0 4px; border: 1px solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-bg-raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
+.pick-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-top: calc(var(--u) * 8); padding: 0 4px; border: 1px solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-bg-raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
 .pick-item { display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 15px 0; border: 0; border-radius: var(--radius-sm); background: none; -webkit-tap-highlight-color: transparent; }
 .pick-item:focus-visible { outline-offset: -3px; }
 .pick-item img { width: calc(var(--u) * 44); height: calc(var(--u) * 44); border-radius: var(--radius-icon); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transition: opacity .18s ease, box-shadow .18s ease; }
@@ -180,9 +177,9 @@
 .has-chosen .pick-item[aria-pressed="false"] img { opacity: .45; }
 .has-chosen .pick-item:focus-visible img { opacity: 1; }
 @media (hover: hover) { .has-chosen .pick-item:hover img { opacity: 1; } }
-/* the line under the icons, always one line tall: "No app chosen", the name of the app under the
-   pointer, or the chosen app's name in ink and its links */
-.pick-line { margin-top: calc(var(--u) * 8); min-height: 1.4em; font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; color: var(--c-ink-grey); }
+/* the line that names the app, at the right of the field's label so it takes no room of its own:
+   empty, the name of the app under the pointer, or the chosen app's name in ink and its links */
+.pick-line { position: absolute; right: 0; top: 0; text-align: right; white-space: nowrap; font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; color: var(--c-ink-grey); }
 .pick-line.is-chosen .pick-line-name { font-weight: 600; color: var(--c-ink); }
 .pick-links i { margin: 0 .55em; font-style: normal; color: var(--c-ink-muted); }
 .pick-links a:hover { color: var(--c-ink); }
@@ -193,24 +190,17 @@
 .form-end { padding-top: calc(var(--u) * 6); }
 /* a send that failed: said above the button, with the way out in the sentence */
 .form-notice.is-on { margin-bottom: calc(var(--u) * 20); padding-left: calc(var(--u) * 16); border-left: 2px solid var(--c-alert); max-width: calc(var(--u) * 620); }
-.form-send { display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--u) * 216); height: 54px; padding: 0 28px; border: 0; border-radius: var(--radius-md); background: var(--c-ink); color: var(--c-bg);
-  font-size: max(17px, calc(var(--u) * 17.5)); line-height: 1; font-weight: 600; letter-spacing: -.012em; transition: background-color .18s ease, transform var(--dur-press) var(--ease-out); }
-.form-send:hover { background: rgba(var(--ink-rgb), .84); }
-.form-send:active { transform: scale(.98); }
-.form-send:disabled { background: rgba(var(--ink-rgb), .56); cursor: default; transform: none; }
-.form-privacy { margin-top: calc(var(--u) * 16); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.5; color: var(--c-ink-strong); }
+.form-send { --btn-h: 54px; --btn-pad: 28px; --btn-text: max(17px, calc(var(--u) * 17.5)); min-width: calc(var(--u) * 216); }
+.form-privacy { margin-top: calc(var(--u) * 16); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.5; color: var(--c-ink-grey); }
 .form-done-title { width: fit-content; margin: 0; font-size: calc(var(--u) * 48); line-height: .92; border-radius: 4px; }
 .form-done-title:focus { outline: 0; }
 .form-done-email { overflow-wrap: anywhere; }
 .form-done-text { margin-top: calc(var(--u) * 20); font-size: max(16px, calc(var(--u) * 17)); }
 .form-again { margin-top: calc(var(--u) * 20); padding: 0; border: 0; background: none; font-size: max(16px, calc(var(--u) * 17)); }
 
-/* ---------- not found: the stage, dark and empty ---------- */
-.empty-set { --floor: calc(var(--u) * 520); --lx: calc(var(--u) * 624); min-height: calc(100vh - var(--u) * 110); }
-.empty-set .set-pool { display: none; }
-.empty-text { padding-top: calc(var(--u) * 150); font-size: max(17px, calc(var(--u) * 21)); }
-.empty-text p { color: var(--c-ink-grey); }
-.empty-text .text-link { color: var(--c-ink); margin-left: .5em; }
+/* ---------- not found: the title, one line and the way back ---------- */
+.empty-body { padding-bottom: var(--space-section); }
+.empty-body p + p { margin-top: var(--space-inner); }
 
 /* ---------- on load, once: the light comes up and the phones rise out of the floor ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -225,15 +215,21 @@
   @keyframes set-mirror-in { from { opacity: 0; } }
 }
 
+/* ---------- between a phone and a desktop: the posters are larger and the support form takes the whole column ---------- */
+@media (max-width: 1099px) {
+  .gallery-row { --n: 3.5; }
+  .has-picker .support-body { display: block; }
+  .has-form .support-write { padding-top: var(--space-inner); }
+  .support-form { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------- narrow screens: one readable column ---------- */
 @media (max-width: 760px) {
-  .is-page main { --u: 1px; }
-  .wrap { width: calc(100% - 40px); }
-  .set-above, .support-set .set-above { padding-top: 128px; min-height: 0; }
-  .set-below { min-height: 96px; }
-  .floor-title { font-size: calc(var(--size-narrow) * 1px); }
-  .part { display: block; padding-bottom: 72px; }
-  .part-title { font-size: 36px; padding: 0 0 22px; }
+  .is-page main { --u: 1px; --g: 1px; --space-section: 64px; --space-inner: 28px; }
+  .set-above { padding-top: 104px; min-height: 0; }
+  .set-below { min-height: 44px; }
+  .floor-title, .app-set .floor-title { font-size: calc(var(--size-narrow) * 1px); }
+  .page-set .floor-title.is-mirror { --fade: 40px; }
   .app-set { --lx: 50%; }
   .app-set .set-above { display: block; }
   .app-copy { width: auto; }
@@ -243,48 +239,35 @@
   .app-set .floor-title.is-mirror { display: none; }
   .app-phones { --ru: .56px; width: 100%; margin-top: 44px; }
   .app-phones.is-mirror { margin-top: 0; }
-  .app-set .set-below { min-height: 120px; }
-  .posters { margin-right: -20px; }
-  .posters::before { left: -20px; top: 380px; }
-  .poster-row { gap: 18px; padding-right: 20px; }
-  .poster img { height: 380px; }
-  .poster-reflection { top: 381px; height: 64px; }
-  .poster figcaption { margin-top: 40px; }
-  .apps-set .set-above { display: block; }
-  .apps-set .floor-title.is-mirror { display: none; }
-  .apps-set .set-below { min-height: 40px; }
-  .platform-toggle { padding: 30px 0 20px; gap: 26px; }
-  .support-set .floor-title { font-size: 76px; }
-  .support-set .set-below { min-height: 70px; }
-  .support-body { padding: 20px 0 80px; }
-  .support-apps { margin-top: 40px; }
+  .app-set .set-below { min-height: 96px; }
+  /* about 1.3 posters across, the row running off both edges of the screen */
+  .gallery { --edge: 28px; }
+  .gallery-row { --gap: 14px; --n: 1.3; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; border-radius: 0; }
+  .gallery-row li { width: calc((100% - var(--gap)) / var(--n)); }
+  .gallery-keys { display: none; }
   .support-apps li { flex-wrap: wrap; gap: 6px 14px; }
   .panel-main { flex: 1 1 100%; flex-wrap: wrap; gap: 4px 14px; }
   .panel-email { flex-basis: 100%; padding-left: 54px; }
   .panel-links { width: auto; padding-left: 54px; gap: 22px; }
-  /* one column: the sentence and the address, then the form; the icons in two rows, seven and six,
-     and the line under them two lines tall: the name, then its links */
-  .has-picker .support-body { display: block; padding-top: 14px; }
+  /* one column: the sentence and the address, then the form; the icons in two rows, seven and six.
+     The line under them takes no room until an app is chosen: then the name, and under it its links */
   .support-or { overflow-wrap: anywhere; }
-  .has-form .support-write { padding-top: 30px; }
-  .pick-row { grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 5px 4px; }
+  .pick-row { grid-auto-flow: row; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 5px 4px; }
   .pick-item { min-height: 50px; padding: 0; }
   .pick-item img { width: 38px; height: 38px; }
-  .pick-line { min-height: calc(1.4em + 32px); }
+  .pick-line { position: static; margin-top: 8px; text-align: left; white-space: normal; }
+  .pick-line.is-empty { display: none; }
   .pick-line-name { display: block; }
   .pick-links { display: block; height: 32px; line-height: 32px; white-space: nowrap; }
   .pick-links i:first-child { display: none; }
-  .support-form { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .support-form { gap: 20px; }
   .field > input, .field > textarea { margin-top: 8px; padding: 12px 14px; }
   .field > textarea { height: 148px; }
   .form-send { width: 100%; }
   .form-done-title { font-size: 44px; }
-  .empty-set { min-height: 0; padding-bottom: 80px; }
-  .empty-text { padding-top: 110px; }
-  .empty-text .text-link { display: block; margin: 10px 0 0; width: fit-content; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pick-item img, .field > input, .field > textarea, .form-send { transition: none; }
-  .form-send:active { transform: none; }
+  .pick-item img, .field > input, .field > textarea, .segmented button, .arrow-keys button { transition: none; }
+  .arrow-keys button:active { transform: none; }
 }

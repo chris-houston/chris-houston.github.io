@@ -2,18 +2,19 @@
 /**
  * Display type standing on a floor line. Rendered twice by a set: once as the page's <h1>,
  * and once flipped under the line as its reflection (`mirror`, hidden from assistive tech).
- * `size` is the type size in design pixels; left out, it is fitted to `fit` design pixels.
+ * There is one scale: a page's title (Apps, Support, not found) is 96 design pixels; an app's
+ * name, the largest type on the inner pages, is fitted to `fit` design pixels and at most 176.
  */
-interface Props { lines: readonly string[]; mirror?: boolean; size?: number; fit?: number; id?: string; }
-const { lines, mirror = false, size, fit = 600, id } = Astro.props;
+interface Props { lines: readonly string[]; mirror?: boolean; kind?: 'page' | 'app'; fit?: number; id?: string; }
+const { lines, mirror = false, kind = 'page', fit = 600, id } = Astro.props;
 // The server has no font metrics: these are the display face's average advances, in ems.
 const advance = (char: string) => (char === ' ' ? 0.2 : /[I1’'!.,]/.test(char) ? 0.3 : /[MW]/.test(char) ? 0.74 : 0.54);
 const widest = Math.max(...lines.map(line => Array.from(line.toUpperCase()).reduce((sum, char) => sum + advance(char), 0)));
-const fitted = size ?? Math.round(Math.min(176, fit / widest));
-// on a phone the column is about 340px wide, whatever the size asked for
-const narrow = Math.round(Math.min(fitted * 0.56, 336 / widest));
+const fitted = kind === 'page' ? 96 : Math.round(Math.min(176, fit / widest));
+// on a phone the column is about 340px wide: a page's title is 60px, an app's name up to 98px
+const narrow = Math.round(Math.min(kind === 'page' ? 60 : fitted * 0.56, 336 / widest));
 const Tag = mirror ? 'div' : 'h1';
 ---
-<Tag class:list={['floor-title display', { 'is-mirror': mirror }]} style={`--size:${fitted};--size-narrow:${narrow}`} aria-hidden={mirror ? 'true' : undefined} id={id}>
+<Tag class:list={['floor-title display', `kind-${kind}`, { 'is-mirror': mirror }]} style={`--size:${fitted};--size-narrow:${narrow}`} aria-hidden={mirror ? 'true' : undefined} id={id}>
   {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
 </Tag>

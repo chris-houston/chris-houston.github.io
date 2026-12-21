@@ -3,7 +3,7 @@
  * build time for Daily Llama and rebuilt in the browser whenever another app is chosen; both
  * paths call these functions, so the two can never drift apart.
  */
-import type { App } from '../data/apps';
+import { DAILY_LLAMA_NOTICE, type App } from '../data/apps';
 import type { AppPreview } from '../data/app-previews';
 import { appStage, dailyLlamaRating, type StageScreen } from '../data/app-stage';
 
@@ -80,20 +80,26 @@ export function storeBadgesHtml(app: App): string {
 /** Five stars, 94% filled. */
 export const STARS_HTML = '<span class="stars" aria-hidden="true"><i></i><i></i></span>';
 
-/** Daily Llama's rating, shown only beside Daily Llama. */
-function ratingHtml(): string {
+/** Daily Llama's rating, shown only beside Daily Llama: the same line on the homepage and on its page. */
+export function ratingHtml(): string {
   const { score, count, store, checked } = dailyLlamaRating;
-  return `<div class="stage-rating" role="img" aria-label="Rated ${score} out of 5, with ${count} ratings on the ${store}, checked ${checked}"><div><b>${score}</b>${STARS_HTML}</div><span>${count} ratings, ${store}</span></div>`;
+  return `<div class="rating" role="img" aria-label="Rated ${score} out of 5, with ${count} ratings on the ${store}, checked ${checked}"><b>${score}</b>${STARS_HTML}<span>${count} ratings, ${store}</span></div>`;
 }
 
-/** The copy block above the name: descriptor, tagline, one sentence, stores and a link to the app's own page. */
+/** "iPhone", "Android" or both. */
+export const platformText = (app: App): string => [app.stores.ios && 'iPhone', app.stores.android && 'Android'].filter(Boolean).join(' · ');
+
+export const ARROW_RIGHT = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h9.5M8 3l4 4-4 4"/></svg>';
+export const ARROW_LEFT = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7H2.5M6 3L2 7l4 4"/></svg>';
+
+/** The copy block above the name: tagline, one sentence, then the stores and a button to the app's own page. Daily Llama adds its rating and its notice. */
 export function metaHtml(app: App): string {
-  const stage = appStage[app.slug];
   const row = (index: number) => `style="--row:${index}"`;
-  return `<div class="meta-row meta-kick" ${row(0)}><span class="chip"><img src="${app.icon}" alt="" width="22" height="22">${escapeHtml(stage?.kind ?? app.category)}</span></div>` +
-    `<p class="meta-row meta-tag" ${row(1)}>${escapeHtml(app.tagline)}</p>` +
-    `<p class="meta-row meta-desc" ${row(2)}>${escapeHtml(firstSentence(app.description))}</p>` +
-    `<div class="meta-row meta-cta" ${row(3)}>${storeBadgesHtml(app)}${app.slug === 'daily-llama' ? ratingHtml() : ''}<a class="meta-more" href="/apps/${app.slug}/">About this app</a></div>`;
+  const isLlama = app.slug === 'daily-llama';
+  return `<p class="meta-row meta-tag" ${row(0)}>${escapeHtml(app.tagline)}</p>` +
+    `<p class="meta-row meta-desc" ${row(1)}>${escapeHtml(firstSentence(app.description))}</p>` +
+    `<div class="meta-row meta-cta" ${row(2)}>${storeBadgesHtml(app)}<a class="btn is-ghost" href="/apps/${app.slug}/" aria-label="View app: ${escapeHtml(app.name)}">View app${ARROW_RIGHT}</a></div>` +
+    (isLlama ? `<div class="meta-row meta-rating" ${row(3)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(4)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
 }
 
 /**
@@ -112,5 +118,3 @@ export function titleFallbackHtml(lines: readonly string[]): string {
     return `<span class="swap-line" style="--l:${lineIndex}"><span class="swap-inner">${glyphs}</span></span>`;
   }).join('');
 }
-
-export const padIndex = (index: number): string => String(index + 1).padStart(2, '0');

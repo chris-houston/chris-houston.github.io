@@ -1,37 +1,34 @@
 /* The homepage below the stage: same floor, same light, same type.
    One design pixel = var(--u), taken from the width only so the sections scroll at a steady scale. */
-.home-sections { --u: clamp(.86px, calc(100vw / 1440), 1.3px); --rgb: var(--ink-rgb); position: relative; background: var(--c-bg); font-size: calc(var(--u) * 16); line-height: normal; overflow: hidden; }
-.home-section { position: relative; width: calc(var(--u) * 1248); margin: 0 auto; }
+.home-sections { --u: clamp(.86px, calc(100vw / 1440), 1.3px); --rgb: var(--ink-rgb); --space-section: calc(var(--u) * 96); --space-inner: calc(var(--u) * 36); position: relative; background: var(--c-bg); font-size: calc(var(--u) * 16); line-height: normal; overflow: hidden; }
+.home-section { position: relative; width: min(calc(var(--u) * 1248), calc(100% - 40px)); margin: 0 auto; }
 .home-sections ul { list-style: none; padding: 0; }
 .home-sections h2, .home-sections h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; line-height: .92; letter-spacing: 0; }
-.home-sections h2 { font-size: calc(var(--u) * 136); color: var(--c-ink-display); white-space: nowrap; }
+.home-sections h2 { font-size: calc(var(--u) * 96); color: var(--c-ink-display); white-space: nowrap; }
 /* a link to a section lands with its heading just under the header: html's scroll-padding clears the header,
    and this takes back most of the section's own top padding */
-.home-section[id] { scroll-margin-top: calc(var(--u) * -120); }
+.home-section[id] { scroll-margin-top: calc(var(--u) * -48); }
 
 /* ---------- reveals (scripts/home-sections.ts) ----------
-   Each heading, line and shelf arrives once as it first comes into view, and stays. The waiting states sit
+   Each heading and shelf arrives once as it first comes into view, and stays. The waiting states sit
    under .is-live, which only the script sets: without it, and with reduced motion, the sections are complete. */
 .is-live [data-reveal]:not(.app-shelf) { opacity: 0; transform: translate3d(0, calc(var(--u) * 24), 0); }
 .is-live [data-reveal]:not(.app-shelf).is-shown { opacity: 1; transform: none; transition: opacity .6s ease, transform .8s var(--ease-out); transition-delay: calc(var(--order, 0) * var(--stagger)); }
 
 /* ---------- all apps ---------- */
-.all-apps { padding-top: calc(var(--u) * 150); }
+.all-apps { padding-top: calc(var(--u) * 72); }
 .all-apps::before { content: ""; position: absolute; left: 50%; top: 0; width: 100vw; margin-left: -50vw; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .08) 30%, rgba(255, 255, 255, .08) 70%, transparent); }
-.section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: calc(var(--u) * 96); }
-.section-head p { width: calc(var(--u) * 392); padding-bottom: calc(var(--u) * 26); font-size: calc(var(--u) * 17); line-height: 1.5; color: var(--c-ink-soft); }
+.section-head { margin-bottom: calc(var(--u) * 48); }
 /* a shelf arrives once: its heading, then its apps left to right */
 .is-live .app-shelf-head, .is-live .shelf-item { opacity: 0; transform: translate3d(0, calc(var(--u) * 24), 0); }
 .is-live .app-shelf.is-shown .app-shelf-head, .is-live .app-shelf.is-shown .shelf-item { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease-out); }
 .is-live .app-shelf.is-shown .shelf-item { transition-delay: calc((var(--k, 0) + 1) * var(--stagger)); }
 
-/* ---------- narrow screens: a plain, readable stack (the full mobile design comes later) ---------- */
+/* ---------- narrow screens ---------- */
 @media (max-width: 760px) {
-  .home-sections { --u: 1px; }
-  .home-section { width: calc(100% - 40px); }
-  .home-sections h2 { font-size: clamp(56px, 19vw, 96px); white-space: normal; }
-  .all-apps { padding-top: 72px; }
-  .home-section[id] { scroll-margin-top: -78px; }
-  .section-head { display: block; margin-bottom: 48px; }
-  .section-head p { width: auto; padding: 18px 0 0; font-size: 16px; }
+  .home-sections { --u: 1px; --space-section: 64px; --space-inner: 28px; }
+  .home-sections h2 { font-size: 60px; }
+  .all-apps { padding-top: 40px; }
+  .home-section[id] { scroll-margin-top: -30px; }
+  .section-head { margin-bottom: 28px; }
 }

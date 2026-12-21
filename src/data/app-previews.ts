@@ -1,6 +1,6 @@
 /**
  * Store screenshots for every app, resized from the App Store and Google Play originals (see
- * docs/app-preview-sources.json). Most are store posters: a picture of a phone on a coloured
+ * docs/app-preview-sources.json). Most are store posters: a picture of a phone on a colored
  * background, often with a caption. `label` and `alt` describe what is visible.
  */
 export type AppPreview = {
@@ -21,7 +21,7 @@ export const appPreviews: Record<string, AppPreview[]> = {
     { src: "/images/app-previews/daily-llama/preview-8.webp", label: "Cosmetics", alt: "Four tilted phones showing grids of outfits from the cosmetic library.", width: 1000, height: 1778 },
   ],
   "unblock-me-colors": [
-    { src: "/images/app-previews/unblock-me-colors/preview-1.webp", label: "Title artwork", alt: "The Unblock Me Colors logo above a board of coloured blocks, with a hand sliding the red one.", width: 1000, height: 2164 },
+    { src: "/images/app-previews/unblock-me-colors/preview-1.webp", label: "Title artwork", alt: "The Unblock Me Colors logo above a board of colored blocks, with a hand sliding the red one.", width: 1000, height: 2164 },
     { src: "/images/app-previews/unblock-me-colors/preview-2.webp", label: "Level 1", alt: "Level 1 on a phone: a six-by-six board with a red block and five others, in front of a meadow.", width: 1000, height: 2164 },
     { src: "/images/app-previews/unblock-me-colors/preview-3.webp", label: "Level 2993", alt: "Level 2993 on a phone: a board packed with blocks.", width: 1000, height: 2164 },
     { src: "/images/app-previews/unblock-me-colors/preview-4.webp", label: "Daily level", alt: "A daily level on a phone, with hint and undo buttons above the board.", width: 1000, height: 2164 },
@@ -49,9 +49,9 @@ export const appPreviews: Record<string, AppPreview[]> = {
     { src: "/images/app-previews/idle-hobo/preview-5.webp", label: "Jobs", alt: "The list of available jobs on a phone: day labor, car washing, dumpster dive and window washing.", width: 1000, height: 2164 },
   ],
   "grade-pal": [
-    { src: "/images/app-previews/grade-pal/preview-1.webp", label: "Courses", alt: "The course list on a white phone: Biology 102, English 101 and Math 157 as coloured cards with a grade on each.", width: 1000, height: 1778 },
+    { src: "/images/app-previews/grade-pal/preview-1.webp", label: "Courses", alt: "The course list on a white phone: Biology 102, English 101 and Math 157 as colored cards with a grade on each.", width: 1000, height: 1778 },
     { src: "/images/app-previews/grade-pal/preview-2.webp", label: "Grade calculator", alt: "The grade calculator on a white phone, showing a current grade of 89.75%.", width: 1000, height: 1778 },
-    { src: "/images/app-previews/grade-pal/preview-3.webp", label: "New course", alt: "The new course form on a white phone, with a row of colours to pick from.", width: 1000, height: 1778 },
+    { src: "/images/app-previews/grade-pal/preview-3.webp", label: "New course", alt: "The new course form on a white phone, with a row of colors to pick from.", width: 1000, height: 1778 },
     { src: "/images/app-previews/grade-pal/preview-4.webp", label: "One course", alt: "A course screen on a white phone: Math 157, the current grade beside the goal, and the homework grades.", width: 1000, height: 1778 },
     { src: "/images/app-previews/grade-pal/preview-5.webp", label: "Add a grade", alt: "The form for adding a homework grade on a white phone.", width: 1000, height: 1778 },
   ],
@@ -69,7 +69,7 @@ export const appPreviews: Record<string, AppPreview[]> = {
   "woof": [
     { src: "/images/app-previews/woof/preview-1.webp", label: "Home feed", alt: "The home feed on a white phone: a post with a photo of two golden retrievers in a river.", width: 1000, height: 1778 },
     { src: "/images/app-previews/woof/preview-2.webp", label: "Explore", alt: "The explore screen on a white phone, filtered to Siberian huskies, with a photo of a husky.", width: 1000, height: 1778 },
-    { src: "/images/app-previews/woof/preview-3.webp", label: "Dog categories", alt: "The filter screen on a white phone: two favourite breeds, then an alphabetical list of breeds.", width: 1000, height: 1778 },
+    { src: "/images/app-previews/woof/preview-3.webp", label: "Dog categories", alt: "The filter screen on a white phone: two favorite breeds, then an alphabetical list of breeds.", width: 1000, height: 1778 },
   ],
   "north-pole": [
     { src: "/images/app-previews/north-pole/preview-1.webp", label: "Welcome screen", alt: "The welcome screen on a white phone: a cartoon Santa waving above a “Get started” button.", width: 1000, height: 1778 },
@@ -77,7 +77,7 @@ export const appPreviews: Record<string, AppPreview[]> = {
     { src: "/images/app-previews/north-pole/preview-3.webp", label: "One person", alt: "One person’s page on a white phone: a budget bar and two gift ideas.", width: 1000, height: 1778 },
   ],
   "jokes": [
-    { src: "/images/app-previews/jokes/preview-1.webp", label: "Home", alt: "The home screen on a phone: today’s jokes, favourites and categories.", width: 1000, height: 1778 },
+    { src: "/images/app-previews/jokes/preview-1.webp", label: "Home", alt: "The home screen on a phone: today’s jokes, favorites and categories.", width: 1000, height: 1778 },
     { src: "/images/app-previews/jokes/preview-2.webp", label: "Categories", alt: "A grid of joke categories on a phone, among them dad, knock knock, riddle and one liner.", width: 1000, height: 1778 },
     { src: "/images/app-previews/jokes/preview-3.webp", label: "A joke", alt: "A dad joke on a card on a phone, with buttons to share it and to vote.", width: 1000, height: 1778 },
   ],

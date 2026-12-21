@@ -1,7 +1,7 @@
 ---
 /**
  * The homepage hero: a dark stage with three phones fanned on a reflective floor, lit in the
- * current app's colour, the app's name standing on the floor and a shelf of all thirteen apps.
+ * current app's colour, the app's name standing on the floor and a dock of every app's icon.
  *
  * This renders the complete default state (Daily Llama) as plain HTML. scripts/stage takes it
  * over to switch apps, and scripts/light draws the name as points of light where WebGL runs;
@@ -11,7 +11,7 @@ import '../../styles/stage.css';
 import Phone from './Phone.astro';
 import { apps } from '../../data/apps';
 import { appStage } from '../../data/app-stage';
-import { metaHtml, padIndex, titleFallbackHtml, titleLines } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, metaHtml, titleFallbackHtml, titleLines } from '../../lib/stage-markup';
 const app = apps[0];
 const stage = appStage[app.slug];
 const titleHtml = titleFallbackHtml(titleLines(app));
@@ -61,8 +61,10 @@ const order = [0, 2, 1] as const;
     <div class="stage-meta" style={`--meta-rgb:${rgb}`} set:html={metaHtml(app)}></div>
   </div>
 
-  <nav class="dock" aria-label={`All ${apps.length} apps`}>
-    <div class="dock-count" aria-hidden="true"><b class="dock-count-number" data-count><span class="swap-layer"><span class="swap-line"><span class="swap-inner">{padIndex(0)}</span></span></span></b><span>/ {apps.length}</span></div>
+  <!-- the three phones are one link to the app's page -->
+  <a class="rig-link" href={`/apps/${app.slug}/`} aria-label={`View app: ${app.name}`} data-rig-link draggable="false"></a>
+
+  <nav class="dock" aria-label="Apps">
     <div class="dock-shelf" data-shelf>
       <i class="dock-spot" aria-hidden="true"></i>
       {apps.map((item, index) => (
@@ -74,12 +76,10 @@ const order = [0, 2, 1] as const;
       <div class="dock-tip" aria-hidden="true">{app.name}</div>
     </div>
     <div class="dock-keys" data-keys hidden>
-      <button type="button" data-step="-1" aria-label="Previous app"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7H2.5M6 3L2 7l4 4"/></svg></button>
-      <button type="button" data-step="1" aria-label="Next app"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h9.5M8 3l4 4-4 4"/></svg></button>
+      <button type="button" data-step="-1" aria-label="Previous app"><Fragment set:html={ARROW_LEFT} /></button>
+      <button type="button" data-step="1" aria-label="Next app"><Fragment set:html={ARROW_RIGHT} /></button>
     </div>
   </nav>
-
-  <p class="stage-fine" data-fine>Daily Llama is an unofficial companion app and is not affiliated with Epic Games.</p>
 
   <svg class="stage-grain" aria-hidden="true"><filter id="stage-grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#stage-grain)"/></svg>
 </section>

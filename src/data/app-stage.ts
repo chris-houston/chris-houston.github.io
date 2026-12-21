@@ -1,5 +1,5 @@
 /**
- * Per-app data for the homepage stage: the light colour, a plain descriptor, optional line breaks for the big name, and what each of the three phones
+ * Per-app data for the homepage stage: the light colour, optional line breaks for the big name, and what each of the three phones
  * shows ([left, centre, right]).
  *
  * Screen definitions index into `appPreviews[slug]` (1-based `preview`) and are expressed in
@@ -50,8 +50,6 @@ export type StageScreen = CropScreen | FitScreen | CoverScreen;
 export type AppStage = {
   /** Stage light colour, sampled from the app's icon or artwork. */
   rgb: Rgb;
-  /** Plain descriptor shown in the chip above the tagline. */
-  kind: string;
   /** Line breaks for the big name, when the default split reads badly. */
   lines?: readonly string[];
   screens: readonly [StageScreen, StageScreen, StageScreen];
@@ -64,28 +62,28 @@ const fit = (preview: number, x: number, y: number, w: number, h: number, top: n
 
 export const appStage: Record<string, AppStage> = {
   'daily-llama': {
-    rgb: [26, 169, 238], kind: 'Fortnite companion',
+    rgb: [26, 169, 238],
     screens: [crop(6, 202, 309, 613), crop(1, 202, 304, 613), crop(7, 202, 305, 613)],
   },
   'unblock-me-colors': {
-    rgb: [168, 85, 255], kind: 'Sliding-block puzzle', lines: ['Unblock Me', 'Colors'],
+    rgb: [168, 85, 255], lines: ['Unblock Me', 'Colors'],
     screens: [crop(2, 190, 562, 623), crop(3, 169, 555, 623), crop(4, 198, 582, 623)],
   },
   'gel-glide': {
-    rgb: [255, 77, 148], kind: 'Swipe puzzle game',
+    rgb: [255, 77, 148],
     // previews 4 to 6 are the posters' tilted screens, straightened (see app-previews.ts)
     screens: [fit(4, 0, 0, 660, 554, 0.008, '#e8d8fc', '#e8d8fc', 0.1), fit(5, 0, 0, 660, 1224, 0.008, '#ccddfb', '#ccddfb', 0.06), fit(6, 0, 0, 660, 1123, 0.008, '#ebefcc', '#ebefcc', 0.06)],
   },
   'idle-harvest': {
-    rgb: [242, 164, 58], kind: 'Idle farming game',
+    rgb: [242, 164, 58],
     screens: [cover(3), cover(2, 0.055, '#d2e957'), cover(5)],
   },
   'idle-hobo': {
-    rgb: [58, 124, 255], kind: 'Idle RPG',
+    rgb: [58, 124, 255],
     screens: [crop(5, 130, 505, 740), crop(2, 142, 592, 717), crop(3, 139, 508, 724)],
   },
   'grade-pal': {
-    rgb: [234, 72, 60], kind: 'Grade tracker',
+    rgb: [234, 72, 60],
     screens: [
       fit(2, 200, 884, 600, 775, 0.085, '#fff', '#fff', 0.05),
       fit(1, 200, 884, 600, 894, 0.085, '#fff', '#fff', 0.1),
@@ -93,7 +91,7 @@ export const appStage: Record<string, AppStage> = {
     ],
   },
   'elementals-alchemy': {
-    rgb: [64, 200, 90], kind: 'Element-merging game',
+    rgb: [64, 200, 90],
     screens: [
       fit(2, 267, 534, 489, 906, 0.09, '#f0a04a', '#e58f3c'),
       cover(1),
@@ -101,27 +99,27 @@ export const appStage: Record<string, AppStage> = {
     ],
   },
   'stack-em': {
-    rgb: [96, 120, 255], kind: 'Tower-stacking game',
+    rgb: [96, 120, 255],
     screens: [crop(2, 139, 396, 731), crop(1, 135, 264, 731), crop(3, 139, 396, 731)],
   },
   'woof': {
-    rgb: [20, 160, 240], kind: 'Dog community',
+    rgb: [20, 160, 240],
     screens: [fit(2, 191, 448, 600, 1118, 0.085), fit(1, 191, 448, 600, 1118, 0.085), fit(3, 191, 448, 600, 1118, 0.085)],
   },
   'north-pole': {
-    rgb: [238, 78, 74], kind: 'Christmas gift planner',
+    rgb: [238, 78, 74],
     screens: [fit(2, 213, 409, 564, 1156, 0.085), fit(1, 213, 409, 564, 1156, 0.085, '#f4f4f4', '#fff'), fit(3, 213, 409, 564, 1156, 0.085)],
   },
   'jokes': {
-    rgb: [255, 190, 24], kind: 'Jokes and riddles',
+    rgb: [255, 190, 24],
     screens: [fit(3, 219, 409, 566, 1156, 0.085), fit(2, 219, 409, 566, 1156, 0.085), fit(1, 219, 581, 566, 922, 0.085, '#f7c531')],
   },
   '52-card-workout': {
-    rgb: [28, 150, 230], kind: 'Card-deck workouts', lines: ['52 Card', 'Workout'],
+    rgb: [28, 150, 230], lines: ['52 Card', 'Workout'],
     screens: [fit(1, 213, 453, 581, 1125, 0.085), fit(2, 213, 453, 581, 1125, 0.085), fit(3, 213, 453, 581, 1125, 0.085)],
   },
   'i-dont-care': {
-    rgb: [236, 64, 88], kind: 'Restaurant picker', lines: ['I Don’t', 'Care'],
+    rgb: [236, 64, 88], lines: ['I Don’t', 'Care'],
     screens: [
       fit(3, 194, 697, 609, 1081, 0.085, '#fff', '#fff', 0.08),
       fit(2, 194, 697, 609, 1081, 0.085, '#fff', '#fff', 0.1),

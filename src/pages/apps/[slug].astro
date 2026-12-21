@@ -1,18 +1,19 @@
 ---
 /**
- * One app, alone under its own light: its name and three phones standing on the floor, then,
- * under the floor, its store screenshots, what it does, where to get help and the apps beside it.
+ * One app, alone under its own light: its name and three phones standing on the floor. Under the
+ * floor, with no headings: what it is in a sentence or two, every store poster in a row, one ruled
+ * line with help and policies, and a shelf of other apps.
  */
 import '../../styles/stage.css';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Phone from '../../components/home/Phone.astro';
 import FloorTitle from '../../components/FloorTitle.astro';
 import Shelf from '../../components/Shelf.astro';
-import { apps, type App } from '../../data/apps';
+import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
 import { appPosters } from '../../data/app-previews';
-import { appStage, dailyLlamaRating } from '../../data/app-stage';
+import { appStage } from '../../data/app-stage';
 import { shelves } from '../../data/shelves';
-import { STARS_HTML, storeBadgesHtml, titleLines } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, platformText, ratingHtml, storeBadgesHtml, titleLines } from '../../lib/stage-markup';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
 const { app } = Astro.props;
@@ -20,22 +21,24 @@ const stage = appStage[app.slug];
 const lines = titleLines(app);
 const posters = appPosters(app.slug);
 const isLlama = app.slug === 'daily-llama';
-const shelf = shelves.find(item => item.category === app.category)!;
-const related = apps.filter(other => other.slug !== app.slug && other.category === app.category);
-const { score, count, store, checked } = dailyLlamaRating;
+const others = apps.filter(other => other.slug !== app.slug);
+const sameShelf = others.filter(other => other.category === app.category);
+// a shelf of one is not a shelf: then every other app, under "More apps"
+const related = sameShelf.length >= 2 ? sameShelf : others;
+const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category === app.category)!.more : 'More apps';
 ---
 <SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`}>
   <section class="set app-set" style={`--rgb:${stage.rgb.join(',')}`} aria-labelledby="app-title">
     <div class="wrap set-above">
       <div class="set-light" aria-hidden="true"><i class="set-cone"></i><i class="set-halo"></i></div>
       <div class="app-copy">
-        <FloorTitle lines={lines} id="app-title" />
+        <FloorTitle lines={lines} kind="app" id="app-title" />
         <p class="app-tagline">{app.tagline}</p>
-        <p class="app-about">{app.description}</p>
         <div class="app-get">
           <Fragment set:html={storeBadgesHtml(app)} />
-          {isLlama && <div class="app-rating" role="img" aria-label={`Rated ${score} out of 5, with ${count} ratings on the ${store}, checked ${checked}`}><div><b>{score}</b><Fragment set:html={STARS_HTML} /></div><span>{count} ratings, {store}, {checked}</span></div>}
+          <span class="app-platforms">{platformText(app)}</span>
         </div>
+        {isLlama && <Fragment set:html={ratingHtml()} />}
       </div>
       <div class="app-phones">
         {([0, 2, 1] as const).map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} />)}
@@ -43,43 +46,65 @@ const { score, count, store, checked } = dailyLlamaRating;
     </div>
     <div class="wrap set-below" aria-hidden="true">
       <i class="set-pool"></i>
-      <FloorTitle lines={lines} mirror />
+      <FloorTitle lines={lines} kind="app" mirror />
       <div class="app-phones is-mirror">
         {([0, 2, 1] as const).map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} decorative />)}
       </div>
     </div>
   </section>
 
-  <section class="wrap part" aria-labelledby="screenshots-title">
-    <h2 class="part-title display" id="screenshots-title">Screenshots</h2>
-    <div class="posters">
-      <ul class="poster-row" tabindex="0" role="group" aria-label={`${app.name} screenshots from the store`}>
-        {posters.map(poster => (
-          <li><figure class="poster">
-            <img src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" decoding="async" />
-            <span class="poster-reflection" aria-hidden="true"><img src={poster.src} width={poster.width} height={poster.height} alt="" loading="lazy" decoding="async" /></span>
-            <figcaption>{poster.label}</figcaption>
-          </figure></li>
-        ))}
-      </ul>
+  <section class="wrap band" aria-label={`About ${app.name}`}>
+    <p class="lead app-about">{app.description}</p>
+  </section>
+
+  <section class="wrap band gallery" aria-label={`${app.name} screenshots from the store`} data-gallery>
+    <ul class="gallery-row" tabindex="0" role="group" aria-label="Screenshots" data-gallery-row>
+      {posters.map(poster => <li><img src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" decoding="async" draggable="false" /></li>)}
+    </ul>
+    <div class="arrow-keys gallery-keys" data-gallery-keys hidden>
+      <button type="button" data-step="-1" aria-label="Previous screenshots"><Fragment set:html={ARROW_LEFT} /></button>
+      <button type="button" data-step="1" aria-label="Next screenshots"><Fragment set:html={ARROW_RIGHT} /></button>
     </div>
   </section>
 
-  <section class="wrap part" aria-labelledby="features-title">
-    <h2 class="part-title display" id="features-title">What it does</h2>
-    <ul class="plain-list features">{app.features.map(feature => <li>{feature}</li>)}</ul>
-  </section>
-
-  <section class="wrap part" aria-labelledby="help-title">
-    <h2 class="part-title display" id="help-title">Help</h2>
-    <div class="app-help">
-      <p>Something not working? <a class="text-link" href={`/support/?app=${app.slug}`}>Email me about {app.name}</a>.</p>
-      {(app.privacy || app.terms) && <p class="links">{app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}{app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}</p>}
-      {isLlama && <p class="grey">Daily Llama is an unofficial Fortnite companion app and is not affiliated with Epic Games. In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
+  <section class="wrap band app-strip" aria-label="Help and policies">
+    <div class="app-strip-line">
+      <a class="text-link" href={`/support/?app=${app.slug}`}>Get help with {app.name}</a>
+      {(app.privacy || app.terms) && <p class="app-strip-links">{app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}{app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}</p>}
     </div>
+    {isLlama && <p class="app-strip-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
   </section>
 
-  <section class="wrap app-more" aria-label={shelf.more}>
-    <Shelf title={shelf.more} apps={related} level={2} roomy class="is-beside"><p slot="head"><a class="text-link" href="/apps/">All {apps.length} apps</a></p></Shelf>
+  <section class="wrap app-more" aria-label={moreTitle}>
+    <Shelf title={moreTitle} apps={related}><a slot="aside" class="text-link" href="/apps/">All apps</a></Shelf>
   </section>
 </SiteLayout>
+<script>
+  // The row of posters: when it is wider than the page, two arrow buttons step through it and the
+  // side that has more to show fades out. When everything fits there are no arrows and no fades.
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  const row = gallery?.querySelector<HTMLElement>('[data-gallery-row]');
+  const keys = gallery?.querySelector<HTMLElement>('[data-gallery-keys]');
+  if (gallery && row && keys) {
+    const [back, forward] = Array.from(keys.querySelectorAll<HTMLButtonElement>('button'));
+    const update = () => {
+      const room = row.scrollWidth - row.clientWidth;
+      const more = room > 4;
+      keys.hidden = !more;
+      gallery.classList.toggle('has-before', more && row.scrollLeft > 4);
+      gallery.classList.toggle('has-after', more && row.scrollLeft < room - 4);
+      back.disabled = row.scrollLeft <= 4;
+      forward.disabled = row.scrollLeft >= room - 4;
+    };
+    const step = (direction: number) => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' });
+    };
+    back.addEventListener('click', () => step(-1));
+    forward.addEventListener('click', () => step(1));
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    update();
+  }
+</script>

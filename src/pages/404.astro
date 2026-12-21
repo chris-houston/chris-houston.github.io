@@ -4,8 +4,12 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import FloorTitle from '../components/FloorTitle.astro';
 ---
 <SiteLayout title="Page not found · Houston Apps" description="There is no page at this address. The link may be old.">
-  <section class="set empty-set" aria-labelledby="empty-title">
-    <div class="wrap set-above"><FloorTitle lines={['Nothing here']} size={190} id="empty-title" /></div>
-    <div class="wrap set-below"><FloorTitle lines={['Nothing here']} size={190} mirror /><p class="empty-text"><span class="grey">The link may be old.</span><a class="text-link" href="/apps/">See the apps</a></p></div>
+  <section class="set page-set is-plain" aria-labelledby="empty-title">
+    <div class="wrap set-above"><FloorTitle lines={['Nothing here']} id="empty-title" /></div>
+    <div class="wrap set-below" aria-hidden="true"><i class="set-pool"></i><FloorTitle lines={['Nothing here']} mirror /></div>
   </section>
+  <div class="wrap page-body empty-body">
+    <p class="lead">The link may be old.</p>
+    <p><a class="btn" href="/apps/">See the apps</a></p>
+  </div>
 </SiteLayout>

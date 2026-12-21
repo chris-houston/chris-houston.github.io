@@ -208,7 +208,6 @@ const said = root?.querySelector<HTMLElement>('[data-pick-status]');
 if (root && setTopic && row && line && lineName && said) {
   const items = Array.from(row.querySelectorAll<HTMLButtonElement>('.pick-item'));
   const links = Array.from(line.querySelectorAll<HTMLElement>('[data-links-for]'));
-  const nothing = lineName.textContent ?? '';
   let chosen: HTMLButtonElement | null = null;
   /** The icon under the pointer or holding keyboard focus, whose name the line shows meanwhile. */
   let pointed: HTMLButtonElement | null = null;
@@ -217,7 +216,8 @@ if (root && setTopic && row && line && lineName && said) {
   /** The line under the icons: the pointed-at app's name, or the chosen app's name and links. */
   const writeLine = () => {
     const shown = pointed ?? chosen;
-    lineName.textContent = shown?.dataset.name ?? nothing;
+    lineName.textContent = shown?.dataset.name ?? '';
+    line.classList.toggle('is-empty', shown === null);
     line.classList.toggle('is-chosen', shown !== null && shown === chosen);
     // the chosen app's links stay in the tab order while another name is shown, only out of sight
     line.classList.toggle('is-pointing', shown !== chosen);
@@ -245,7 +245,7 @@ if (root && setTopic && row && line && lineName && said) {
   items.forEach((item, index) => {
     item.addEventListener('click', () => {
       choose(chosen === item ? null : item);
-      said.textContent = chosen ? `${item.dataset.name} chosen` : nothing;
+      said.textContent = chosen ? `${item.dataset.name} chosen` : 'No app chosen';
       // the choice is kept in the address; no choice is the bare address
       const query = chosen ? `?app=${encodeURIComponent(item.dataset.app ?? '')}` : '';
       history.replaceState(history.state, '', window.location.pathname + query);

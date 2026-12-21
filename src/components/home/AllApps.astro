@@ -1,13 +1,12 @@
 ---
-/** Every app, grouped on three lit shelves. Each item links to the app's page. */
+/** Every app, on its shelf. Each item links to the app's page. */
 import Shelf from '../Shelf.astro';
 import { apps } from '../../data/apps';
 import { shelves } from '../../data/shelves';
 ---
 <section class="home-section all-apps" id="apps" aria-labelledby="apps-heading" data-all-apps>
   <header class="section-head">
-    <h2 id="apps-heading" data-reveal>All {apps.length} apps</h2>
-    <p data-reveal style="--order:1">I make these on my own. Pick one to read more about it.</p>
+    <h2 id="apps-heading" data-reveal>Apps</h2>
   </header>
-  {shelves.map(shelf => <Shelf title={shelf.category} line={shelf.line} apps={apps.filter(app => app.category === shelf.category)} />)}
+  {shelves.map(shelf => <Shelf title={shelf.title} apps={apps.filter(app => app.category === shelf.category)} level={3} />)}
 </section>

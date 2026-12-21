@@ -12,7 +12,7 @@
 import { apps } from '../../data/apps';
 import { appPreviews } from '../../data/app-previews';
 import { appStage, type Rgb } from '../../data/app-stage';
-import { metaHtml, padIndex, shotHtml } from '../../lib/stage-markup';
+import { metaHtml, shotHtml } from '../../lib/stage-markup';
 import type { LightName } from '../light';
 import { forcedTier, initialTier, recallTier, type TierName } from '../light/tiers';
 import { clamp, lerp, SpringSet } from './spring';
@@ -41,12 +41,12 @@ function initStage(): void {
   const $$ = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = stage) => Array.from(root.querySelectorAll<T>(selector));
 
   const rig = $('[data-rig]'), copy = $('[data-copy]'), title = $('[data-title]'), titleMirror = $('[data-title-mirror]');
-  const fine = $('[data-fine]'), counter = $('[data-count]'), shelf = $('[data-shelf]'), keys = $('[data-keys]');
+  const shelf = $('[data-shelf]'), keys = $('[data-keys]'), rigLink = $<HTMLAnchorElement>('[data-rig-link]');
   const spot = $('.dock-spot'), tip = $('.dock-tip'), lightsEl = $('.stage-lights'), poolsEl = $('.stage-pools'), contact = $('.stage-contact');
   const world = rig && $('.rig-world', rig);
   const phoneEls = [0, 1, 2].map(j => rig && $(`[data-phone="${j}"]`, rig));
   const icons = shelf ? $$<HTMLAnchorElement>('.dock-icon', shelf) : [];
-  if (!rig || !world || !copy || !title || !titleMirror || !fine || !counter || !shelf || !keys || !spot || !tip || !lightsEl || !poolsEl || !contact) return;
+  if (!rig || !world || !copy || !title || !titleMirror || !shelf || !keys || !rigLink || !spot || !tip || !lightsEl || !poolsEl || !contact) return;
   if (phoneEls.some(el => !el) || icons.length !== COUNT) return;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -310,18 +310,15 @@ function initStage(): void {
     meta.innerHTML = metaHtml(apps[index]);
     copy!.appendChild(meta);
   }
-  function updateCopy(direction: number): void {
+  function updateCopy(): void {
     const app = apps[current];
-    counter!.style.setProperty('--dir', String(direction));
-    swap(counter!, `<span class="swap-line"><span class="swap-inner">${padIndex(current)}</span></span>`);
     const html = textTitle.html(app.slug), dress = (layer: HTMLElement) => textTitle.dress(layer, app.slug);
     swap(title!, html, dress); swap(titleMirror!, html, dress);
     title!.setAttribute('aria-label', app.name);
     setNameHeight();
     swapMeta(current);
-    const isLlama = app.slug === 'daily-llama';   // the "unofficial companion" line belongs to Daily Llama
-    fine!.classList.toggle('is-gone', !isLlama);
-    fine!.setAttribute('aria-hidden', String(!isLlama));
+    rigLink!.href = `/apps/${app.slug}/`;
+    rigLink!.setAttribute('aria-label', `View app: ${app.name}`);
   }
   function updateShelf(): void {
     icons.forEach((icon, i) => {
@@ -346,7 +343,7 @@ function initStage(): void {
     lastSelect = now; frameNow = frameId ? frameNow : now;
     current = i;
     updateShelf();
-    updateCopy(dir);
+    updateCopy();
     light?.set(current, dir);
     setLight(rgbOf(current));
     swingLight(dir);
@@ -364,16 +361,6 @@ function initStage(): void {
     }
     wake();
   }
-  /** Bring a side phone to the centre. */
-  function rotateTo(j: number): void {
-    if (shown !== current) return;
-    const steps = Math.round(wrap(phones[j].place.target));
-    if (!steps) return;
-    phones.forEach(phone => { phone.place.target -= steps; });
-    hoveredPhone = -1;
-    wake();
-  }
-
   /* ---------- frame ---------- */
   function advance(dt: number): void {
     const swapping = shown !== current;
@@ -663,8 +650,9 @@ function initStage(): void {
   const showTip = (i: number) => { if (tipIndex !== i) { tipIndex = i; tip.textContent = apps[i].name; } };
   const hideTip = () => { tipIndex = -1; tip.textContent = apps[current].name; };
   icons.forEach((icon, i) => {
-    // each icon is a real link to the app's page; a plain click puts the app on stage instead
-    icon.addEventListener('click', event => { if (!plainClick(event)) return; event.preventDefault(); select(i); });
+    // each icon is a real link to the app's page; a plain click puts the app on stage instead,
+    // and a click on the app already on stage follows the link
+    icon.addEventListener('click', event => { if (!plainClick(event) || i === current) return; event.preventDefault(); select(i); });
     icon.addEventListener('focus', () => {
       if (pointerInDock || !icon.matches(':focus-visible')) return;
       dockX = iconBase[i]; magnify.target = 1; showTip(i); wake();
@@ -693,11 +681,14 @@ function initStage(): void {
     wake();
   });
   stage.addEventListener('pointerleave', () => { tiltX.target = 0; tiltY.target = 0; hoveredPhone = -1; wake(); });
-  phones.forEach((phone, j) => {
-    phone.el.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') { hoveredPhone = j; wake(); } });
-    phone.el.addEventListener('pointerleave', () => { if (hoveredPhone === j) hoveredPhone = -1; wake(); });
-    phone.el.addEventListener('click', () => rotateTo(j));
+  // the phones are one link to the app's page (.rig-link lies over them); the side phone under the pointer still lights
+  rigLink.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    const box = rigLink.getBoundingClientRect(), third = clamp(Math.floor(((event.clientX - box.left) / box.width) * 3), 0, 2) - 1;
+    const over = phones.findIndex(phone => Math.round(wrap(phone.place.target)) === third);
+    if (over !== hoveredPhone) { hoveredPhone = over; wake(); }
   });
+  rigLink.addEventListener('pointerleave', () => { hoveredPhone = -1; wake(); });
 
   motionQuery.addEventListener('change', () => {
     reducedMotion = motionQuery.matches;
