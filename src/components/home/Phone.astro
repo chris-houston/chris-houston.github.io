@@ -1,13 +1,14 @@
 ---
 /**
  * One drawn phone showing one of an app's screens. `depth` adds the back, the
- * stacked edge slices and the side walls that give the stage phones thickness in 3D.
+ * stacked edge slices and the side walls that give the stage phones thickness in 3D; `flank` adds
+ * the left wall alone (a phone only ever seen from its left). `small` takes the screen's small copy.
  */
 import type { App } from '../../data/apps';
 import type { StageScreen } from '../../data/app-stage';
 import { shotHtml } from '../../lib/stage-markup';
-interface Props { app: App; screen: StageScreen; class?: string; depth?: boolean; decorative?: boolean; position?: number; }
-const { app, screen, class: className, depth = false, decorative = false, position } = Astro.props;
+interface Props { app: App; screen: StageScreen; class?: string; depth?: boolean; decorative?: boolean; position?: number; flank?: boolean; small?: boolean; }
+const { app, screen, class: className, depth = false, decorative = false, position, flank = false, small = false } = Astro.props;
 const EDGE_SLICES = 4;
 const edges = Array.from({ length: EDGE_SLICES }, (_, i) => -(EDGE_SLICES - i) / EDGE_SLICES);
 ---
@@ -18,8 +19,9 @@ const edges = Array.from({ length: EDGE_SLICES }, (_, i) => -(EDGE_SLICES - i) /
     <i class="phone-flank"></i><i class="phone-flank is-right"></i>
     <i class="phone-button" style="top:17%;height:4%"></i><i class="phone-button" style="top:24%;height:7.5%"></i><i class="phone-button" style="top:33.5%;height:7.5%"></i><i class="phone-button is-right" style="top:27%;height:11%"></i>
   </>}
+  {flank && !depth && <i class="phone-flank"></i>}
   <div class="phone-body"><div class="phone-bezel"><div class="phone-screen">
-    <i class="phone-shot" set:html={shotHtml(app, screen, decorative)}></i>
+    <i class="phone-shot" set:html={shotHtml(app, screen, decorative, small)}></i>
     <i class="phone-off"></i><i class="phone-island"></i><i class="phone-glare"></i>
   </div></div></div>
   <i class="phone-dim"></i>

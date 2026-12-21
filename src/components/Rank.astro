@@ -4,36 +4,29 @@
  * its centre screen from the homepage's stage. The phones are a second way to the same pages the
  * shelves below link to, so the rank is hidden from assistive tech and out of the tab order; a
  * pointer can still use it. `mirror` is the same rank again, flipped under the floor line.
- * The phone's markup is the one in components/home/Phone.astro, with a small copy of the poster
- * (pages/images/rank/[slug].webp.ts) in place of the full one.
+ * A mostly white screen is stopped down a little (`--shade`, from the brightness the screens' script
+ * measured), so the line-up reads evenly from end to end.
+ * The phone is the stage's own (components/home/Phone.astro), showing the centre screen's small copy.
  */
 import '../styles/stage.css';
 import '../styles/tops.css';
+import Phone from './home/Phone.astro';
 import { apps } from '../data/apps';
-import { appPreviews } from '../data/app-previews';
 import { appStage } from '../data/app-stage';
-import { shotHtml } from '../lib/stage-markup';
+import rankLight from '../data/rank-light.json';
 interface Props { mirror?: boolean; }
 const { mirror = false } = Astro.props;
-const phones = apps.map((app, i) => {
-  const screen = appStage[app.slug].screens[1];
-  const small = appPreviews[app.slug].map(preview => ({ ...preview, src: `/images/rank/${app.slug}.webp` }));
-  return { app, i, rgb: appStage[app.slug].rgb.join(','), shot: shotHtml(app, small, screen, true),
-    platforms: [app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ') };
-});
+/** 0 for a screen of ordinary brightness, up to .22 for a white one. */
+const shade = (slug: string) => (Math.min(1, Math.max(0, (((rankLight as Record<string, number>)[slug] ?? 0) - 190) / 50)) * .22).toFixed(3);
+const phones = apps.map((app, i) => ({ app, i, rgb: appStage[app.slug].rgb.join(','), screen: appStage[app.slug].screens[1],
+  platforms: [app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ') }));
 const Slot = mirror ? 'div' : 'a';
 ---
 <div class:list={['rank', { 'is-mirror': mirror }]} aria-hidden="true" data-rank={mirror ? 'mirror' : 'up'}>
   {!mirror && phones.map(({ i, rgb }) => <i class="rank-beam" style={`--i:${i};--c:${rgb}`}></i>)}
-  {phones.map(({ app, i, rgb, shot, platforms }) => (
-    <Slot class="rank-slot" href={mirror ? undefined : `/apps/${app.slug}/`} tabindex={mirror ? undefined : -1} style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}>
-      <div class="phone">
-        <i class="phone-flank"></i>
-        <div class="phone-body"><div class="phone-bezel"><div class="phone-screen">
-          <i class="phone-shot" set:html={shot}></i><i class="phone-island"></i><i class="phone-glare"></i>
-        </div></div></div>
-        <i class="phone-dim"></i>
-      </div>
+  {phones.map(({ app, i, rgb, screen, platforms }) => (
+    <Slot class="rank-slot" href={mirror ? undefined : `/apps/${app.slug}/`} tabindex={mirror ? undefined : -1} style={`--i:${i};--c:${rgb};--shade:${shade(app.slug)}`} data-slug={app.slug} data-platforms={platforms}>
+      <Phone app={app} screen={screen} decorative flank small />
     </Slot>
   ))}
 </div>

@@ -5,7 +5,8 @@
  * Every screen is its own image in public/images/app-stage/<slug>/, exactly the drawn screen's shape (600 x 1308). It holds
  * only the app's screen, cut out of a store poster's pictured phone: no bezel, no status bar, no notch, island or camera hole.
  * The page draws the clock, signal, battery and island itself (see shotHtml), so every app sits on the same device.
- * scripts/build-stage-screens.py makes the images from the full-size store originals; scripts/stage-screens.json holds the
+ * scripts/build-stage-screens.py makes the images from the full-size store originals (and rank.webp, the centre screen's
+ * small copy); scripts/stage-screens.json holds the
  * measured rectangle for each one.
  */
 export type Rgb = readonly [number, number, number];
@@ -14,6 +15,8 @@ export type Ink = 'dark' | 'light';
 
 export type StageScreen = {
   src: string;
+  /** The same screen at 300 x 654, for a small phone; only the centre screen has one (the line-up on /apps/). */
+  small?: string;
   /** What the screen shows, for the alt text. */
   label: string;
   /** Ink of the drawn status bar, chosen against the top edge of the screen. */
@@ -31,7 +34,7 @@ export type AppStage = {
 };
 
 const screen = (slug: string, index: number, label: string, status: Ink, home?: Ink): StageScreen =>
-  ({ src: `/images/app-stage/${slug}/screen-${index}.webp`, label, status, home });
+  ({ src: `/images/app-stage/${slug}/screen-${index}.webp`, small: index === 2 ? `/images/app-stage/${slug}/rank.webp` : undefined, label, status, home });
 
 export const appStage: Record<string, AppStage> = {
   'daily-llama': {
