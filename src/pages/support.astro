@@ -1,16 +1,33 @@
 ---
+/** Support: the address to write to, what to put in the message, and each app's policies. */
 import SiteLayout from '../layouts/SiteLayout.astro';
+import FloorTitle from '../components/FloorTitle.astro';
 import { apps } from '../data/apps';
+const email = 'dev.chrishouston@gmail.com';
 ---
 <SiteLayout title="Support · Houston Apps" description="Email me for help with any of my apps. Privacy policies and terms of service for each app are listed here.">
-  <section class="page-intro container">
-    <h1>Support</h1>
-    <p>Email me at <a class="text-link" data-support-email href="mailto:dev.chrishouston@gmail.com">dev.chrishouston@gmail.com</a>. Tell me which app, what phone you’re on and what went wrong. I read everything.</p>
-    <p>Please leave passwords and payment details out of your message.</p>
+  <section class="set support-set is-plain" aria-labelledby="support-title">
+    <div class="wrap set-above"><FloorTitle lines={['Support']} size={190} id="support-title" /></div>
+    <div class="wrap set-below" aria-hidden="true"><i class="set-pool"></i><FloorTitle lines={['Support']} size={190} mirror /></div>
   </section>
-  <section class="policies-section container" id="policies">
-    <h2>Privacy policies and terms</h2>
-    <div class="policy-list">{apps.filter(app => app.privacy || app.terms).map(app => <div class="policy-row"><div><img src={app.icon} width="38" height="38" alt="" loading="lazy" /><a href={`/apps/${app.slug}/`}>{app.name}</a></div><div>{app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}{app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}</div></div>)}</div>
+  <section class="wrap support-main" aria-label="Email">
+    <a class="support-email display" data-support-email href={`mailto:${email}`}>{email}</a>
+    <div class="support-text">
+      <p>Tell me which app, what phone you’re on and what went wrong. I read everything.</p>
+      <p>Please leave passwords and payment details out of your message.</p>
+    </div>
+  </section>
+  <section class="wrap part" id="policies" aria-labelledby="policies-title">
+    <h2 class="part-title display" id="policies-title">Privacy policies and terms</h2>
+    <ul class="plain-list policies">
+      {apps.filter(app => app.privacy || app.terms).map(app => (
+        <li>
+          <img src={app.icon} width="40" height="40" alt="" loading="lazy" />
+          <span class="policy-app"><a href={`/apps/${app.slug}/`}>{app.name}</a></span>
+          <span class="policy-links">{app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}{app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}</span>
+        </li>
+      ))}
+    </ul>
   </section>
 </SiteLayout>
 <script>

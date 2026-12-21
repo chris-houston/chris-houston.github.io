@@ -1,61 +1,63 @@
 ---
+/** Every app on its shelf: the homepage's "All 13 apps", with more room and a sentence about each. */
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import CollectionCard from '../../components/CollectionCard.astro';
+import FloorTitle from '../../components/FloorTitle.astro';
+import Shelf from '../../components/Shelf.astro';
 import { apps } from '../../data/apps';
-import '../../styles/collection.css';
-const collection = [apps[0], apps.find(app => app.slug === 'idle-hobo')!, ...apps.filter(app => !['daily-llama', 'idle-hobo'].includes(app.slug))];
-const categories = [{value:'all', label:'All apps'}, ...['Games', 'Everyday', 'Companions'].map(category => ({value:category, label:category}))];
+import { shelves } from '../../data/shelves';
+const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone' }, { label: 'Android', value: 'android' }];
 ---
 <SiteLayout title="Apps · Houston Apps" description="Every app I make for iPhone and Android: Daily Llama, puzzle and idle games, and everyday tools.">
-  <div class="catalog-page">
-    <section class="catalog-intro container" aria-labelledby="catalog-heading"><h1 id="catalog-heading">Apps</h1></section>
-    <section class="catalog-collection container" aria-label="App collection">
-      <div class="catalog-toolbar" data-filters hidden>
-        <div class="catalog-filters" role="group" aria-label="Filter apps by category">{categories.map(category => <button type="button" data-filter={category.value} aria-pressed={category.value === 'all'}>{category.label}</button>)}</div>
-        <label class="catalog-platform">Available on<select aria-label="Filter apps by platform" data-platform><option value="all">All platforms</option><option value="iPhone">iPhone</option><option value="Android">Android</option></select></label>
-      </div>
-      <p class="sr-only" aria-live="polite" role="status" data-app-count></p>
-      <div class="catalog-grid" data-catalog-grid>{collection.map((app, index) => <CollectionCard app={app} index={index} featured={index === 0} wide={index === collection.length - 1} />)}</div>
-      <div class="catalog-empty" data-empty hidden><h2>No apps match</h2><p>Try another category or platform.</p><button type="button" class="button button-dark" data-reset-filters>Show all apps</button></div>
-    </section>
-    <section class="catalog-support container"><p>Something not working? <a class="text-link" href="/support/">Email me</a>.</p></section>
+  <section class="set apps-set is-plain" aria-labelledby="apps-title">
+    <div class="wrap set-above">
+      <FloorTitle lines={['Apps']} size={190} id="apps-title" />
+      <nav class="platform-toggle" aria-label="Show apps for" data-platform-toggle hidden>
+        {filters.map(filter => <a href={filter.value ? `/apps/?platform=${filter.value}` : '/apps/'} data-platform={filter.value} aria-current={filter.value ? undefined : 'true'}>{filter.label}</a>)}
+      </nav>
+    </div>
+    <div class="wrap set-below" aria-hidden="true"><i class="set-pool"></i><FloorTitle lines={['Apps']} size={190} mirror /></div>
+  </section>
+  <div class="wrap apps-shelves">
+    <p class="sr-only" aria-live="polite" role="status" data-platform-status></p>
+    {shelves.map(shelf => <Shelf title={shelf.category} line={shelf.line} apps={apps.filter(app => app.category === shelf.category)} level={2} roomy describe />)}
+    <p class="apps-note">Something not working? <a class="text-link" href="/support/">Email me</a>.</p>
   </div>
 </SiteLayout>
 <script>
-  const filters = document.querySelector<HTMLElement>('[data-filters]');
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
-  const platform = document.querySelector<HTMLSelectElement>('[data-platform]');
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-app-card]'));
-  const grid = document.querySelector<HTMLElement>('[data-catalog-grid]');
-  const count = document.querySelector<HTMLElement>('[data-app-count]');
-  const empty = document.querySelector<HTMLElement>('[data-empty]');
-  const params = new URLSearchParams(window.location.search);
-  const requestedCategory = params.get('category')?.toLowerCase();
-  let category = buttons.find(button => button.dataset.filter?.toLowerCase() === requestedCategory)?.dataset.filter ?? 'all';
-  const requestedPlatform = params.get('platform')?.toLowerCase();   // 'ios' is still accepted for older links
-  if (platform) platform.value = requestedPlatform === 'iphone' || requestedPlatform === 'ios' ? 'iPhone' : requestedPlatform === 'android' ? 'Android' : 'all';
-  const matchesPlatform = (card: HTMLElement) => platform?.value === 'all' || card.dataset.platforms?.split(' ').includes(platform?.value ?? '');
-  const update = (changed = false) => {
-    const visible = cards.filter(card => (category === 'all' || card.dataset.category === category) && matchesPlatform(card));
-    cards.forEach(card => { card.hidden = !visible.includes(card); delete card.dataset.wide; });
-    // Give the last card the remaining space in the desktop grid.
-    const units = visible.length + (visible.some(card => card.classList.contains('catalog-card-featured')) ? 1 : 0);
-    if (visible.length > 1 && units % 3 === 2) visible[visible.length - 1].dataset.wide = 'true';
-    if (grid) grid.dataset.count = String(visible.length);
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === category)));
-    // announced to screen readers only, and only after a filter changes
-    if (count && changed) count.textContent = `${visible.length} ${visible.length === 1 ? 'app' : 'apps'} shown`;
-    if (empty) empty.hidden = visible.length > 0;
-    if (changed) {
-      const url = new URL(window.location.href);
-      category === 'all' ? url.searchParams.delete('category') : url.searchParams.set('category', category.toLowerCase());
-      platform?.value === 'all' ? url.searchParams.delete('platform') : url.searchParams.set('platform', platform!.value.toLowerCase());
-      window.history.replaceState(null, '', url);
-    }
+  // All / iPhone / Android: plain links that filter the shelves in place and keep the address shareable
+  // (/apps/?platform=iphone or android; ios is still accepted for older links).
+  const toggle = document.querySelector<HTMLElement>('[data-platform-toggle]');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-platform]'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-shelf-group]'));
+  const status = document.querySelector<HTMLElement>('[data-platform-status]');
+  const read = () => {
+    const value = new URLSearchParams(window.location.search).get('platform')?.toLowerCase();
+    return value === 'ios' || value === 'iphone' ? 'iphone' : value === 'android' ? 'android' : '';
   };
-  if (filters) filters.hidden = false;
-  buttons.forEach(button => button.addEventListener('click', () => { category = button.dataset.filter ?? 'all'; update(true); }));
-  platform?.addEventListener('change', () => update(true));
-  document.querySelector('[data-reset-filters]')?.addEventListener('click', () => { category = 'all'; if (platform) platform.value = 'all'; update(true); });
-  update();
+  const apply = (platform: string, announce = false) => {
+    let shown = 0;
+    for (const group of groups) {
+      let inGroup = 0;
+      for (const item of group.querySelectorAll<HTMLElement>('li[data-platforms]')) {
+        const visible = !platform || (item.dataset.platforms ?? '').split(' ').includes(platform);
+        item.hidden = !visible;
+        if (visible) inGroup++;
+      }
+      group.hidden = inGroup === 0;
+      shown += inGroup;
+    }
+    for (const link of links) link.dataset.platform === platform ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current');
+    if (status && announce) status.textContent = `${shown} ${shown === 1 ? 'app' : 'apps'} shown`;
+  };
+  if (toggle) {
+    toggle.hidden = false;
+    for (const link of links) link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.history.pushState(null, '', link.href);
+      apply(link.dataset.platform ?? '', true);
+    });
+    window.addEventListener('popstate', () => apply(read()));
+    apply(read());
+  }
 </script>

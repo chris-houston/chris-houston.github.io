@@ -77,6 +77,7 @@ export function storeBadgesHtml(app: App): string {
   return out;
 }
 
+/** Five stars, 94% filled. */
 export const STARS_HTML = '<span class="stars" aria-hidden="true"><i></i><i></i></span>';
 
 /** Daily Llama's rating, shown only beside Daily Llama. */

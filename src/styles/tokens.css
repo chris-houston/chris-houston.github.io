@@ -13,6 +13,7 @@
   --c-ink-display: #f4f1ec;
   --c-ink-strong: rgba(var(--ink-rgb), .86);
   --c-ink-soft: rgba(var(--ink-rgb), .6);
+  --c-ink-grey: rgba(var(--ink-rgb), .66);   /* the one grey on the inner pages */
   --c-ink-muted: rgba(var(--ink-rgb), .45);
   --c-ink-faint: rgba(var(--ink-rgb), .3);
   --c-line: rgba(255, 255, 255, .1);
