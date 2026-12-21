@@ -1,10 +1,10 @@
 /* The shelf: a name in condensed caps above a grid of app icons. Each icon stands on a line with a
-   short reflection under it, then its name, tagline and platforms. One component and one layout on
+   short reflection under it, then its name and tagline. One component and one layout on
    the homepage, on /apps/ and under each app's page. The page it is on sets the design pixel
    (--u) and the two spacings (--space-section, --space-inner). */
 .app-shelf { --icon: calc(var(--u) * 104); --dip: calc(var(--icon) * .2); --pad: calc(var(--u) * 22); position: relative; margin-bottom: var(--space-section); }
-.app-shelf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: var(--space-inner); }
-.app-shelf-title { font-size: max(30px, calc(var(--u) * 40)); line-height: .92; font-weight: var(--display-weight); }
+/* the shelf's name: one size wherever a shelf is */
+.app-shelf-title { margin: 0 0 var(--space-inner); font-size: max(30px, calc(var(--u) * 40)); line-height: .92; font-weight: var(--display-weight); white-space: normal; }
 .app-shelf-row { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); row-gap: var(--space-inner); list-style: none; padding: 0; margin: 0; clip-path: inset(-40px 0 -40px -40px); }
 .app-shelf-row li { position: relative; min-width: 0; }
 /* the line the icons stand on: one piece under each app, and the last piece runs on to the right
@@ -23,7 +23,6 @@
   background: linear-gradient(90deg, transparent, rgb(var(--c)), transparent); }
 .shelf-item-name { display: block; margin-top: calc(var(--dip) + var(--u) * 14); font-size: max(15px, calc(var(--u) * 16)); line-height: 1.3; font-weight: 600; letter-spacing: -.018em; color: var(--c-ink); }
 .shelf-item-tagline { display: block; margin-top: calc(var(--u) * 4); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; min-height: 2.8em; color: var(--c-ink-grey); text-wrap: pretty; }
-.shelf-item-platforms { display: block; margin-top: calc(var(--u) * 8); font-size: max(13px, calc(var(--u) * 13)); line-height: 1.3; color: var(--c-ink-muted); }
 .shelf-item:hover .shelf-item-art, .shelf-item:focus-visible .shelf-item-art { transform: translateY(calc(var(--u) * -6)); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .35); }
 .shelf-item:hover .shelf-item-reflection, .shelf-item:focus-visible .shelf-item-reflection { opacity: .25; }
 .shelf-item:hover::after, .shelf-item:focus-visible::after { opacity: 1; }

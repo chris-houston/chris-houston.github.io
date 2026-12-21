@@ -5,11 +5,13 @@
   --u: min(calc(100vw / 1440), calc(100vh / 900));
   --xw: calc(100vw - var(--u) * 1440);
   --xh: calc(100vh - var(--u) * 900);
-  --cx: calc(var(--u) * 96 + var(--xw) * .14);            /* copy column left edge */
+  --cx: var(--gutter);                                    /* copy column left edge: the page's gutter, as the header's */
+  --cu: max(var(--u), .82px);                             /* the copy's own unit: it stops shrinking before its text is too small to read */
   --fx: calc(100vw - var(--u) * 440 - var(--xw) * .36);   /* fan centre */
   --fy: calc(var(--u) * 664 + var(--xh) * .5);            /* floor line */
   --ny: var(--fy);                                        /* the line the name stands on */
-  --ru: var(--u);                                         /* the phones' own unit */
+  /* the phones' own unit: as large as leaves the centre phone (566 units tall on the floor) 40px clear of the header's line */
+  --ru: min(var(--u), calc((var(--fy) - var(--header-h) - 40px) / 566));
   --nu: var(--u);                                         /* the name's own unit */
   --rgb: 26, 169, 238;                                    /* the light on stage; set by the script */
   position: relative; width: 100%; height: 100vh; min-height: 100vh; overflow: hidden; background: var(--c-bg);
@@ -140,12 +142,12 @@
 .stage.is-lit .stage-title.is-mirror { visibility: hidden; }
 
 /* ---------- copy: sits on top of the name ---------- */
-.stage-copy { position: absolute; left: var(--cx); top: var(--ny); width: calc(var(--u) * 540); height: 0; z-index: 6;
+/* its column ends short of the left phone (372 phone units from the fan's centre), so a long tagline wraps rather than running under it */
+.stage-copy { --u: var(--cu); position: absolute; left: var(--cx); top: var(--ny); width: min(calc(var(--u) * 540), calc(var(--fx) - var(--ru) * 372 - var(--cx))); height: 0; z-index: 6;
   transform: translateY(calc(var(--nu) * -1 * (var(--name-height, 264) + 30))); transition: transform .6s var(--ease-out); }
 .stage-meta { position: absolute; left: 0; bottom: 0; width: 100%; user-select: text; -webkit-user-select: text; }
 .meta-tag { max-width: calc(var(--u) * 520); font-size: calc(var(--u) * 28); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; color: var(--c-ink); text-wrap: balance; }
-.meta-desc { margin-top: calc(var(--u) * 10); max-width: calc(var(--u) * 430); font-size: calc(var(--u) * 15.5); line-height: 1.5; color: var(--c-ink-soft); }
-.meta-cta { margin-top: calc(var(--u) * 24); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 14) calc(var(--u) * 10); }
+.meta-cta { margin-top: calc(var(--u) * 22); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 14) calc(var(--u) * 10); }
 .store-badge { display: flex; align-items: center; gap: calc(var(--u) * 9); height: calc(var(--u) * 48); padding: 0 calc(var(--u) * 15) 0 calc(var(--u) * 12); border-radius: calc(var(--u) * 10);
   background: #000; border: 1px solid rgba(255, 255, 255, .28); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 calc(var(--u) * 12) calc(var(--u) * 30) calc(var(--u) * -12) rgba(0, 0, 0, .9);
   transition: border-color .2s ease, transform var(--dur-press) var(--ease-out); }
@@ -157,13 +159,13 @@
 .store-badge.is-play b { text-transform: uppercase; letter-spacing: .06em; font-size: calc(var(--u) * 8); }
 .store-badge-text span { display: block; font-weight: 600; font-size: calc(var(--u) * 17.5); letter-spacing: -.02em; line-height: 1; color: #fff; white-space: nowrap; }
 /* the button to the app's page: as tall as the store badges, with their corners */
-.stage .btn, .app-get .btn { --btn-h: calc(var(--u) * 48); --btn-pad: calc(var(--u) * 18); --btn-radius: calc(var(--u) * 10); --btn-text: calc(var(--u) * 15.5); }
+.stage .btn { --btn-h: calc(var(--u) * 48); --btn-pad: calc(var(--u) * 18); --btn-radius: calc(var(--u) * 10); --btn-text: max(13px, calc(var(--u) * 15.5)); }
 /* Daily Llama's rating and its notice: small, under the stores */
 .rating { display: flex; align-items: center; gap: calc(var(--u) * 9); font-size: var(--rating-text, max(13px, calc(var(--u) * 13.5))); line-height: 1.3; color: var(--c-ink-grey); white-space: nowrap; }
 .rating b { font-size: calc(var(--u) * 19); line-height: 1; font-weight: 700; letter-spacing: -.02em; color: var(--c-ink); }
 .rating span:last-child { margin-left: calc(var(--u) * 3); }
-.meta-rating { --rating-text: calc(var(--u) * 13.5); margin-top: calc(var(--u) * 16); }
-.meta-fine { margin-top: calc(var(--u) * 8); max-width: calc(var(--u) * 430); font-size: calc(var(--u) * 12.5); line-height: 1.45; color: var(--c-ink-muted); }
+.meta-rating { margin-top: calc(var(--u) * 16); }
+.meta-fine { margin-top: calc(var(--u) * 8); max-width: calc(var(--u) * 430); font-size: max(13px, calc(var(--u) * 13)); line-height: 1.45; color: var(--c-ink-muted); }
 .stars { display: inline-block; position: relative; width: calc(var(--u) * 86); height: calc(var(--u) * 16); }
 .stars i { position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17.2 16'%3E%3Cpath fill='%23fff' d='M8 .8l2.2 4.6 5 .7-3.6 3.5.9 5L8 12.2l-4.5 2.4.9-5L.8 6.1l5-.7z'/%3E%3C/svg%3E") 0 0 / calc(var(--u) * 17.2) calc(var(--u) * 16) repeat-x; }
 .stars i:first-child { opacity: .22; }
@@ -197,14 +199,19 @@
   transform: translate3d(calc(var(--u) * 28), 0, 0); background: radial-gradient(50% 100% at 50% 0, rgba(var(--rgb), .5), transparent 70%); }
 .dock-spot::before { content: ""; position: absolute; left: 14%; right: 14%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(var(--rgb), .95) 50%, transparent); }
 .dock-tip { position: absolute; left: 0; bottom: 100%; height: calc(var(--u) * 26); padding: 0 calc(var(--u) * 10); display: flex; align-items: center; white-space: nowrap;
-  font-size: calc(var(--u) * 12.5); font-weight: 600; letter-spacing: -.005em; color: var(--c-ink); border-radius: calc(var(--u) * 8); background: rgba(24, 22, 20, .86); border: 1px solid var(--c-line-strong);
-  box-shadow: 0 calc(var(--u) * 8) calc(var(--u) * 24) rgba(0, 0, 0, .5); pointer-events: none; will-change: transform; transform: translate3d(calc(var(--u) * 28 - 50%), calc(var(--u) * -12), 0); }
+  font-size: max(13px, calc(var(--u) * 12.5)); font-weight: 600; letter-spacing: -.005em; color: var(--c-ink); border-radius: calc(var(--u) * 8); background: rgba(24, 22, 20, .86); border: 1px solid var(--c-line-strong);
+  box-shadow: 0 calc(var(--u) * 8) calc(var(--u) * 24) rgba(0, 0, 0, .5); pointer-events: none; will-change: transform; transform: translate3d(calc(var(--u) * 28 - 50%), calc(var(--u) * -12), 0);
+  /* the name of the icon under the pointer or the keyboard (scripts/stage sets .is-on); the app on stage needs no label */
+  opacity: 0; transition: opacity var(--dur-fast) ease; }
+.dock-tip.is-on { opacity: 1; }
 .dock-keys { position: absolute; right: var(--cx); bottom: calc(var(--u) * 6); display: flex; gap: calc(var(--u) * 8); }
 .stage .dock-keys button { display: grid; place-items: center; width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: calc(var(--u) * 12); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .13); color: rgba(var(--ink-rgb), .85);
   transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); }
 .dock-keys button svg { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
 .stage .dock-keys button:hover, .stage .dock-keys button:focus-visible { background: var(--c-surface-hover); border-color: rgba(255, 255, 255, .32); }
 .stage .dock-keys button:active { transform: scale(.92); }
+/* a finger swipes or taps the icons: the two arrow buttons are for a pointer */
+@media (pointer: coarse) { .dock-keys { display: none; } }
 
 /* ---------- masked text swaps ---------- */
 .swap-layer { position: absolute; left: 0; top: 0; display: block; }
@@ -223,36 +230,38 @@
 .stage-prelude .stage > :not(.stage-floor) { visibility: hidden; }
 .stage.is-intro-waiting .stage-title .glyph { transform: translateY(108%); }
 .stage.is-intro-waiting .meta-row, .stage.is-intro-waiting .dock-tip, .stage.is-intro-waiting .dock-keys { opacity: 0; }
-.dock-keys, .dock-tip { transition: opacity var(--dur-slow) ease; }
+.dock-keys { transition: opacity var(--dur-slow) ease; }
 
 /* ---------- performance overlay (?perf) ---------- */
 .light-perf { position: fixed; left: 10px; bottom: 10px; z-index: 90; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .78); border: 1px solid rgba(255, 255, 255, .18);
   font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d9f7d0; white-space: pre; pointer-events: none; }
 
-/* ---------- narrow screens: the hero stacks. Copy, the name, the phones, then the shelf.
-   Still one board, drawn 390 wide and as tall as it needs, so the page scrolls through it. ---------- */
-@media (max-width: 760px) {
+/* ---------- under 900px wide the hero stacks: copy, the name, the phones, then the shelf.
+   Still one board, drawn 390 wide and as tall as it needs, so the page scrolls through it. Its unit
+   stops growing at 1.4px, so on a tablet it is the phone's layout a size up, never a scaled-down desktop. ---------- */
+@media (max-width: 900px) {
   .stage {
-    --u: calc(100vw / 390);
+    --u: min(calc(100vw / 390), 1.4px);
+    --cu: var(--u);
     --ru: calc(var(--u) * .47);
     --nu: calc(var(--u) * .63);
-    --cx: calc(var(--u) * 20);
     --fx: 50vw;
-    --ny: calc(var(--u) * 548);
-    --fy: calc(var(--u) * 900);
-    height: calc(var(--u) * 1100); min-height: 0;
+    --ny: calc(var(--header-h) + var(--u) * 430);
+    --fy: calc(var(--ny) + var(--u) * 292);
+    height: calc(var(--fy) + var(--u) * 150); min-height: 0;
   }
-  .stage-copy { width: calc(var(--u) * 350); }
+  .stage-copy { width: min(calc(var(--u) * 350), calc(100% - var(--cx) * 2)); }
   .meta-tag { font-size: calc(var(--u) * 25); max-width: none; }
-  .meta-desc { font-size: calc(var(--u) * 15); max-width: none; }
+  /* the stores side by side, the button to the app's page across the column under them */
   .meta-cta { margin-top: calc(var(--u) * 18); gap: calc(var(--u) * 10); }
+  .meta-cta .btn { flex: 1 1 100%; }
   .store-badge { height: calc(var(--u) * 44); }
   .store-badge-text span { font-size: calc(var(--u) * 16); }
-  .stage .btn { --btn-h: calc(var(--u) * 44); --btn-text: calc(var(--u) * 15.5); }
-  .meta-rating { --rating-text: calc(var(--u) * 13); margin-top: calc(var(--u) * 12); }
-  .meta-fine { max-width: none; font-size: calc(var(--u) * 12); }
+  .stage .btn { --btn-h: calc(var(--u) * 44); }
+  .meta-rating { margin-top: calc(var(--u) * 12); }
+  .meta-fine { max-width: none; }
   .dock { top: calc(var(--fy) + var(--u) * 34); height: calc(var(--u) * 52); }
-  .dock-shelf { left: 0; right: 0; bottom: calc(var(--u) * -44); transform: none; gap: calc(var(--u) * 14); padding: calc(var(--u) * 26) calc(var(--u) * 20) calc(var(--u) * 44);
+  .dock-shelf { left: 0; right: 0; bottom: calc(var(--u) * -44); transform: none; gap: calc(var(--u) * 14); padding: calc(var(--u) * 26) var(--cx) calc(var(--u) * 44);
     overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
     /* the row runs off both edges of the screen: it fades out there rather than stopping mid-icon */
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 calc(var(--u) * 10), #000 calc(100% - var(--u) * 24), transparent); mask-image: linear-gradient(90deg, transparent, #000 calc(var(--u) * 10), #000 calc(100% - var(--u) * 24), transparent); }
@@ -260,8 +269,8 @@
   .dock-icon { width: calc(var(--u) * 52); height: calc(var(--u) * 52); scroll-snap-align: center; }
   .dock-spot { top: calc(var(--u) * 78); }
   .dock-tip { display: none; }
-  .dock-keys { bottom: calc(var(--u) * -98); }
-  .stage .dock-keys button { width: calc(var(--u) * 44); height: calc(var(--u) * 44); }
+  /* the shelf scrolls and every icon is in reach: no arrow buttons, and the board ends under the icons' reflections */
+  .dock-keys { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

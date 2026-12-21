@@ -26,14 +26,13 @@ const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
     </section>
     <section class="wrap page-body support-body" aria-label="Write to me">
       <div class="support-general">
-        <p>Email me at <a class="text-link support-address" href={`mailto:${email}`}>{email}</a>.</p>
+        <p>Email me at <a class="text-link in-text support-address" href={`mailto:${email}`}>{email}</a>.</p>
         <p>Tell me which app, what phone you’re on and what went wrong.</p>
-        <p class="grey">Please leave out passwords and payment details.</p>
       </div>
       {hasForm && (
         <div class="support-intro">
           <p class="lead support-lead">Tell me what went wrong and I’ll reply by email</p>
-          <p class="support-or">Or email me at <a class="text-link support-address" href={`mailto:${email}`} data-form-or>{email}</a></p>
+          <p class="support-or">Or email me at <a class="text-link in-text support-address" href={`mailto:${email}`} data-form-or>{email}</a></p>
         </div>
       )}
       {hasForm && (
@@ -53,9 +52,8 @@ const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
                 <span class="pick-line-name" data-pick-name></span>
                 {apps.map(app => (
                   <span class="pick-links" data-links-for={app.slug} hidden>
-                    {app.privacy && <Fragment><i aria-hidden="true">·</i><a class="text-link" href={app.privacy}>Privacy policy</a></Fragment>}
-                    <i aria-hidden="true">·</i><a class="text-link" href={`/apps/${app.slug}/`}>About {app.name}</a>
-                    {app.terms && <Fragment><i aria-hidden="true">·</i><a class="text-link" href={app.terms}>Terms of service</a></Fragment>}
+                    {app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}
+                    {app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}
                   </span>
                 ))}
               </p>
@@ -67,7 +65,7 @@ const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
               <p class="field-count" id="form-message-count" data-form-count hidden></p>
               <p class="field-error" id="form-message-error" hidden></p>
             </div>
-            <div class="field">
+            <div class="field field-email">
               <label for="form-email">Your email</label>
               <input id="form-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="form-email-error" />
               <p class="field-error" id="form-email-error" hidden></p>
@@ -76,20 +74,15 @@ const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
               <label for="form-device">Your phone or tablet <span class="field-hint">optional</span></label>
               <input id="form-device" name="device" type="text" autocomplete="off" maxlength="120" placeholder="Model and software version" />
             </div>
-            <div class="field">
-              <label for="form-name">Your name <span class="field-hint">optional</span></label>
-              <input id="form-name" name="name" type="text" autocomplete="name" maxlength="120" />
-            </div>
             <div class="form-end">
               <p class="form-notice" role="status" aria-live="polite" data-form-notice></p>
               <button class="btn form-send" type="submit" data-form-send>Send message</button>
-              <p class="form-privacy">Please leave out passwords and payment details.</p>
             </div>
           </form>
           <div class="form-done" data-form-done hidden>
             <h2 class="form-done-title display" id="form-done-title" tabindex="-1" aria-describedby="form-done-text" data-form-done-title>Sent</h2>
             <p class="form-done-text" id="form-done-text">I’ll reply to <span class="form-done-email" data-form-done-email></span>.</p>
-            <p><button class="form-again text-link" type="button" data-form-again>Send another message</button></p>
+            <p><button class="form-again btn is-ghost" type="button" data-form-again>Send another message</button></p>
           </div>
         </div>
       )}

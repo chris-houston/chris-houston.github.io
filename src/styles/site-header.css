@@ -1,25 +1,26 @@
-/* The site header: the same on every page. A floor hairline across the window; the wordmark
-   stands on it (components/Standing.astro) and the links sit clear of it. On the homepage it scales with the stage's
-   board unit and lines up with the stage's copy column; on the inner pages, with their column. */
+/* The site header: the same on every page, the homepage included. A floor hairline across the window; the wordmark
+   stands on it (components/Standing.astro) and the links sit clear of it. Its size and its gutter are the page's
+   (--page-u, --header-h and --gutter in tokens.css), which the homepage's stage and every page's column share. */
 .site-header {
-  --u: clamp(.8px, min(calc(100vw / 1440), calc(100vh / 900)), 1.4px);
-  --inset: calc(var(--u) * 96 + (100vw - var(--u) * 1440) * .14);
-  --height: calc(var(--u) * 88);
+  --u: var(--page-u);
+  --inset: var(--gutter);
+  --height: var(--header-h);
+  --under: 0px;
   --mark-size: calc(var(--u) * 38);
   --link-size: calc(var(--u) * 17);
   --link-pad: calc(var(--u) * 17);
   --lift: calc(var(--u) * 14);
   --line: 1px;
-  position: fixed; left: 0; right: 0; top: 0; z-index: 40; height: var(--height); height: round(var(--height), 1px); padding: 0 var(--inset) var(--line);
+  position: fixed; left: 0; right: 0; top: 0; z-index: 40; height: var(--height); height: round(var(--height), 1px); padding: 0 var(--inset) calc(var(--line) + var(--under));
   display: flex; justify-content: space-between; color: var(--c-ink);
-  transition: height .45s var(--ease-glide), background-color .3s ease, opacity var(--dur-slow) ease;
+  transition: height .45s var(--ease-glide), padding-bottom .45s var(--ease-glide), background-color .3s ease, opacity var(--dur-slow) ease;
 }
-.is-page .site-header { --u: clamp(.86px, calc(100vw / 1440), 1.3px); --inset: max(20px, calc((100% - var(--u) * 1248) / 2)); }
 /* the line */
 .site-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--line); background: var(--c-line-strong); pointer-events: none; }
-/* scrolled: the floor is the edge of a solid band, the wordmark steps down a size and nothing reflects */
-.site-header.is-stuck { --height: calc(var(--u) * 58); --mark-size: calc(var(--u) * 27); background-color: var(--c-bg); }
-.site-header.is-stuck .standing-re { opacity: 0; }
+/* scrolled: a solid band that the page passes under. The wordmark steps down a size and stands --under clear of the
+   band's edge, so nothing that scrolls by touches its feet, and nothing reflects */
+.site-header.is-stuck { --under: 14px; --height: calc(var(--u) * 58 + var(--under)); --mark-size: calc(var(--u) * 27); background-color: var(--c-bg); }
+.site-header.is-stuck .standing-re { opacity: 0; visibility: hidden; transition: none; }
 /* the homepage's opening beat: the header waits in the dark with everything else, then the wordmark rises */
 .stage-intro-dark .site-header, .stage-prelude .site-header { opacity: 0; }
 .stage-prelude .site-header { transition: none; }
@@ -38,7 +39,7 @@
 /* the links are smaller and sit clear of the line, their caps level with the top of the wordmark's
    (--lift is the gap under them: the difference of the two sizes times the cap height, .668em);
    the floor lights up under the current page, and more faintly under the pointer */
-.site-header-link::after { content: ""; position: absolute; left: var(--link-pad); right: calc(var(--link-pad) + .07em); bottom: calc(var(--line) * -1); height: 2px; background: var(--c-ink); opacity: 0; transition: opacity .2s ease; z-index: 1; }
+.site-header-link::after { content: ""; position: absolute; left: var(--link-pad); right: calc(var(--link-pad) + .07em); bottom: calc((var(--line) + var(--under)) * -1); height: 2px; background: var(--c-ink); opacity: 0; transition: opacity .2s ease; z-index: 1; }
 .site-header-link:is(:hover, :focus-visible)::after { opacity: .45; }
 .site-header-link[aria-current]::after { opacity: 1; }
 
@@ -51,8 +52,8 @@
 
 /* narrow screens: the same line, smaller type */
 @media (max-width: 760px) {
-  .site-header, .is-page .site-header { --u: 1px; --inset: 20px; --height: 64px; --mark-size: 27px; --link-size: 15px; --link-pad: 11px; --lift: 8px; }
-  .site-header.is-stuck { --height: 52px; --mark-size: 22px; }
+  .site-header { --mark-size: 27px; --link-size: 15px; --link-pad: 11px; --lift: 8px; }
+  .site-header.is-stuck { --under: 12px; --height: 60px; --mark-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header, .site-header-mark, .site-header .standing-re, .site-header-link::after { transition-duration: .01s; }

@@ -1,12 +1,9 @@
 ---
-/** Every app, on its shelf. Each item links to the app's page. */
+/** Every app, on its shelf, straight under the hero. Each item links to the app's page. */
 import Shelf from '../Shelf.astro';
 import { apps } from '../../data/apps';
 import { shelves } from '../../data/shelves';
 ---
-<section class="home-section all-apps" id="apps" aria-labelledby="apps-heading" data-all-apps>
-  <header class="section-head">
-    <h2 id="apps-heading" data-reveal>Apps</h2>
-  </header>
-  {shelves.map(shelf => <Shelf title={shelf.title} apps={apps.filter(app => app.category === shelf.category)} level={3} />)}
+<section class="home-section all-apps" id="apps" aria-label="Apps" data-all-apps>
+  {shelves.map(shelf => <Shelf title={shelf.title} apps={apps.filter(app => app.category === shelf.category)} />)}
 </section>

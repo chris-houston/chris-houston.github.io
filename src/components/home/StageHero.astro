@@ -73,7 +73,7 @@ const order = [0, 2, 1] as const;
           <span class="dock-icon-reflection" aria-hidden="true"><img src={item.icon} alt="" width="56" height="56" draggable="false" loading="lazy" /></span>
         </a>
       ))}
-      <div class="dock-tip" aria-hidden="true">{app.name}</div>
+      <div class="dock-tip" aria-hidden="true"></div>
     </div>
     <div class="dock-keys" data-keys hidden>
       <button type="button" data-step="-1" aria-label="Previous app"><Fragment set:html={ARROW_LEFT} /></button>

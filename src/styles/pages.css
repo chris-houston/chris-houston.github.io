@@ -4,7 +4,7 @@
    same pixel without its lower limit, for the few things that must shrink with a narrow window.
    Text is ink or the one grey (--c-ink-grey); display type is the condensed face, in caps.
    Space comes in two sizes: --space-section between sections, --space-inner within one. */
-.is-page main { --u: clamp(.86px, calc(100vw / 1440), 1.3px); --g: min(var(--u), calc((100vw - 40px) / 1248)); --rgb: var(--ink-rgb);
+.is-page main { --u: var(--page-u); --g: min(var(--u), calc((100vw - 40px) / 1248)); --rgb: var(--ink-rgb);
   --space-section: calc(var(--u) * 96); --space-inner: calc(var(--u) * 36);
   position: relative; overflow: hidden; background: var(--c-bg); font-size: max(16px, calc(var(--u) * 17)); line-height: 1.55; color: var(--c-ink); }
 .is-page main ul { list-style: none; padding: 0; }
@@ -64,14 +64,13 @@
 .page-body { padding-top: var(--space-inner); }
 
 /* ---------- an app's page ---------- */
-.app-set { --floor: calc(var(--g) * 672); --lx: calc(100% - var(--g) * 320); }
+.app-set { --floor: calc(var(--g) * 632); --lx: calc(100% - var(--g) * 320); }
 .app-set .set-above { justify-content: space-between; }
 .app-set .floor-title { font-size: calc(var(--g) * var(--size)); }
 .app-copy { display: flex; flex-direction: column; align-items: flex-start; width: calc(var(--g) * 600); position: relative; z-index: 3; }
 .app-copy .floor-title { order: 9; margin-top: calc(var(--u) * 34); }
 .app-tagline { max-width: calc(var(--u) * 520); font-size: calc(var(--u) * 28); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
 .app-get { margin-top: calc(var(--u) * 22); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 10) calc(var(--u) * 12); }
-.app-platforms { font-size: max(14px, calc(var(--u) * 14.5)); color: var(--c-ink-grey); white-space: nowrap; }
 .app-copy .rating { margin-top: calc(var(--u) * 16); }
 /* three phones standing in a row: the middle one forward, the two behind it in its shadow */
 .app-phones { --ru: var(--g); position: relative; flex: none; width: calc(var(--ru) * 640); height: calc(var(--ru) * 500); z-index: 2; }
@@ -89,21 +88,22 @@
 .app-phones.is-mirror::after { display: none; }
 .app-set .set-below { min-height: calc(var(--g) * 140); }
 
-/* the store posters, whole: one row across the column that scrolls sideways when there are more
-   than fit. Then (the page's script) two arrow buttons under it, and the side with more to show fades out. */
-.gallery-row { --gap: calc(var(--u) * 20); --n: 5; display: flex; gap: var(--gap); margin: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: calc(var(--u) * 14); }
+/* what the app is, in a sentence or two; under it one quiet row of links, and Daily Llama's notice */
+.app-about .link-row { margin-top: calc(var(--u) * 24); gap: 8px calc(var(--u) * 40); font-size: max(16px, calc(var(--u) * 17)); }
+.app-fine { margin-top: calc(var(--u) * 20); max-width: 62em; font-size: max(13px, calc(var(--u) * 13.5)); line-height: 1.5; color: var(--c-ink-grey); }
+/* the store posters, whole: one row across the column. Up to five fill its width (--count is how many
+   there are), never taller than 70% of the window (--ratio is the tallest poster's height over its
+   width); more than five scroll sideways. Then (the page's script) two arrow buttons stand above the
+   row's right end, in the space over it, and the side with more to show fades out. */
+.gallery-row { --gap: calc(var(--u) * 20); --n: min(var(--count, 5), 5); display: flex; gap: var(--gap); margin: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: calc(var(--u) * 14); }
 .gallery-row::-webkit-scrollbar { display: none; }
-.gallery-row li { flex: none; width: calc((100% - var(--gap) * (var(--n) - 1)) / var(--n)); scroll-snap-align: start; }
+.gallery-row li { flex: none; width: min(calc((100% - var(--gap) * (var(--n) - 1)) / var(--n)), calc(70vh / var(--ratio, 2))); scroll-snap-align: start; }
 .gallery-row img { width: 100%; height: auto; border-radius: calc(var(--u) * 14); }
 .gallery { --edge: calc(var(--u) * 72); }
 .gallery.has-after .gallery-row { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent); }
 .gallery.has-before .gallery-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge)); mask-image: linear-gradient(90deg, transparent, #000 var(--edge)); }
 .gallery.has-before.has-after .gallery-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); }
-.gallery-keys { justify-content: flex-end; margin-top: var(--space-inner); }
-/* one ruled line: help at the left, the policies at the right */
-.app-strip-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px calc(var(--u) * 32); padding-top: calc(var(--u) * 22); border-top: 1px solid var(--c-line-strong); }
-.app-strip-links { display: flex; flex-wrap: wrap; gap: 10px calc(var(--u) * 28); }
-.app-strip-fine { margin-top: calc(var(--u) * 14); max-width: 62em; font-size: max(13px, calc(var(--u) * 13.5)); line-height: 1.5; color: var(--c-ink-grey); }
+.gallery-keys { position: absolute; right: 0; bottom: calc(100% + var(--u) * 20); }
 
 /* ---------- all apps: the filter is a segmented control under the title ---------- */
 .segmented { display: inline-flex; margin-bottom: var(--space-inner); border: 1px solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-bg-raised); overflow: hidden; }
@@ -130,15 +130,13 @@
 .panel-main { flex: 1; display: flex; align-items: center; gap: calc(var(--u) * 18); }
 .panel-main img { width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: var(--radius-icon); flex: none; }
 .panel-name { flex: 1; font-size: inherit; font-weight: 600; }
-.panel-links { display: flex; gap: calc(var(--u) * 28); width: calc(var(--u) * 290); color: var(--c-ink-grey); }
-.panel-links a:hover { color: var(--c-ink); }
+.panel-links { display: flex; gap: calc(var(--u) * 28); width: calc(var(--u) * 290); }
 
 /* the working page: one sentence and the address at the left, the form at the right */
 .has-picker .support-general, .has-picker .support-apps { display: none; }
 .has-picker .support-intro { display: block; }
 .has-picker .support-body { display: grid; grid-template-columns: calc(var(--u) * 354) minmax(0, 1fr); column-gap: calc(var(--u) * 72); align-items: start; }
-.support-or { margin-top: calc(var(--u) * 18); font-size: max(16px, calc(var(--u) * 17)); color: var(--c-ink-grey); }
-.support-or a { color: var(--c-ink); }
+.support-or { margin-top: calc(var(--u) * 18); font-size: max(16px, calc(var(--u) * 17)); }
 .has-form .support-write { display: block; grid-column: 2; }
 
 /* The form. Every field has the same label (bold, with a grey hint beside it) over a lit surface a
@@ -146,7 +144,7 @@
    with every app's icon set in it in a row; the line under it names the app. Whatever the page scrolls
    into view (a field with a mistake, the notice, the confirmation) stops clear of the header: the
    page's scroll-padding-top is the header's height and these margins are the air under it. */
-.support-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 20) calc(var(--u) * 18); }
+.support-form { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: calc(var(--u) * 20) calc(var(--u) * 18); }
 .field-wide, .form-end { grid-column: 1 / -1; }
 .field { position: relative; }
 .field > input, .field > textarea { scroll-margin-top: 44px; }
@@ -181,8 +179,7 @@
    empty, the name of the app under the pointer, or the chosen app's name in ink and its links */
 .pick-line { position: absolute; right: 0; top: 0; text-align: right; white-space: nowrap; font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; color: var(--c-ink-grey); }
 .pick-line.is-chosen .pick-line-name { font-weight: 600; color: var(--c-ink); }
-.pick-links i { margin: 0 .55em; font-style: normal; color: var(--c-ink-muted); }
-.pick-links a:hover { color: var(--c-ink); }
+.pick-links a { margin-left: calc(var(--u) * 24); }
 .pick-line.is-pointing .pick-links { opacity: 0; pointer-events: none; }
 .field-error, .field-count { margin-top: calc(var(--u) * 8); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; }
 .field-error { color: var(--c-alert); }
@@ -191,12 +188,14 @@
 /* a send that failed: said above the button, with the way out in the sentence */
 .form-notice.is-on { margin-bottom: calc(var(--u) * 20); padding-left: calc(var(--u) * 16); border-left: 2px solid var(--c-alert); max-width: calc(var(--u) * 620); }
 .form-send { --btn-h: 54px; --btn-pad: 28px; --btn-text: max(17px, calc(var(--u) * 17.5)); min-width: calc(var(--u) * 216); }
-.form-privacy { margin-top: calc(var(--u) * 16); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.5; color: var(--c-ink-grey); }
-.form-done-title { width: fit-content; margin: 0; font-size: calc(var(--u) * 48); line-height: .92; border-radius: 4px; }
+/* sent: the confirmation takes the page. The sentence beside the form goes with the form. */
+.is-sent .support-intro { display: none; }
+.has-picker .is-sent .support-body { display: block; }
+.form-done-title { width: fit-content; margin: 0; font-size: max(44px, calc(var(--u) * 72)); line-height: .92; border-radius: 4px; }
 .form-done-title:focus { outline: 0; }
 .form-done-email { overflow-wrap: anywhere; }
-.form-done-text { margin-top: calc(var(--u) * 20); font-size: max(16px, calc(var(--u) * 17)); }
-.form-again { margin-top: calc(var(--u) * 20); padding: 0; border: 0; background: none; font-size: max(16px, calc(var(--u) * 17)); }
+.form-done-text { margin-top: calc(var(--u) * 24); font-size: max(19px, calc(var(--u) * 23)); line-height: 1.42; letter-spacing: -.014em; }
+.form-again { margin-top: calc(var(--u) * 32); }
 
 /* ---------- not found: the title, one line and the way back ---------- */
 .empty-body { padding-bottom: var(--space-section); }
@@ -217,7 +216,7 @@
 
 /* ---------- between a phone and a desktop: the posters are larger and the support form takes the whole column ---------- */
 @media (max-width: 1099px) {
-  .gallery-row { --n: 3.5; }
+  .gallery-row { --n: min(var(--count, 3.5), 3.5); }
   .has-picker .support-body { display: block; }
   .has-form .support-write { padding-top: var(--space-inner); }
   .support-form { grid-template-columns: minmax(0, 1fr); }
@@ -244,6 +243,8 @@
   .gallery { --edge: 28px; }
   .gallery-row { --gap: 14px; --n: 1.3; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; border-radius: 0; }
   .gallery-row li { width: calc((100% - var(--gap)) / var(--n)); }
+  .app-about .link-row { gap: 0 22px; margin-top: 14px; }
+  .link-row .text-link { padding: 10px 0; }
   .gallery-keys { display: none; }
   .support-apps li { flex-wrap: wrap; gap: 6px 14px; }
   .panel-main { flex: 1 1 100%; flex-wrap: wrap; gap: 4px 14px; }
@@ -259,12 +260,11 @@
   .pick-line.is-empty { display: none; }
   .pick-line-name { display: block; }
   .pick-links { display: block; height: 32px; line-height: 32px; white-space: nowrap; }
-  .pick-links i:first-child { display: none; }
+  .pick-links a { margin: 0 24px 0 0; }
   .support-form { gap: 20px; }
   .field > input, .field > textarea { margin-top: 8px; padding: 12px 14px; }
   .field > textarea { height: 148px; }
   .form-send { width: 100%; }
-  .form-done-title { font-size: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

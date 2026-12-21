@@ -50,7 +50,7 @@ function initStage(): void {
   if (phoneEls.some(el => !el) || icons.length !== COUNT) return;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const compactQuery = window.matchMedia('(max-width: 760px)');
+  const compactQuery = window.matchMedia('(max-width: 900px)');
   let reducedMotion = motionQuery.matches;
   let compact = compactQuery.matches;
   const coarse = window.matchMedia('(pointer: coarse)').matches;
@@ -320,13 +320,19 @@ function initStage(): void {
     rigLink!.href = `/apps/${app.slug}/`;
     rigLink!.setAttribute('aria-label', `View app: ${app.name}`);
   }
+  /** The name over an icon: only for an icon under the pointer or the keyboard, and never for the app already on stage. */
+  function syncTip(): void {
+    const on = tipIndex >= 0 && tipIndex !== current;
+    if (on && !tip!.classList.contains('is-on')) tipPlaced = false;   // it appears over its icon rather than sliding in from the last one
+    tip!.classList.toggle('is-on', on);
+  }
   function updateShelf(): void {
     icons.forEach((icon, i) => {
       icon.classList.toggle('is-current', i === current);
       if (i === current) icon.setAttribute('aria-current', 'true'); else icon.removeAttribute('aria-current');
     });
     indicator.target = current;
-    if (tipIndex < 0) tip!.textContent = apps[current].name;
+    syncTip();
     if (compact) {
       const icon = icons[current];
       shelf!.scrollTo({ left: icon.offsetLeft - (shelf!.clientWidth - icon.offsetWidth) / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -647,8 +653,8 @@ function initStage(): void {
   });
 
   const plainClick = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-  const showTip = (i: number) => { if (tipIndex !== i) { tipIndex = i; tip.textContent = apps[i].name; } };
-  const hideTip = () => { tipIndex = -1; tip.textContent = apps[current].name; };
+  const showTip = (i: number) => { if (tipIndex !== i) { tipIndex = i; tip.textContent = apps[i].name; syncTip(); } };
+  const hideTip = () => { tipIndex = -1; syncTip(); };
   icons.forEach((icon, i) => {
     // each icon is a real link to the app's page; a plain click puts the app on stage instead,
     // and a click on the app already on stage follows the link

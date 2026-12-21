@@ -55,6 +55,12 @@
   --radius-pill: 99px;
   --radius-icon: 23%;
 
+  /* The page's design pixel, the header's height and the page's gutter: one rule for every page.
+     (The gutter is a percentage of whatever uses it, so it must be used on something as wide as the window.) */
+  --page-u: clamp(.86px, calc(100vw / 1440), 1.3px);
+  --header-h: calc(var(--page-u) * 88);
+  --gutter: max(20px, calc((100% - var(--page-u) * 1248) / 2));
+
   /* Focus: the gap between a control and its 2px ring */
   --focus-gap: 3px;
 
@@ -67,4 +73,7 @@
   --dur-fast: .18s;
   --dur-base: .35s;
   --dur-slow: .7s;
+}
+@media (max-width: 760px) {
+  :root { --page-u: 1px; --header-h: 64px; }
 }

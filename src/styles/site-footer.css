@@ -8,8 +8,7 @@
 .site-footer-mark:focus-visible { outline: 0; }
 .site-footer-mark:focus-visible .standing { outline: 2px solid var(--c-ink); outline-offset: calc(var(--focus-gap) + 2px); }
 .site-footer ul { display: flex; gap: calc(var(--u) * 30); list-style: none; padding: 0; font-weight: 500; }
-.site-footer ul a { display: block; padding: 12px 0 calc(var(--u) * 12); color: rgba(var(--ink-rgb), .62); transition: color .2s ease; }
-.site-footer ul a:hover { color: var(--c-ink); }
+.site-footer ul a { display: block; padding: 12px 0 calc(var(--u) * 12); }
 .site-footer p { margin-top: calc(var(--u) * 30); }
 @media (max-width: 760px) {
   .site-footer-inner { padding: 40px 0 32px; }

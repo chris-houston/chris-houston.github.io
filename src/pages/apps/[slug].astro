@@ -1,8 +1,8 @@
 ---
 /**
  * One app, alone under its own light: its name and three phones standing on the floor. Under the
- * floor, with no headings: what it is in a sentence or two, every store poster in a row, one ruled
- * line with help and policies, and a shelf of other apps.
+ * floor, with no headings: what it is in a sentence or two with a row of links to help and the
+ * policies, every store poster in a row, and a shelf of other apps.
  */
 import '../../styles/stage.css';
 import SiteLayout from '../../layouts/SiteLayout.astro';
@@ -13,13 +13,15 @@ import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
 import { appPosters } from '../../data/app-previews';
 import { appStage } from '../../data/app-stage';
 import { shelves } from '../../data/shelves';
-import { ARROW_LEFT, ARROW_RIGHT, platformText, ratingHtml, storeBadgesHtml, titleLines } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, ratingHtml, storeBadgesHtml, titleLines } from '../../lib/stage-markup';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
 const { app } = Astro.props;
 const stage = appStage[app.slug];
 const lines = titleLines(app);
 const posters = appPosters(app.slug);
+// the tallest poster's height over its width: the row's height is capped by it
+const tallest = Math.max(1, ...posters.map(poster => poster.height / poster.width)).toFixed(3);
 const isLlama = app.slug === 'daily-llama';
 const others = apps.filter(other => other.slug !== app.slug);
 const sameShelf = others.filter(other => other.category === app.category);
@@ -34,10 +36,7 @@ const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category ===
       <div class="app-copy">
         <FloorTitle lines={lines} kind="app" id="app-title" />
         <p class="app-tagline">{app.tagline}</p>
-        <div class="app-get">
-          <Fragment set:html={storeBadgesHtml(app)} />
-          <span class="app-platforms">{platformText(app)}</span>
-        </div>
+        <div class="app-get"><Fragment set:html={storeBadgesHtml(app)} /></div>
         {isLlama && <Fragment set:html={ratingHtml()} />}
       </div>
       <div class="app-phones">
@@ -53,34 +52,32 @@ const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category ===
     </div>
   </section>
 
-  <section class="wrap band" aria-label={`About ${app.name}`}>
-    <p class="lead app-about">{app.description}</p>
+  <section class="wrap band app-about" aria-label={`About ${app.name}`}>
+    <p class="lead">{app.description}</p>
+    <p class="link-row">
+      <a class="text-link" href={`/support/?app=${app.slug}`} aria-label={`Get help with ${app.name}`}>Get help</a>
+      {app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}
+      {app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}
+    </p>
+    {isLlama && <p class="app-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
   </section>
 
   <section class="wrap band gallery" aria-label={`${app.name} screenshots from the store`} data-gallery>
-    <ul class="gallery-row" tabindex="0" role="group" aria-label="Screenshots" data-gallery-row>
-      {posters.map(poster => <li><img src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" decoding="async" draggable="false" /></li>)}
-    </ul>
     <div class="arrow-keys gallery-keys" data-gallery-keys hidden>
       <button type="button" data-step="-1" aria-label="Previous screenshots"><Fragment set:html={ARROW_LEFT} /></button>
       <button type="button" data-step="1" aria-label="Next screenshots"><Fragment set:html={ARROW_RIGHT} /></button>
     </div>
-  </section>
-
-  <section class="wrap band app-strip" aria-label="Help and policies">
-    <div class="app-strip-line">
-      <a class="text-link" href={`/support/?app=${app.slug}`}>Get help with {app.name}</a>
-      {(app.privacy || app.terms) && <p class="app-strip-links">{app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}{app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}</p>}
-    </div>
-    {isLlama && <p class="app-strip-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
+    <ul class="gallery-row" tabindex="0" role="group" aria-label="Screenshots" style={`--count:${posters.length};--ratio:${tallest}`} data-gallery-row>
+      {posters.map(poster => <li><img src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" decoding="async" draggable="false" /></li>)}
+    </ul>
   </section>
 
   <section class="wrap app-more" aria-label={moreTitle}>
-    <Shelf title={moreTitle} apps={related}><a slot="aside" class="text-link" href="/apps/">All apps</a></Shelf>
+    <Shelf title={moreTitle} apps={related} />
   </section>
 </SiteLayout>
 <script>
-  // The row of posters: when it is wider than the page, two arrow buttons step through it and the
+  // The row of posters: when it is wider than the page, two arrow buttons above its right end step through it and the
   // side that has more to show fades out. When everything fits there are no arrows and no fades.
   const gallery = document.querySelector<HTMLElement>('[data-gallery]');
   const row = gallery?.querySelector<HTMLElement>('[data-gallery-row]');

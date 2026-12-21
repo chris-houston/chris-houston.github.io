@@ -88,7 +88,6 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   const message = field<HTMLTextAreaElement>('message');
   const email = field<HTMLInputElement>('email');
   const device = field<HTMLInputElement>('device');
-  const name = field<HTMLInputElement>('name');
   const trap = field<HTMLInputElement>('botcheck');
   const address = write.dataset.email ?? '';
   const sendLabel = button.textContent ?? 'Send message';
@@ -96,7 +95,7 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   let sending = false;
   // the way out of a failed send: an email link with the message already in it
   const fallbackLink = document.createElement('a');
-  fallbackLink.className = 'text-link';
+  fallbackLink.className = 'text-link in-text';
   fallbackLink.textContent = 'email it to me';
 
   const problems = new Map<HTMLInputElement | HTMLTextAreaElement, () => string>([
@@ -136,7 +135,7 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   write.addEventListener('pointerdown', () => write.classList.remove('by-keys'));
 
   const clearFailure = () => { notice.replaceChildren(); notice.classList.remove('is-on'); };
-  const showForm = () => { done.hidden = true; done.style.minHeight = ''; form.hidden = false; };
+  const showForm = () => { done.hidden = true; form.hidden = false; root.classList.remove('is-sent'); };
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -152,7 +151,8 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
       email: email.value.trim(),
       message: message.value.trim(),
       device: device.value.trim(),
-      name: name.value.trim(),
+      // the form no longer asks for a name; the relay still expects the key
+      name: '',
       page: window.location.href.slice(0, PAGE_LIMIT),
       // the honeypot: empty for a person, who can neither see nor reach the box
       botcheck: trap.checked ? trap.value || 'on' : ''
@@ -171,17 +171,15 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
       message.value = '';
       showCount();
       doneEmail.textContent = payload.email;
-      // On a wide screen the confirmation takes the form's place and its height, so nothing under it
-      // moves. On a narrow one it is as short as it is and is brought to the top of the window.
-      const wide = window.matchMedia('(min-width: 900px)').matches;
-      done.style.minHeight = wide ? `${form.offsetHeight}px` : '';
+      // The confirmation takes the page: the form and the sentence beside it go, and it is as short as it is.
       form.hidden = true;
       done.hidden = false;
+      root.classList.add('is-sent');
       doneTitle.focus({ preventScroll: true });
-      doneTitle.scrollIntoView({ block: wide ? 'nearest' : 'start' });
+      doneTitle.scrollIntoView({ block: 'nearest' });
       return;
     }
-    const tail = (payload.device ? `\n\nDevice: ${payload.device}` : '') + (payload.name ? `\n\n${payload.name}` : '');
+    const tail = payload.device ? `\n\nDevice: ${payload.device}` : '';
     fallbackLink.href = mailtoWith(address, sentAbout.subject, payload.message, tail);
     notice.replaceChildren(FAILURES[outcome], fallbackLink, '.');
     notice.classList.add('is-on');

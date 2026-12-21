@@ -15,8 +15,6 @@ export const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, ch
 
 const pct = (value: number): string => `${Math.round(value * 1000) / 1000}%`;
 
-export const firstSentence = (text: string): string => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
-
 /** The big name is set on one or two lines; the last word drops to the second line. */
 export function titleLines(app: App): string[] {
   const custom = appStage[app.slug]?.lines;
@@ -86,20 +84,19 @@ export function ratingHtml(): string {
   return `<div class="rating" role="img" aria-label="Rated ${score} out of 5, with ${count} ratings on the ${store}, checked ${checked}"><b>${score}</b>${STARS_HTML}<span>${count} ratings, ${store}</span></div>`;
 }
 
-/** "iPhone", "Android" or both. */
-export const platformText = (app: App): string => [app.stores.ios && 'iPhone', app.stores.android && 'Android'].filter(Boolean).join(' · ');
+/** "iPhone", "Android" or "iPhone and Android": said to screen readers where the platforms are not shown. */
+export const platformText = (app: App): string => [app.stores.ios && 'iPhone', app.stores.android && 'Android'].filter(Boolean).join(' and ');
 
 export const ARROW_RIGHT = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h9.5M8 3l4 4-4 4"/></svg>';
 export const ARROW_LEFT = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7H2.5M6 3L2 7l4 4"/></svg>';
 
-/** The copy block above the name: tagline, one sentence, then the stores and a button to the app's own page. Daily Llama adds its rating and its notice. */
+/** The copy block above the name: the tagline, then the stores and a button to the app's own page. Daily Llama adds its rating and its notice. */
 export function metaHtml(app: App): string {
   const row = (index: number) => `style="--row:${index}"`;
   const isLlama = app.slug === 'daily-llama';
   return `<p class="meta-row meta-tag" ${row(0)}>${escapeHtml(app.tagline)}</p>` +
-    `<p class="meta-row meta-desc" ${row(1)}>${escapeHtml(firstSentence(app.description))}</p>` +
-    `<div class="meta-row meta-cta" ${row(2)}>${storeBadgesHtml(app)}<a class="btn is-ghost" href="/apps/${app.slug}/" aria-label="View app: ${escapeHtml(app.name)}">View app${ARROW_RIGHT}</a></div>` +
-    (isLlama ? `<div class="meta-row meta-rating" ${row(3)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(4)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
+    `<div class="meta-row meta-cta" ${row(1)}>${storeBadgesHtml(app)}<a class="btn is-ghost" href="/apps/${app.slug}/" aria-label="View app: ${escapeHtml(app.name)}">View app${ARROW_RIGHT}</a></div>` +
+    (isLlama ? `<div class="meta-row meta-rating" ${row(2)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(3)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
 }
 
 /**
