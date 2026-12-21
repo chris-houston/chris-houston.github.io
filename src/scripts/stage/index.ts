@@ -714,7 +714,6 @@ function initStage(): void {
     if (s !== scrolled) {
       if (s > 0.004 !== scrolled > 0.004) stage!.classList.toggle('is-scrolled', s > 0.004 && !compact);
       scrolled = s;
-      light?.scroll(compact ? 0 : s);
       if (!frameId && heroVisible) render();
     }
   }
@@ -734,7 +733,6 @@ function initStage(): void {
         onTier: tier => setFx(fxOf(tier)),
       });
       if (!light) return;
-      light.scroll(compact ? 0 : scrolled);
       // catch up with whatever the load sequence has already done
       if (!intro) light.finish();
       else if (introStep >= 5) light.form();

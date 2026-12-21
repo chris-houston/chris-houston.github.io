@@ -30,8 +30,6 @@ export interface LightName {
   fall(): void;
   /** Load sequence: the dust becomes the name. */
   form(): void;
-  /** How far the hero has scrolled away, 0 to 1: the points let go of the name and pour down the page. */
-  scroll(amount: number): void;
   /** An app was chosen. */
   set(index: number, direction: number): void;
   /** Skip whatever is left of the load sequence and show the name. */
@@ -110,7 +108,6 @@ export function createLightName(options: LightOptions): LightName | null {
   let ready = false, destroyed = false, contextLost = false, active = false;
   let pending: 'fall' | 'form' | 'finish' | null = null, pendingAt = 0;
   let rebuildPending = false;         // the tier changed the point count; applied at the next switch or cross-fade
-  let scrollAmount = 0, scrollDrawn = 0;
   let fade = 0, fadeTarget = 0, bloom = tier.bloom ? 1 : 0, reflection = tier.reflection ? 1 : 0;
   let lastSwitch = -10;
   let settledAt = -1, nextSweep = Infinity, sweepStart = -10;
@@ -339,14 +336,13 @@ export function createLightName(options: LightOptions): LightName | null {
 
     renderer.draw({
       width: canvas.width, height: canvas.height, originX: originX * dpr, originY: originY * dpr, unit: unit * dpr, beamX,
-      time: now, age, moving, fade, sweep, bloom, reflection, scroll: scrollAmount,
+      time: now, age, moving, fade, sweep, bloom, reflection, scroll: 0,
       pointer: { x: pointer.x, y: pointer.y, strength: pointer.strength, trailX: pointer.trailX, trailY: pointer.trailY, vx: pointer.vx, vy: pointer.vy, radius: tier.pointerRadius },
     });
     framesDrawn++;
     cpuMs += (performance.now() - started - cpuMs) * 0.1;
 
-    const scrolling = scrollDrawn !== scrollAmount; scrollDrawn = scrollAmount;
-    const busy = moving || mode === 'fall' || sweeping || pointerBusy || scrolling || fade !== fadeTarget || bloom !== bloomTarget || reflection !== reflectionTarget || (rebuildPending && mode === 'name');
+    const busy = moving || mode === 'fall' || sweeping || pointerBusy || fade !== fadeTarget || bloom !== bloomTarget || reflection !== reflectionTarget || (rebuildPending && mode === 'name');
     if (busy) {
       loopState = 'animating';
       if (!forced) governor.frame(timestamp);
@@ -450,12 +446,7 @@ export function createLightName(options: LightOptions): LightName | null {
       if (!ready) { pending = 'finish'; return; }
       if (mode !== 'name') toName(1, { burst: false, fly: 0, ramp: 0.4, stagger: 0.25 });
     },
-    scroll(amount) {
-      const next = tier.pointerRadius > 84 ? clamp(amount, 0, 1) : 0;   // the lowest tier simply scrolls away
-      if (next === scrollAmount) return;
-      scrollAmount = next;
-      requestFrame();
-    },
+
     height: slug => sampler?.height(slug) ?? 0,
     destroy: shutDown,
   };
