@@ -1,5 +1,5 @@
-/* The site footer: the same on every page. Its line is a floor: the wordmark stands on it and
-   reflects under it, the links sit above it at the right, and the small print is beneath. */
+/* The site footer: the same on every page. Its line is a floor: the wordmark stands on it,
+   the links sit above it at the right, and the small print is beneath. */
 .site-footer { --u: clamp(.86px, calc(100vw / 1440), 1.3px); position: relative; background: var(--c-bg); }
 .site-footer-inner { width: min(calc(var(--u) * 1248), calc(100% - 40px)); margin: 0 auto; padding: calc(var(--u) * 56) 0 calc(var(--u) * 40);
   font-size: max(13px, calc(var(--u) * 14)); line-height: 1.4; color: var(--c-ink-muted); }

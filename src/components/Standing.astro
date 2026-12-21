@@ -1,10 +1,11 @@
 ---
 /**
- * Display type standing on a line: the word, and under the line its reflection (a copy, flipped
- * and fading, hidden from assistive tech). The parent puts the bottom edge of this box on its line.
+ * Display type standing on a line: the word, and (unless `mirror` is false) under the line its
+ * reflection: a copy, flipped and fading, hidden from assistive tech. The parent puts the bottom
+ * edge of this box on its line.
  */
 import '../styles/standing.css';
-interface Props { text: string; }
-const { text } = Astro.props;
+interface Props { text: string; mirror?: boolean; }
+const { text, mirror = true } = Astro.props;
 ---
-<span class="standing"><span class="standing-up"><b>{text}</b></span><span class="standing-re" aria-hidden="true"><b>{text}</b></span></span>
+<span class="standing"><span class="standing-up"><b>{text}</b></span>{mirror && <span class="standing-re" aria-hidden="true"><b>{text}</b></span>}</span>

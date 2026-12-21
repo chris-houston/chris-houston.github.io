@@ -15,8 +15,8 @@ const current = (href: string) => (path.startsWith(href) ? (path === href ? 'pag
   <a class="site-header-mark" href="/" aria-label="Houston Apps home"><Standing text="Houston Apps" /></a>
   <nav aria-label="Main navigation">
     <ul>
-      <li><a class="site-header-link" href="/apps/" aria-current={current('/apps/')}><Standing text="Apps" /></a></li>
-      <li><a class="site-header-link" href="/support/" aria-current={current('/support/')}><Standing text="Support" /></a></li>
+      <li><a class="site-header-link" href="/apps/" aria-current={current('/apps/')}><Standing text="Apps" mirror={false} /></a></li>
+      <li><a class="site-header-link" href="/support/" aria-current={current('/support/')}><Standing text="Support" mirror={false} /></a></li>
     </ul>
   </nav>
 </header>

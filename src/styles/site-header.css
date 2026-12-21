@@ -38,7 +38,6 @@
 /* the links are smaller and sit clear of the line, their caps level with the top of the wordmark's
    (--lift is the gap under them: the difference of the two sizes times the cap height, .668em);
    the floor lights up under the current page, and more faintly under the pointer */
-.site-header-link .standing-re { display: none; }
 .site-header-link::after { content: ""; position: absolute; left: var(--link-pad); right: calc(var(--link-pad) + .07em); bottom: calc(var(--line) * -1); height: 2px; background: var(--c-ink); opacity: 0; transition: opacity .2s ease; z-index: 1; }
 .site-header-link:is(:hover, :focus-visible)::after { opacity: .45; }
 .site-header-link[aria-current]::after { opacity: 1; }
