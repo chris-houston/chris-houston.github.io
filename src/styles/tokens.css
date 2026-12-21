@@ -16,6 +16,7 @@
   --c-ink-grey: rgba(var(--ink-rgb), .66);   /* the one grey on the inner pages */
   --c-ink-muted: rgba(var(--ink-rgb), .45);
   --c-ink-faint: rgba(var(--ink-rgb), .3);
+  --c-alert: #ff9a85;                        /* a form field that needs putting right */
   --c-line: rgba(255, 255, 255, .1);
   --c-line-strong: rgba(255, 255, 255, .16);
   --c-surface: rgba(255, 255, 255, .055);

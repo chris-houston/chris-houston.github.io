@@ -183,6 +183,50 @@
 .has-picker .panel-links { flex-wrap: wrap; gap: calc(var(--u) * 8) calc(var(--u) * 28); width: auto; margin-top: calc(var(--u) * 26); color: var(--c-ink); }
 .has-picker .panel-about { display: inline; }
 
+/* The contact form (only in the page when a Web3Forms key is set, only shown once its script runs:
+   .has-form). The chosen app's name, guidance and links keep the left; the form stands to the right.
+   Fields are lines to write on, not boxes: a label, the text, a hairline under it. */
+.pick-other, .support-write, .support-apps li[data-general], .form-trap { display: none; }
+.has-picker .has-form .pick-other { display: block; margin-top: calc(var(--u) * 26); font-size: max(16px, calc(var(--u) * 18)); line-height: 1.3; }
+.pick-other-label { cursor: pointer; color: var(--c-ink-grey); border-radius: 2px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .28em; text-decoration-color: rgba(var(--ink-rgb), .4); }
+.pick-other-label:hover, .pick-other input:checked + .pick-other-label { color: var(--c-ink); }
+.pick-other input:checked + .pick-other-label { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
+.pick-other input:focus-visible + .pick-other-label { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
+.has-picker .has-form .support-general { margin-top: calc(var(--u) * 12); }
+.has-picker .has-form.has-choice { display: grid; grid-template-columns: calc(var(--u) * 500) minmax(0, 1fr); column-gap: calc(var(--u) * 124); align-items: start; }
+.has-picker .has-form.has-choice > .pick { grid-column: 1 / -1; }
+.has-picker .has-form .support-apps li.is-open { display: block; }
+.has-picker .has-form .panel-main { width: auto; padding: 0; }
+.has-picker .has-form .panel-email, .has-picker .has-form .panel-address, .has-picker .has-form .panel-text.grey { display: none; }
+.has-picker .has-form .panel-side { max-width: calc(var(--u) * 420); padding-top: calc(var(--u) * 22); }
+.has-picker .has-form.has-choice .support-write { display: block; padding-top: calc(var(--u) * 50); }
+.support-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 30) calc(var(--u) * 40); }
+.field-wide, .form-end { grid-column: 1 / -1; }
+.field label { display: block; font-size: max(15px, calc(var(--u) * 16)); line-height: 1.3; font-weight: 600; }
+.field-hint { margin-left: .35em; font-weight: 400; color: var(--c-ink-grey); }
+.field input, .field textarea { display: block; width: 100%; margin: calc(var(--u) * 4) 0 0; padding: 8px 0 9px; border: 0; border-bottom: 1px solid var(--c-ink-muted); border-radius: 0; background: none; color: var(--c-ink);
+  font: inherit; font-size: max(17px, calc(var(--u) * 19)); line-height: 1.45; -webkit-appearance: none; appearance: none; outline: 0; }
+.field textarea { min-height: calc(1.45em * 4 + 18px); resize: vertical; }
+.field ::placeholder { color: var(--c-ink-muted); opacity: 1; }
+.field input:hover, .field textarea:hover { border-bottom-color: var(--c-ink-grey); }
+/* focus: the line the text stands on turns to full ink and doubles in weight */
+.field input:focus, .field textarea:focus { padding-bottom: 8px; border-bottom: 2px solid var(--c-ink); }
+.field [aria-invalid="true"], .field [aria-invalid="true"]:focus { border-bottom-color: var(--c-alert); }
+.field input:-webkit-autofill { -webkit-text-fill-color: var(--c-ink); caret-color: var(--c-ink); box-shadow: 0 0 0 100px var(--c-bg) inset; }
+.field-error { margin-top: calc(var(--u) * 8); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.4; color: var(--c-alert); }
+.form-end { padding-top: calc(var(--u) * 6); }
+.form-send { padding: 0; border: 0; background: none; border-radius: 2px; font-size: max(19px, calc(var(--u) * 25)); line-height: 1.25; font-weight: 600; letter-spacing: -.022em;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; text-decoration-color: rgb(var(--c, var(--ink-rgb))); }
+.form-send:disabled { color: var(--c-ink-grey); text-decoration-color: transparent; cursor: default; }
+.form-status { margin-top: calc(var(--u) * 20); max-width: calc(var(--u) * 520); }
+.form-status:empty { display: none; }
+.form-fallback { margin-top: calc(var(--u) * 8); }
+.form-privacy { margin-top: calc(var(--u) * 22); max-width: calc(var(--u) * 500); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.5; color: var(--c-ink-grey); }
+.form-done:focus { outline: 0; }
+.form-done-text { font-size: max(19px, calc(var(--u) * 25)); line-height: 1.25; font-weight: 600; letter-spacing: -.022em; }
+.form-again { margin-top: calc(var(--u) * 16); padding: 0; border: 0; background: none; }
+.form-or { margin-top: calc(var(--u) * 30); font-size: max(16px, calc(var(--u) * 18)); }
+
 /* ---------- not found: the stage, dark and empty ---------- */
 .empty-set { --floor: calc(var(--u) * 520); --lx: calc(var(--u) * 624); min-height: calc(100vh - var(--u) * 110); }
 .empty-set .set-pool { display: none; }
@@ -254,6 +298,12 @@
   .has-picker .panel-name { font-size: 46px; }
   .has-picker .panel-email { margin-top: 20px; padding: 0; }
   .has-picker .panel-side { max-width: none; padding: 26px 0 0; }
+  .has-picker .has-form .pick-other { margin-top: 4px; }
+  .has-picker .has-form.has-choice { display: block; }
+  .has-picker .has-form .panel-side { max-width: none; padding-top: 16px; }
+  .has-picker .has-form.has-choice .support-write { padding-top: 34px; }
+  .support-form { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .form-or { overflow-wrap: anywhere; }
   .empty-set { min-height: 0; padding-bottom: 80px; }
   .empty-text { padding-top: 110px; }
   .empty-text .text-link { display: block; margin: 10px 0 0; width: fit-content; }
