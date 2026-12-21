@@ -1,10 +1,11 @@
 /**
- * The support picker. Choosing an app's icon shows that app's details under the row and puts
- * the choice in the address (/support/?app=slug), which is also how an app's page links here.
- * Without this script the page is the plain list of every app.
+ * The support page. The message is about nothing in particular until an app's icon is chosen;
+ * choosing one shows that app's name, guidance and links and puts the choice in the address
+ * (/support/?app=slug, which is also how an app's page links here). Choosing the same icon again,
+ * or Clear, goes back to no particular app. Without this script the page is the plain list of every app.
  *
  * When the page carries the contact form (SUPPORT_FORM_ENDPOINT is set in src/data/site.ts) this
- * also runs it: one form for whichever app is chosen, sent as JSON text to that endpoint (the relay in
+ * also runs it: one form, always there, sent as JSON text to that endpoint (the relay in
  * relay/apps-script, which answers { ok: true } or { ok: false, error: code }). Nothing typed is
  * stored anywhere; a draft lives in the fields, so it survives a change of app and a failed send.
  */
@@ -15,6 +16,8 @@ const GENERAL = 'general';
 const PAGE_LIMIT = 300;
 /** Mail apps and browsers truncate long mailto links; stay well inside what they all accept. */
 const MAILTO_LIMIT = 1800;
+/** The message's character count shows once it is this close to the field's limit. */
+const COUNT_FROM = 3500;
 
 type Topic = { subject: string; app: string; appName: string };
 const GENERAL_TOPIC: Topic = { subject: 'Houston Apps support', app: GENERAL, appName: 'Something else' };
@@ -76,7 +79,9 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   const fallbackLink = root.querySelector<HTMLAnchorElement>('[data-form-mailto]');
   const orLink = root.querySelector<HTMLAnchorElement>('[data-form-or]');
   const again = root.querySelector<HTMLButtonElement>('[data-form-again]');
-  if (!SUPPORT_FORM_ENDPOINT || !write || !form || !done || !button || !status || !fallback || !fallbackLink || !orLink || !again) return null;
+  const notice = root.querySelector<HTMLElement>('[data-form-notice]');
+  const count = root.querySelector<HTMLElement>('[data-form-count]');
+  if (!SUPPORT_FORM_ENDPOINT || !write || !form || !done || !button || !status || !fallback || !fallbackLink || !orLink || !again || !notice || !count) return null;
 
   const field = <T extends HTMLElement>(name: string) => form.elements.namedItem(name) as T;
   const message = field<HTMLTextAreaElement>('message');
@@ -112,8 +117,21 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
     control.addEventListener('input', () => { if (control.hasAttribute('aria-invalid')) check(control); });
   }
 
-  const clearFailure = () => { status.textContent = ''; fallback.hidden = true; };
-  const showForm = () => { done.hidden = true; form.hidden = false; };
+  const limit = message.maxLength > 0 ? message.maxLength : 4000;
+  const showCount = () => {
+    const length = message.value.length;
+    count.hidden = length <= COUNT_FROM;
+    if (!count.hidden) count.textContent = `${length.toLocaleString('en-US')} of ${limit.toLocaleString('en-US')} characters`;
+  };
+  message.addEventListener('input', showCount);
+
+  // text fields take the focus ring only from the keyboard; a click or tap just turns the border
+  write.addEventListener('keydown', event => { if (event.key === 'Tab') write.classList.add('by-keys'); });
+  write.addEventListener('keyup', event => { if (event.key === 'Tab') write.classList.add('by-keys'); });
+  write.addEventListener('pointerdown', () => write.classList.remove('by-keys'));
+
+  const clearFailure = () => { status.textContent = ''; fallback.hidden = true; notice.classList.remove('is-on'); };
+  const showForm = () => { done.hidden = true; done.style.minHeight = ''; form.hidden = false; };
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -146,6 +164,9 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
 
     if (outcome === 'sent') {
       message.value = '';
+      showCount();
+      // the confirmation takes the form's place and its height, so nothing under it moves
+      done.style.minHeight = `${form.offsetHeight}px`;
       form.hidden = true;
       done.hidden = false;
       done.focus();
@@ -154,6 +175,7 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
     const tail = (payload.device ? `\n\nDevice: ${payload.device}` : '') + (payload.name ? `\n\n${payload.name}` : '');
     fallbackLink.href = mailtoWith(address, sentAbout.subject, payload.message, tail);
     fallback.hidden = false;
+    notice.classList.add('is-on');
     status.textContent = FAILURES[outcome];
     if (document.activeElement === document.body) button.focus();
   });
@@ -175,30 +197,52 @@ if (root) {
   const radios = Array.from(root.querySelectorAll<HTMLInputElement>('input[name="app"]'));
   const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-app]'));
   const row = root.querySelector<HTMLElement>('[data-support-row]');
+  const clear = root.querySelector<HTMLButtonElement>('[data-support-clear]');
+  const general = radios.find(radio => radio.value === GENERAL);
   const setTopic = contactForm(root);
   if (setTopic) root.classList.add('has-form');
 
   const show = (slug: string) => {
     for (const panel of panels) panel.classList.toggle('is-open', panel.dataset.app === slug);
-    root.classList.add('has-choice');
+    root.classList.toggle('has-choice', slug !== GENERAL);
+    if (clear) clear.hidden = slug === GENERAL;
     if (!setTopic) return;
     const panel = panels.find(item => item.dataset.app === slug);
     const appName = panel?.querySelector('.panel-name')?.textContent?.trim() ?? '';
     setTopic(
       slug === GENERAL || !appName ? GENERAL_TOPIC : { subject: `${appName} support`, app: slug, appName },
-      panel?.style.getPropertyValue('--c') ?? ''
+      slug === GENERAL ? '' : panel?.style.getPropertyValue('--c') ?? ''
     );
   };
 
+  /** Shows a choice and keeps it in the address; no particular app is the bare address. */
+  const choose = (slug: string) => {
+    show(slug);
+    const query = slug === GENERAL ? '' : `?app=${encodeURIComponent(slug)}`;
+    history.replaceState(history.state, '', window.location.pathname + query);
+  };
+  /** Back to no particular app. The focus follows only when it was on what is going away. */
+  const reset = (focus: boolean) => {
+    if (!general) return;
+    general.checked = true;
+    choose(GENERAL);
+    if (focus) general.focus();
+  };
+
   for (const radio of radios) {
-    radio.addEventListener('change', () => {
-      show(radio.value);
-      history.replaceState(history.state, '', `${window.location.pathname}?app=${encodeURIComponent(radio.value)}`);
-    });
+    radio.addEventListener('change', () => choose(radio.value));
+    if (radio === general) continue;
+    // a click on the icon that is already chosen puts it back
+    radio.labels?.forEach(label => label.addEventListener('click', event => {
+      if (!radio.checked) return;
+      event.preventDefault();
+      reset(document.activeElement === radio);
+    }));
   }
+  clear?.addEventListener('click', () => reset(true));
 
   const requested = new URLSearchParams(window.location.search).get('app');
-  const chosen = radios.find(radio => radio.value === requested);
+  const chosen = radios.find(radio => radio.value === requested) ?? general;
   if (chosen) {
     chosen.checked = true;
     show(chosen.value);

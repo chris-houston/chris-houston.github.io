@@ -1,10 +1,11 @@
 ---
 /**
- * Support: pick the app it is about, then email. The markup is the whole page without JavaScript:
- * the address, what to put in the message, and every app with its email link and policies.
- * src/scripts/support.ts turns that list into the picker (one app's details at a time).
- * With a form endpoint in src/data/site.ts the chosen app's details also carry a contact form
- * (one form for every app, so a draft survives a change of app); without one none of it is rendered.
+ * Support: write to me here, about one app or about anything. Without JavaScript the markup is a
+ * plain page: the address, what to put in the message, and every app with its email link and policies.
+ * src/scripts/support.ts turns it into the working page: the title and the 13 icons stand on one
+ * floor line (the icons are an optional radio group; "No particular app" is its default), the
+ * chosen topic's name, guidance and links are set under the title, and the form under the icons.
+ * With no form endpoint in src/data/site.ts no form is rendered and each topic carries an email link.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
 import FloorTitle from '../components/FloorTitle.astro';
@@ -17,102 +18,121 @@ const mailto = (name: string) => `mailto:${email}?subject=${encodeURIComponent(`
 const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
 ---
 <SiteLayout title="Support · Houston Apps" description="Email me for help with any of my apps. Privacy policies and terms of service for each app are listed here.">
-  <section class="set support-set is-plain" aria-labelledby="support-title">
-    <div class="wrap set-above"><FloorTitle lines={['Support']} size={136} id="support-title" /></div>
-    <div class="wrap set-below" aria-hidden="true"><i class="set-pool"></i><FloorTitle lines={['Support']} size={136} mirror /></div>
-  </section>
-  <section class="wrap support" data-support aria-label="Email me about an app">
+  <div class="support" data-support>
     <script is:inline>document.documentElement.classList.add('has-picker');</script>
-    <div class="pick" role="radiogroup" aria-labelledby="pick-question">
-      <p class="pick-question" id="pick-question">Which app is it about?</p>
-      <div class="pick-row" data-support-row>
-        {apps.map(app => (
-          <div class="pick-cell">
-            <input class="sr-only" type="radio" name="app" id={`pick-${app.slug}`} value={app.slug} autocomplete="off" />
-            <label class="pick-item" for={`pick-${app.slug}`} style={light(app.slug)}>
-              <span class="pick-art"><img src={app.icon} alt="" width="72" height="72" draggable="false" /></span>
-              <span class="pick-reflection" aria-hidden="true"><img src={app.icon} alt="" width="72" height="72" draggable="false" /></span>
-              <span class="pick-name">{app.name}</span>
-            </label>
-          </div>
-        ))}
-      </div>
-      {hasForm && (
-        <p class="pick-other">
-          <input class="sr-only" type="radio" name="app" id="pick-general" value="general" autocomplete="off" />
-          <label class="pick-other-label" for="pick-general">Something else</label>
-        </p>
-      )}
-    </div>
-    <div class="support-general">
-      <p><span class="when-picker">Or just email me at</span><span class="when-list">Email me at</span> <a class="text-link support-address" href={`mailto:${email}`}>{email}</a>.</p>
-      <p class="when-list">Tell me which app, what phone you’re on and what went wrong. I read everything.</p>
-      <p class="when-list grey">Please leave passwords and payment details out of your message.</p>
-    </div>
-    <ul class="support-apps">
-      {apps.map(app => (
-        <li data-app={app.slug} style={light(app.slug)}>
-          <div class="panel-main">
-            <img src={app.icon} width="40" height="40" alt="" loading="lazy" />
-            <h2 class="panel-name">{app.name}</h2>
-            <a class="panel-email" href={mailto(app.name)}>Email me about {app.name}</a>
-            <p class="panel-address">{email}</p>
-          </div>
-          <div class="panel-side">
-            <p class="panel-text">Tell me what phone you’re on and what went wrong. I read everything.</p>
-            <p class="panel-text grey">Please leave passwords and payment details out of your message.</p>
-            <p class="panel-links">
-              {app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}
-              {app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}
-              <a class="text-link panel-about" href={`/apps/${app.slug}/`}>About {app.name}</a>
+    <section class="set support-set is-plain" aria-labelledby="support-title">
+      <div class="wrap set-above">
+        <FloorTitle lines={['Support']} size={96} id="support-title" />
+        <div class="pick">
+          <div class="pick-group" role="radiogroup" aria-labelledby="pick-question">
+            <p class="pick-head">
+              <span id="pick-question">Which app? <span class="grey">Optional</span></span>
+              <span class="pick-none">
+                <input class="sr-only" type="radio" name="app" id="pick-general" value="general" autocomplete="off" checked />
+                <label class="pick-none-label" for="pick-general">No particular app</label>
+              </span>
             </p>
+            <div class="pick-row" data-support-row>
+              {apps.map(app => (
+                <div class="pick-cell">
+                  <input class="sr-only" type="radio" name="app" id={`pick-${app.slug}`} value={app.slug} autocomplete="off" />
+                  <label class="pick-item" for={`pick-${app.slug}`} style={light(app.slug)}>
+                    <span class="pick-art"><img src={app.icon} alt="" width="72" height="72" draggable="false" /></span>
+                    <span class="pick-reflection" aria-hidden="true"><img src={app.icon} alt="" width="72" height="72" draggable="false" /></span>
+                    <span class="pick-name">{app.name}</span>
+                  </label>
+                </div>
+              ))}
+            </div>
           </div>
-        </li>
-      ))}
-      {hasForm && (
-        <li data-app="general" data-general>
-          <div class="panel-main"><h2 class="panel-name">Something else</h2></div>
-          <div class="panel-side"><p class="panel-text">A question, an idea or a hello. I read everything.</p></div>
-        </li>
-      )}
-    </ul>
-    {hasForm && (
-      <div class="support-write" data-support-write data-email={email}>
-        <form class="support-form" data-support-form novalidate>
-          <input class="form-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <div class="field field-wide">
-            <label for="form-message">Your message</label>
-            <textarea id="form-message" name="message" rows="5" maxlength="4000" required aria-describedby="form-message-error"></textarea>
-            <p class="field-error" id="form-message-error" hidden></p>
-          </div>
-          <div class="field field-wide">
-            <label for="form-email">Your email <span class="field-hint">so I can reply</span></label>
-            <input id="form-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="form-email-error" />
-            <p class="field-error" id="form-email-error" hidden></p>
-          </div>
-          <div class="field">
-            <label for="form-device">Your phone or tablet <span class="field-hint">optional</span></label>
-            <input id="form-device" name="device" type="text" autocomplete="off" maxlength="120" placeholder="iPhone 15, iOS 18" />
-          </div>
-          <div class="field">
-            <label for="form-name">Your name <span class="field-hint">optional</span></label>
-            <input id="form-name" name="name" type="text" autocomplete="name" maxlength="120" />
-          </div>
-          <div class="form-end">
-            <button class="form-send" type="submit" data-form-send>Send message</button>
-            <p class="form-status" role="status" aria-live="polite" data-form-status></p>
-            <p class="form-fallback" data-form-fallback hidden><a class="text-link" href={`mailto:${email}`} data-form-mailto>Email me this message instead</a></p>
-            <p class="form-privacy">This form sends your message to me. Please leave out passwords and payment details.</p>
-          </div>
-        </form>
-        <div class="form-done" data-form-done tabindex="-1" hidden>
-          <p class="form-done-text">Sent. I read everything and reply by email.</p>
-          <p><button class="form-again text-link" type="button" data-form-again>Send another message</button></p>
+          <button class="pick-clear" type="button" data-support-clear hidden>Clear</button>
         </div>
-        <p class="form-or">Or email me at <a class="text-link support-address" href={`mailto:${email}`} data-form-or>{email}</a></p>
       </div>
-    )}
-  </section>
+      <div class="wrap set-below" aria-hidden="true"><i class="set-pool"></i><FloorTitle lines={['Support']} size={96} mirror /></div>
+    </section>
+    <section class="wrap support-body" aria-label="Write to me">
+      <div class="support-about">
+        <div class="support-general">
+          <p>Email me at <a class="text-link support-address" href={`mailto:${email}`}>{email}</a>.</p>
+          <p>Tell me which app, what phone you’re on and what went wrong. I read everything.</p>
+          <p class="grey">Please leave passwords and payment details out of your message.</p>
+        </div>
+        <ul class="support-apps">
+          <li class="is-open" data-app="general" data-general>
+            <div class="panel-main">
+              <h2 class="panel-name">A question</h2>
+              <a class="panel-email" href={mailto('Houston Apps')}>Email me</a>
+              <p class="panel-address">{email}</p>
+            </div>
+            <div class="panel-side">
+              <p class="panel-text">An idea, a problem or a hello. If it’s about one app, choose it above. I read everything.</p>
+            </div>
+          </li>
+          {apps.map(app => (
+            <li data-app={app.slug} style={light(app.slug)}>
+              <div class="panel-main">
+                <img src={app.icon} width="40" height="40" alt="" loading="lazy" />
+                <h2 class="panel-name">{app.name}</h2>
+                <a class="panel-email" href={mailto(app.name)}>Email me about {app.name}</a>
+                <p class="panel-address">{email}</p>
+              </div>
+              <div class="panel-side">
+                <p class="panel-text">Tell me what phone you’re on and what went wrong. I read everything.</p>
+                <p class="panel-text panel-care grey">Please leave passwords and payment details out of your message.</p>
+                <p class="panel-links">
+                  {app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}
+                  {app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}
+                  <a class="text-link panel-about" href={`/apps/${app.slug}/`}>About {app.name}</a>
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {hasForm && (
+        <div class="support-write" data-support-write data-email={email}>
+          <form class="support-form" data-support-form novalidate>
+            <input class="form-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="field field-wide">
+              <label for="form-message">Your message</label>
+              <textarea id="form-message" name="message" rows="6" maxlength="4000" required aria-describedby="form-message-error form-message-count"></textarea>
+              <p class="field-count" id="form-message-count" data-form-count hidden></p>
+              <p class="field-error" id="form-message-error" hidden></p>
+            </div>
+            <div class="field field-wide">
+              <label for="form-email">Your email <span class="field-hint">so I can reply</span></label>
+              <input id="form-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="form-email-error" />
+              <p class="field-error" id="form-email-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="form-device">Your phone or tablet <span class="field-hint">optional</span></label>
+              <input id="form-device" name="device" type="text" autocomplete="off" maxlength="120" placeholder="iPhone 15, iOS 18" />
+            </div>
+            <div class="field">
+              <label for="form-name">Your name <span class="field-hint">optional</span></label>
+              <input id="form-name" name="name" type="text" autocomplete="name" maxlength="120" />
+            </div>
+            <div class="form-end">
+              <div class="form-notice" data-form-notice>
+                <p class="form-status" role="status" aria-live="polite" data-form-status></p>
+                <p class="form-fallback" data-form-fallback hidden><a class="text-link" href={`mailto:${email}`} data-form-mailto>Email me this message instead</a></p>
+              </div>
+              <button class="form-send" type="submit" data-form-send>Send message</button>
+              <p class="form-privacy">This form sends your message to me. Please leave out passwords and payment details.</p>
+            </div>
+          </form>
+          <div class="form-done" data-form-done tabindex="-1" hidden>
+            <p class="form-done-title display">Sent</p>
+            <p class="form-done-text">I read everything and reply by email.</p>
+            <p><button class="form-again text-link" type="button" data-form-again>Send another message</button></p>
+          </div>
+        </div>
+      )}
+      {hasForm && (
+        <p class="support-or">Or email me at <a class="text-link support-address" href={`mailto:${email}`} data-form-or>{email}</a></p>
+      )}
+    </section>
+  </div>
 </SiteLayout>
 <script>
   import '../scripts/support';
