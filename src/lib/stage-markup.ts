@@ -4,7 +4,7 @@
  * paths call these functions, so the two can never drift apart.
  */
 import { DAILY_LLAMA_NOTICE, type App } from '../data/apps';
-import { appStage, dailyLlamaRating, type StageScreen } from '../data/app-stage';
+import { appStage, dailyLlamaRating, drawsStatus, type StageScreen } from '../data/app-stage';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, char => ESCAPES[char]);
@@ -30,6 +30,7 @@ const STATUS_SVG = '<svg viewBox="0 0 300 62" aria-hidden="true">' +
 
 /**
  * The inside of a phone screen: the app's screen, then the status bar and the home indicator the phone draws over it.
+ * A screen that brings its own status bar (`own`) or has none (`none`) gets no drawn one.
  * Everything is in percentages, so it scales with the phone and needs no measuring. `decorative` empties the alt text
  * (reflections, repeated screens). `small` takes the screen's small copy where it has one (the line-up on /apps/).
  */
@@ -37,7 +38,7 @@ export function shotHtml(app: App, screen: StageScreen, decorative = false, smal
   const alt = decorative ? '' : escapeHtml(`${app.name}: ${screen.label}`);
   const [src, width, height] = small && screen.small ? [screen.small, 300, 654] : [screen.src, 600, 1308];
   return `<img src="${src}" alt="${alt}" width="${width}" height="${height}" decoding="async" draggable="false">` +
-    `<i class="shot-status is-${screen.status}">${STATUS_SVG}</i>` +
+    (drawsStatus(screen.status) ? `<i class="shot-status is-${screen.status}">${STATUS_SVG}</i>` : '') +
     (screen.home ? `<i class="shot-home is-${screen.home}"></i>` : '');
 }
 

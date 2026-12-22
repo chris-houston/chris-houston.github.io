@@ -72,20 +72,25 @@
 .app-tagline { max-width: calc(var(--u) * 520); font-size: calc(var(--u) * 28); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
 .app-get { margin-top: calc(var(--u) * 22); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 10) calc(var(--u) * 12); }
 .app-copy .rating { margin-top: calc(var(--u) * 16); }
-/* three phones standing in a row: the middle one forward, the two behind it in its shadow */
+/* the app's phones standing in a row: the middle one forward on the light, the others (both, the right one alone, or none:
+   `data-phones`) a step behind it in its shadow. The row keeps its width, so the middle phone never leaves the light. */
 .app-phones { --ru: var(--g); position: relative; flex: none; width: calc(var(--ru) * 640); height: calc(var(--ru) * 500); z-index: 2; }
 .app-phones .phone { --w: calc(var(--ru) * 236); pointer-events: none; }
 .app-phones .s1 { z-index: 2; }
 .app-phones .s0, .app-phones .s2 { --w: calc(var(--ru) * 204); }
 .app-phones .s0 { transform: translateX(calc(var(--ru) * -208)); }
 .app-phones .s2 { transform: translateX(calc(var(--ru) * 208)); }
-.app-phones .s0 .phone-dim { --dim-from: 90deg; opacity: .5; }
-.app-phones .s2 .phone-dim { --dim-from: 270deg; opacity: .5; }
+.app-phones .s0 .phone-dim { --dim-from: 90deg; opacity: .2; }
+.app-phones .s2 .phone-dim { --dim-from: 270deg; opacity: .2; }
 .app-phones .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), 0 0 calc(var(--ru) * 60) rgba(0, 0, 0, .5); }
 .app-phones::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: calc(var(--ru) * -10); height: calc(var(--ru) * 20); border-radius: 50%; background: #000; filter: blur(calc(var(--ru) * 10)); opacity: .8; z-index: 3; }
 .app-phones.is-mirror { position: absolute; right: 0; bottom: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; filter: blur(calc(var(--ru) * 1.6)) saturate(.9); opacity: .42;
   -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 8%, transparent 22%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 8%, transparent 22%); }
 .app-phones.is-mirror::after { display: none; }
+/* the shadow on the floor reaches only as far as the phones do */
+.app-phones[data-phones="none"]::after { left: 30%; right: 30%; }
+.app-phones[data-phones="right"]::after { left: 30%; }
+.app-phones[data-phones="left"]::after { right: 30%; }
 .app-set .set-below { min-height: calc(var(--g) * 140); }
 
 /* what the app is, in a sentence or two; under it one quiet row of links, and Daily Llama's notice */

@@ -1,6 +1,7 @@
 ---
 /**
- * One app, alone under its own light: its name and three phones standing on the floor. Under the
+ * One app, alone under its own light: its name and its phones standing on the floor (three, or as many as it has
+ * honest screens for; the centre one always stands on the light). Under the
  * floor, with no headings: what it is in a sentence or two with a row of links to help and the
  * policies, every store poster in a row, and a shelf of other apps.
  */
@@ -11,13 +12,14 @@ import FloorTitle from '../../components/FloorTitle.astro';
 import Shelf from '../../components/Shelf.astro';
 import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
 import { appPosters } from '../../data/app-previews';
-import { appStage } from '../../data/app-stage';
+import { appStage, stageSides, stageSlots } from '../../data/app-stage';
 import { shelves } from '../../data/shelves';
 import { ARROW_LEFT, ARROW_RIGHT, ratingHtml, storeBadgesHtml, titleLines } from '../../lib/stage-markup';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
 const { app } = Astro.props;
 const stage = appStage[app.slug];
+const slots = stageSlots(stage);
 const lines = titleLines(app);
 const posters = appPosters(app.slug);
 // the tallest poster's height over its width: the row's height is capped by it
@@ -39,15 +41,15 @@ const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category ===
         <div class="app-get"><Fragment set:html={storeBadgesHtml(app)} /></div>
         {isLlama && <Fragment set:html={ratingHtml()} />}
       </div>
-      <div class="app-phones">
-        {([0, 2, 1] as const).map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} />)}
+      <div class="app-phones" data-phones={stageSides(stage)}>
+        {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} />)}
       </div>
     </div>
     <div class="wrap set-below" aria-hidden="true">
       <i class="set-pool"></i>
       <FloorTitle lines={lines} kind="app" mirror />
-      <div class="app-phones is-mirror">
-        {([0, 2, 1] as const).map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} decorative />)}
+      <div class="app-phones is-mirror" data-phones={stageSides(stage)}>
+        {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} decorative />)}
       </div>
     </div>
   </section>

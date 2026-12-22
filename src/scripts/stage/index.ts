@@ -10,7 +10,7 @@
  * title in the markup is what shows until it is ready, and wherever it cannot run.
  */
 import { apps } from '../../data/apps';
-import { appStage, type Rgb } from '../../data/app-stage';
+import { appStage, drawsStatus, stageSides, type Rgb } from '../../data/app-stage';
 import { metaHtml, shotHtml } from '../../lib/stage-markup';
 import type { LightName } from '../light';
 import { forcedTier, initialTier, recallTier, type TierName } from '../light/tiers';
@@ -19,6 +19,8 @@ import { TextTitle } from './text-title';
 
 const COUNT = apps.length;
 const FALLBACK_RGB: Rgb = [200, 200, 200];
+/** How far a side phone stands in the centre one's shadow when the fan is open (1 would be unlit glass). */
+const SIDE_DIM = 0.5;
 const rgbOf = (index: number): Rgb => appStage[apps[index].slug]?.rgb ?? FALLBACK_RGB;
 /** Wraps a carousel position into (-1.5, 1.5]. */
 const wrap = (v: number): number => ((v + 1.5) % 3 + 3) % 3 - 1.5;
@@ -109,6 +111,8 @@ function initStage(): void {
   /* ---------- state ---------- */
   let current = 0;        // the app the page is about (copy, shelf, light)
   let shown = 0;          // the app whose screens are on the phones right now
+  // the side phones standing: an app with fewer than three honest screens leaves one or both away
+  let hasLeft = phones[0].el.classList.contains('is-absent') ? 0 : 1, hasRight = phones[2].el.classList.contains('is-absent') ? 0 : 1;
   const spin = springs.add(0, 125, 0.68);    // half-turns; the screens swap at each x.5
   let spinGoal = 0, lastHalfTurn = 0;
   const beam = springs.add(1, 44, 1), pool = springs.add(1, 40, 1), mix = springs.add(0, 36, 1);
@@ -152,13 +156,20 @@ function initStage(): void {
 
   /* ---------- screens ---------- */
   function setScreens(index: number): void {
-    const app = apps[index], screens = appStage[app.slug]?.screens;
+    const app = apps[index], entry = appStage[app.slug], screens = entry?.screens;
     phones.forEach((phone, j) => {
-      const screen = screens?.[j];
+      const screen = screens?.[j] ?? null;
       phone.shot.innerHTML = screen ? shotHtml(app, screen) : '';
       phone.mirrorShot.innerHTML = screen ? shotHtml(app, screen, true) : '';
+      // a phone the app has no screen for is put away; this runs while the phones are edge-on (or under a fade), so none is seen to go
+      for (const el of [phone.el, phone.mirrored]) {
+        el.classList.toggle('is-absent', !screen);
+        $('.phone-screen', el)!.classList.toggle('has-own-status', !!screen && !drawsStatus(screen.status));
+      }
       phone.place.set(j - 1);
     });
+    hasLeft = screens?.[0] ? 1 : 0; hasRight = screens?.[2] ? 1 : 0;
+    if (entry) stage!.dataset.phones = stageSides(entry);
   }
   /** Puts the screens just set into their splash state; they launch once decoded and facing front (see advance). */
   function armLaunch(index: number, centreWaitsForFlyer: boolean): void {
@@ -180,6 +191,7 @@ function initStage(): void {
     if (preloaded.has(i)) return;
     preloaded.add(i);
     for (const screen of appStage[apps[i].slug]?.screens ?? []) {
+      if (!screen) continue;
       const image = new Image();
       image.src = screen.src;
       image.decode?.().catch(() => { /* a missing picture only leaves that screen blank */ });
@@ -412,7 +424,7 @@ function initStage(): void {
       const c = wrap(phone.place.value), a = Math.abs(c), s = c < 0 ? -1 : 1, a1 = Math.min(a, 1), behind = Math.max(0, a - 1) * 2;
       const fan = phone.fan.value, fanC = clamp(fan, 0, 1);
       const out = a <= 1 ? a : 1 - behind;
-      let x = s * spread * out, z = a <= 1 ? lerp(40, -260, a) : -260 - 230 * behind, rotateY = -s * 31 * out, dim = a1;
+      let x = s * spread * out, z = a <= 1 ? lerp(40, -260, a) : -260 - 230 * behind, rotateY = -s * 31 * out, dim = a1 * SIDE_DIM;
       // scrolling away: the fan opens flat and steps back
       rotateY *= 1 - 0.92 * away; x *= 1 + 0.2 * away; z = lerp(z, 40, away); dim *= 1 - 0.55 * away;
       const h = phone.hover.value * a1 * fanC;
@@ -484,7 +496,8 @@ function initStage(): void {
     const copyOpacity = clamp(1 - away * 1.7, 0, 1).toFixed(3);
     if (copyOpacity !== lastCopyOpacity) { lastCopyOpacity = copyOpacity; copy!.style.opacity = copyOpacity; }
     contact!.style.opacity = (0.8 * beamOn).toFixed(3);
-    contact!.style.transform = `translate3d(${fixed2(tiltX.value * 10 * u)}px,0,0) scaleX(${lerp(0.56, 1, sideFan).toFixed(3)})`;
+    // the shadow on the floor lies under the phones that are standing: it reaches out only to the sides that have one
+    contact!.style.transform = `translate3d(${fixed2(tiltX.value * 10 * u + (hasRight - hasLeft) * 61.5 * ru * sideFan)}px,0,0) scaleX(${lerp(0.56, 0.56 + 0.22 * (hasLeft + hasRight), sideFan).toFixed(3)})`;
 
     renderDock();
   }
@@ -680,8 +693,10 @@ function initStage(): void {
   // the phones are one link to the app's page (.rig-link lies over them); the side phone under the pointer still lights
   rigLink.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
-    const box = rigLink.getBoundingClientRect(), third = clamp(Math.floor(((event.clientX - box.left) / box.width) * 3), 0, 2) - 1;
-    const over = phones.findIndex(phone => Math.round(wrap(phone.place.target)) === third);
+    // thirds of the fan, measured from the rig (800 units wide about the fan's centre): the link itself is narrower when a side is away
+    const box = rig.getBoundingClientRect(), third = clamp(Math.floor((event.clientX - box.left - box.width / 2) / (box.width * 0.305) + 1.5), 0, 2) - 1;
+    const found = phones.findIndex(phone => Math.round(wrap(phone.place.target)) === third);
+    const over = found >= 0 && phones[found].el.classList.contains('is-absent') ? -1 : found;
     if (over !== hoveredPhone) { hoveredPhone = over; wake(); }
   });
   rigLink.addEventListener('pointerleave', () => { hoveredPhone = -1; wake(); });

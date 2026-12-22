@@ -1,15 +1,37 @@
 """Builds the phone-screen images for the drawn phones from the archived store posters.
 
-Each output is exactly one phone screen (600 x 1308, the drawn screen's 1 : 2.18): the app's own
-screen content cut out of the poster's pictured phone, placed under a clean status-bar zone.
-The poster's own status bar, notch/island/punch-hole, bezel and Android navigation buttons are
-never included; the page draws the clock, signal, battery, island and home indicator itself.
+Each output is exactly one phone screen (600 x 1308, the drawn screen's 1 : 2.18). Every pixel of app
+content in it comes straight from the store original; nothing is blurred, smeared, cloned or painted in.
+A picture is only used when it shows the screen whole and unobstructed (see docs/app-preview-sources.json).
+
+There are two ways a screen is placed, `mode` in stage-screens.json:
+
+  below   (the default) The poster shows the app on an older iPhone or an Android phone. `rect` is the app's
+          screen under that phone's own status bar; it is scaled to 600 wide and set under a blank status
+          zone, where the page draws its own clock, signal, battery and island.
+  full    `rect` is the whole screen as the poster shows it on a modern iPhone, its own status bar and island
+          included, or a full-bleed picture. It is scaled to cover the canvas and the page draws nothing on it
+          (app-stage.ts gives such a screen the status `own`). A screen pictured at an angle is first laid flat
+          with `quad`, the four corners of its glass (top left, top right, bottom right, bottom left).
+
+The only fill there is: one flat colour.
+  - The status zone of a `below` screen takes the colour of the screen's own top edge.
+  - Where a poster shows a shorter screen than the drawn phone (a 16:9 iPhone, an Android phone above its
+    navigation buttons), the rest below it takes the colour of the screen's bottom edge. A screen must ask for
+    this with "fill": "flat", and the script refuses more than 28% of the height. Both edges must really be
+    one colour: the script prints how much of each edge is within a few levels of its median.
+  - Where the poster's phone shows its own system bars in a colour of their own (Jokes: a white status bar and a
+    white navigation bar above and below the yellow app), `system` gives that colour and both zones take it, as
+    on the pictured phone, rather than a colour continued out of the app's patterned background.
 
 The centre screen of each app (screen-2) also gets a small copy, rank.webp (300 x 654), for the
 line-up of small phones on /apps/. It is always made from the written screen-2.webp, so it comes out
 the same whether the screens were just rebuilt from the archive or only the thumbnails are remade.
 Its mean brightness goes into src/data/rank-light.json, from which the line-up stops down its
 brightest screens so that the mostly white ones do not wash out one end of it.
+
+stage-screens.json lists, per app, the screens by slot: "1" the left phone, "2" the centre one, "3" the
+right one. An app has a centre screen and may have none, one or both of the others.
 
 usage: python3 -I build-stage-screens.py <store-archive-dir> <out-dir> [slug ...]
        python3 -I build-stage-screens.py --thumbs <out-dir> [slug ...]    (no archive needed)
@@ -20,6 +42,8 @@ from PIL import Image
 
 W, H = 600, 1308
 STATUS = round(H * 0.095)          # the zone the page's own status bar and island occupy
+MAX_FILL = 0.28                    # the most of the height one flat colour may stand in for
+MAX_TRIM = 0.05                    # the most a `full` screen may lose off one dimension to fit 1 : 2.18
 
 def persp(img, quad, size):
     (w, h) = size; dst = [(0, 0), (w, 0), (w, h), (0, h)]
@@ -30,55 +54,59 @@ def persp(img, quad, size):
     co = np.linalg.solve(np.array(A, float), np.array(B, float))
     return img.transform(size, Image.PERSPECTIVE, tuple(co), Image.BICUBIC)
 
-def blur_row(row, sigma=28):
-    k = np.arange(-3 * sigma, 3 * sigma + 1); g = np.exp(-k * k / (2.0 * sigma * sigma)); g /= g.sum()
-    pad = np.pad(row, ((3 * sigma, 3 * sigma), (0, 0)), mode='edge')
-    return np.stack([np.convolve(pad[:, c], g, mode='valid') for c in range(3)], axis=1)
+def edge(rows):
+    """The one colour of an edge (its median), and the share of the edge within 10 levels of it."""
+    flat = rows.reshape(-1, 3)
+    colour = np.median(flat, axis=0)
+    return colour, float((np.abs(flat - colour).max(axis=1) <= 10).mean())
 
 def compose(src_dir, spec):
     img = Image.open(os.path.join(src_dir, spec['src'])).convert('RGB')
+    unknown = set(spec) - {'src', 'quad', 'quad_size', 'rect', 'mode', 'fill', 'system'}
+    if unknown: raise SystemExit(f"{spec['src']}: unknown keys {sorted(unknown)}")
     if 'quad' in spec:
         img = persp(img, spec['quad'], spec['quad_size'])
-    for (dx, dy, sx, sy, w, h, flip) in spec.get('patches', []):
-        tile = img.crop((sx, sy, sx + w, sy + h))
-        if flip: tile = tile.transpose(Image.FLIP_LEFT_RIGHT)
-        img.paste(tile, (dx, dy))
-    for (xa, xb, ysrc, ya, yb) in spec.get('vsmear', []):
-        img.paste(img.crop((xa, ysrc, xb, ysrc + 1)).resize((xb - xa, yb - ya)), (xa, ya))
-    for (xa, ya, xb, yb, sx, sy) in spec.get('flat', []):
-        img.paste(img.getpixel((sx, sy)), (xa, ya, xb, yb))
     x0, y0, x1, y1 = spec['rect']
     part = img.crop((x0, y0, x1, y1))
-    hc = round(part.height * W / part.width)
-    a = np.asarray(part.resize((W, hc), Image.LANCZOS)).astype(float)
-    anchor = spec.get('anchor', 'top')
-    if anchor == 'top':
-        top = STATUS
-        if hc > H - top: a = a[:H - top]; hc = H - top
-    else:
-        top = H - hc
-        if top < STATUS: raise SystemExit(f"{spec['src']}: content is {STATUS - top}px too tall for a bottom anchor")
+    mode = spec.get('mode', 'below')
     out = np.zeros((H, W, 3), float)
-    sigma = 20 if spec.get('fill') == 'smear' else 110
-    head = blur_row(a[:3].mean(axis=0), 110); out[:top] = head
+    info = {'mode': mode}
+    hc = round(part.height * W / part.width)
+    if mode == 'full':
+        top = 0
+        if hc >= H or spec.get('fill') == 'flat':
+            # as wide as the canvas, from the top: a screen a little taller than 1 : 2.18 loses its bottom edge
+            a = np.asarray(part.resize((W, hc), Image.LANCZOS)).astype(float)
+            if hc > H:
+                if (hc - H) / hc > MAX_TRIM: raise SystemExit(f"{spec['src']}: {hc - H}px too tall for a full screen")
+                info['trimmed_bottom'] = hc - H; a = a[:H]; hc = H
+        else:
+            # a little wider than 1 : 2.18: as tall as the canvas, and the two sides lose the same sliver
+            wc = round(part.width * H / part.height)
+            if (wc - W) / wc > MAX_TRIM: raise SystemExit(f"{spec['src']}: {wc - W}px too wide for a full screen")
+            a = np.asarray(part.resize((wc, H), Image.LANCZOS)).astype(float)
+            off = (wc - W) // 2; a = a[:, off:off + W]; hc = H; info['trimmed_sides'] = wc - W
+    else:
+        top = STATUS
+        a = np.asarray(part.resize((W, hc), Image.LANCZOS)).astype(float)
+        if hc > H - top: info['trimmed_bottom'] = hc - (H - top); a = a[:H - top]; hc = H - top
+        colour, share = edge(a[:3])
+        if 'system' in spec: colour = np.array(spec['system'], float); info['system'] = spec['system']
+        else: info['status_flat'] = round(share, 2)
+        out[:top] = colour
     out[top:top + hc] = a
     rest = H - top - hc
-    foot = blur_row(a[-3:].mean(axis=0), sigma)
-    if spec.get('fill') == 'head': foot = head
-    if 'fill_cols' in spec:
-        ca, cb = spec['fill_cols']; foot = np.broadcast_to(np.median(a[-3:, ca:cb].reshape(-1, 3), axis=0), (W, 3))
     if rest > 0:
-        out[top + hc:] = foot
-    fade = round(spec.get('fade', 0) * H)
-    if fade:
-        if rest <= 0: foot = np.broadcast_to(np.array(spec['fade_to'], float), (W, 3)) if 'fade_to' in spec else foot
-        t = (np.linspace(0, 1, fade) ** 1.5)[:, None, None]
-        seg = out[top + hc - fade:top + hc]; out[top + hc - fade:top + hc] = seg * (1 - t) + foot[None] * t
-        if 'fade_to' in spec: out[top + hc:] = foot
+        if spec.get('fill') != 'flat': raise SystemExit(f"{spec['src']}: the screen ends {rest}px short; say \"fill\": \"flat\" if its bottom edge is one flat colour")
+        if rest / H > MAX_FILL: raise SystemExit(f"{spec['src']}: {rest}px ({rest / H:.0%}) is more than one flat colour may stand in for")
+        colour, share = edge(a[-3:])
+        if 'system' in spec: colour = np.array(spec['system'], float)
+        else: info['fill_flat'] = round(share, 2)
+        out[top + hc:] = colour; info['fill'] = f'{rest}px {rest / H:.1%}'
     res = np.clip(np.rint(out), 0, 255).astype(np.uint8)
-    lum = float((0.2126 * head[:, 0] + 0.7152 * head[:, 1] + 0.0722 * head[:, 2]).mean())
-    foot_lum = float(res[-40:-14, 180:420].astype(float).dot([0.2126, 0.7152, 0.0722]).mean())
-    return Image.fromarray(res), {'top': top, 'content': hc, 'rest': rest, 'status_lum': round(lum), 'home_lum': round(foot_lum)}
+    lum = res.astype(float).dot([0.2126, 0.7152, 0.0722])
+    info['status_lum'] = round(float(lum[:STATUS].mean())); info['home_lum'] = round(float(lum[-40:-14, 180:420].mean()))
+    return Image.fromarray(res), info
 
 RANK_W, RANK_H = W // 2, H // 2    # a line-up phone is at most 150px wide: enough for a dense screen
 
@@ -95,20 +123,24 @@ def thumb(out_dir, slug):
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
+    specs = json.load(open(os.path.join(here, 'stage-screens.json')))
     if sys.argv[1] == '--thumbs':
         out_dir, only = sys.argv[2], sys.argv[3:]
-        for slug in json.load(open(os.path.join(here, 'stage-screens.json'))):
+        for slug in specs:
             if not only or slug in only: thumb(out_dir, slug)
         sys.exit(0)
     src_dir, out_dir = sys.argv[1], sys.argv[2]
-    specs = json.load(open(os.path.join(here, 'stage-screens.json')))
     only = sys.argv[3:]
     for slug, screens in specs.items():
         if only and slug not in only: continue
+        if '2' not in screens or set(screens) - {'1', '2', '3'}: raise SystemExit(f'{slug}: needs a centre screen "2", and only slots "1", "2", "3"')
         os.makedirs(os.path.join(out_dir, slug), exist_ok=True)
-        for i, spec in enumerate(screens, 1):
-            im, info = compose(src_dir, spec)
-            path = os.path.join(out_dir, slug, f'screen-{i}.webp')
+        for slot in ('1', '2', '3'):
+            path = os.path.join(out_dir, slug, f'screen-{slot}.webp')
+            if slot not in screens:
+                if os.path.exists(path): os.remove(path); print(slug, slot, 'removed: the app has no screen for this phone')
+                continue
+            im, info = compose(src_dir, screens[slot])
             im.save(path, 'WEBP', quality=84, method=6)
-            print(slug, i, spec['src'], info, os.path.getsize(path) // 1024, 'KB')
+            print(slug, slot, screens[slot]['src'], info, os.path.getsize(path) // 1024, 'KB')
         thumb(out_dir, slug)

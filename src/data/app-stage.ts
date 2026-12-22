@@ -1,17 +1,29 @@
 /**
- * Per-app data for the stage: the light colour, optional line breaks for the big name, and what each of the three phones
+ * Per-app data for the stage: the light colour, optional line breaks for the big name, and what each of the phones
  * shows ([left, centre, right]).
  *
- * Every screen is its own image in public/images/app-stage/<slug>/, exactly the drawn screen's shape (600 x 1308). It holds
- * only the app's screen, cut out of a store poster's pictured phone: no bezel, no status bar, no notch, island or camera hole.
- * The page draws the clock, signal, battery and island itself (see shotHtml), so every app sits on the same device.
+ * Every screen is its own image in public/images/app-stage/<slug>/, exactly the drawn screen's shape (600 x 1308). Every
+ * pixel of app in it is the store original's: nothing is blurred, cloned or painted in. A store poster is only used where
+ * it shows the screen whole, with nothing of the poster's (a mascot, a caption, a hand) lying over it. An app whose posters
+ * do not give three such screens shows fewer phones: its centre one, or the centre and the right one. `null` is a phone
+ * the app does not have.
  * scripts/build-stage-screens.py makes the images from the full-size store originals (and rank.webp, the centre screen's
- * small copy); scripts/stage-screens.json holds the
- * measured rectangle for each one.
+ * small copy); scripts/stage-screens.json holds the measured rectangle for each one.
  */
 export type Rgb = readonly [number, number, number];
 /** Ink that reads on the picture: `dark` on a light screen, `light` on a dark one. */
 export type Ink = 'dark' | 'light';
+/**
+ * What the phone draws at the top of a screen.
+ * `dark` / `light`: its own clock, signal and battery in that ink, either side of its island. The picture is the app
+ *   under a blank status zone (an older iPhone's or an Android phone's screen).
+ * `own`: nothing. The picture is the whole screen of a modern iPhone and brings its own status bar and island.
+ * `none`: nothing either. The picture is full-bleed artwork with no status bar, and its lettering runs up under where
+ *   an island would sit, so the glass is left clear.
+ */
+export type Status = Ink | 'own' | 'none';
+/** Whether the phone draws its own status bar and island over a screen. */
+export const drawsStatus = (status: Status): status is Ink => status === 'dark' || status === 'light';
 
 export type StageScreen = {
   src: string;
@@ -19,9 +31,8 @@ export type StageScreen = {
   small?: string;
   /** What the screen shows, for the alt text. */
   label: string;
-  /** Ink of the drawn status bar, chosen against the top edge of the screen. */
-  status: Ink;
-  /** Ink of the home indicator; left out where the app's own tab bar reaches the bottom edge. */
+  status: Status;
+  /** Ink of the home indicator; left out where the app's own content or tab bar reaches the bottom edge. */
   home?: Ink;
 };
 
@@ -30,10 +41,18 @@ export type AppStage = {
   rgb: Rgb;
   /** Line breaks for the big name, when the default split reads badly. */
   lines?: readonly string[];
-  screens: readonly [StageScreen, StageScreen, StageScreen];
+  /** [left, centre, right]. Every app has the centre screen; a side it has no honest screen for is `null`. */
+  screens: readonly [StageScreen | null, StageScreen, StageScreen | null];
 };
 
-const screen = (slug: string, index: number, label: string, status: Ink, home?: Ink): StageScreen =>
+/** The slots an app fills, back to front as the phones are painted: left, right, then the centre one on top. */
+export const stageSlots = (stage: AppStage): (0 | 1 | 2)[] => ([0, 2, 1] as const).filter(slot => stage.screens[slot] !== null);
+
+/** Which side phones an app has, as the stage's `data-phones`: `both`, `right`, `left` or `none`. */
+export const stageSides = (stage: AppStage): 'both' | 'right' | 'left' | 'none' =>
+  stage.screens[0] ? (stage.screens[2] ? 'both' : 'left') : stage.screens[2] ? 'right' : 'none';
+
+const screen = (slug: string, index: number, label: string, status: Status, home?: Ink): StageScreen =>
   ({ src: `/images/app-stage/${slug}/screen-${index}.webp`, small: index === 2 ? `/images/app-stage/${slug}/rank.webp` : undefined, label, status, home });
 
 export const appStage: Record<string, AppStage> = {
@@ -48,57 +67,41 @@ export const appStage: Record<string, AppStage> = {
   'unblock-me-colors': {
     rgb: [168, 85, 255], lines: ['Unblock Me', 'Colors'],
     screens: [
-      screen('unblock-me-colors', 1, 'Level 1', 'light', 'light'),
-      screen('unblock-me-colors', 2, 'Level 2993', 'light', 'light'),
-      screen('unblock-me-colors', 3, 'Daily level', 'light', 'light'),
+      screen('unblock-me-colors', 1, 'Level 1', 'own', 'light'),
+      screen('unblock-me-colors', 2, 'Level 2993', 'own', 'light'),
+      screen('unblock-me-colors', 3, 'Daily level', 'own', 'light'),
     ],
   },
+  // the posters show the phone at an angle, two of them under a hand or a prop: one screen, laid flat
   'gel-glide': {
     rgb: [255, 77, 148],
-    screens: [
-      screen('gel-glide', 1, 'Level 2', 'dark', 'dark'),
-      screen('gel-glide', 2, 'Level 301', 'dark', 'dark'),
-      screen('gel-glide', 3, 'Daily puzzle', 'dark', 'dark'),
-    ],
+    screens: [null, screen('gel-glide', 2, 'Level 301', 'own', 'dark'), null],
   },
+  // every poster of a screen has a mascot and a caption over it: the title artwork alone
   'idle-harvest': {
     rgb: [242, 164, 58],
-    screens: [
-      screen('idle-harvest', 1, 'Achievements', 'dark'),
-      screen('idle-harvest', 2, 'Upgrades', 'dark'),
-      screen('idle-harvest', 3, 'Daily spin', 'light'),
-    ],
+    screens: [null, screen('idle-harvest', 2, 'Title artwork', 'none'), null],
   },
   'idle-hobo': {
     rgb: [58, 124, 255],
-    screens: [
-      screen('idle-hobo', 1, 'Battle matchup', 'light', 'light'),
-      screen('idle-hobo', 2, 'Home', 'light'),
-      screen('idle-hobo', 3, 'Jobs', 'light'),
-    ],
+    screens: [null, screen('idle-hobo', 2, 'Title artwork', 'none'), null],
   },
+  // the posters cut every screen off part-way down; only this form is blank below the cut
   'grade-pal': {
     rgb: [234, 72, 60],
-    screens: [
-      screen('grade-pal', 1, 'Grade calculator', 'dark', 'dark'),
-      screen('grade-pal', 2, 'Courses', 'dark', 'dark'),
-      screen('grade-pal', 3, 'One course', 'dark', 'dark'),
-    ],
+    screens: [null, screen('grade-pal', 2, 'Adding a grade', 'dark', 'dark'), null],
   },
+  // each pictured screen is behind the poster's trees, palm or rocks: the title artwork alone
   'elementals-alchemy': {
     rgb: [64, 200, 90],
-    screens: [
-      screen('elementals-alchemy', 1, 'A new element', 'light', 'light'),
-      screen('elementals-alchemy', 2, 'Merging', 'light', 'light'),
-      screen('elementals-alchemy', 3, 'More elements', 'light', 'light'),
-    ],
+    screens: [null, screen('elementals-alchemy', 2, 'Title artwork', 'none'), null],
   },
   'stack-em': {
     rgb: [96, 120, 255],
     screens: [
-      screen('stack-em', 1, 'A short tower', 'dark', 'dark'),
-      screen('stack-em', 2, 'Start screen', 'dark', 'dark'),
-      screen('stack-em', 3, 'A tall tower', 'dark', 'dark'),
+      screen('stack-em', 1, 'A short tower', 'own'),
+      screen('stack-em', 2, 'Start screen', 'own'),
+      screen('stack-em', 3, 'A tall tower', 'own'),
     ],
   },
   'woof': {
@@ -117,13 +120,10 @@ export const appStage: Record<string, AppStage> = {
       screen('north-pole', 3, 'One person', 'dark'),
     ],
   },
+  // the home screen's poster has two speech bubbles over it
   'jokes': {
     rgb: [255, 190, 24],
-    screens: [
-      screen('jokes', 1, 'A joke', 'dark', 'dark'),
-      screen('jokes', 2, 'Categories', 'dark', 'dark'),
-      screen('jokes', 3, 'Home', 'dark', 'dark'),
-    ],
+    screens: [null, screen('jokes', 2, 'Categories', 'dark', 'dark'), screen('jokes', 3, 'A joke', 'dark', 'dark')],
   },
   '52-card-workout': {
     rgb: [28, 150, 230], lines: ['52 Card', 'Workout'],
@@ -133,13 +133,10 @@ export const appStage: Record<string, AppStage> = {
       screen('52-card-workout', 3, 'Workout history', 'dark', 'dark'),
     ],
   },
+  // the posters cut every screen off above its bottom edge; only the launch screen is one plain colour there
   'i-dont-care': {
     rgb: [236, 64, 88], lines: ['I Don’t', 'Care'],
-    screens: [
-      screen('i-dont-care', 1, 'The wheel', 'dark'),
-      screen('i-dont-care', 2, 'The pick', 'light', 'light'),
-      screen('i-dont-care', 3, 'Places near you', 'dark', 'dark'),
-    ],
+    screens: [null, screen('i-dont-care', 2, 'Launch screen', 'light', 'light'), null],
   },
 };
 
