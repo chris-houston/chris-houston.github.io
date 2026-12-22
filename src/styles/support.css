@@ -1,7 +1,7 @@
 /* The support page. Without JavaScript, or with no form endpoint, it is .support-plain: the title on its floor, the
    address, then every app as a row (icon, name, email link, policies). With both (html.has-picker, then .has-form
    once the script runs) it is .big: every app's icon tiled into one giant app icon that stands on the floor, and
-   beside it the headline and the form, whose last line ends on the same floor. */
+   beside it the headline and the form, which ends clear of the floor line. */
 
 /* ---------- the plain page ---------- */
 .big { display: none; }
@@ -21,8 +21,9 @@
 
 /* ---------- the big icon's page ----------
    --app-rgb is the chosen app's light, on the floor and in the air; --name-rgb colours the headline's walls, for an app
-   that is only pointed at too. The floor is a part of the grid, so that in one column it can lie between icon and form. */
-.big { --app-rgb: 150, 156, 168; --name-rgb: 150, 156, 168; --head: calc(var(--u) * 100); --gap: calc(var(--u) * 76); --floor-h: calc(var(--u) * 172); position: relative; isolation: isolate; padding-top: calc(var(--header-h) + var(--u) * 48); }
+   that is only pointed at too. --step is the one distance between the column's parts: headline, line, fields, button.
+   The last of them stays --space-inner clear of the floor line. The floor is a part of the grid, so that in one column it can lie between icon and form. */
+.big { --app-rgb: 150, 156, 168; --name-rgb: 150, 156, 168; --head: calc(var(--u) * 100); --gap: calc(var(--u) * 76); --floor-h: calc(var(--u) * 172); --step: calc(var(--u) * 24); position: relative; isolation: isolate; padding-top: calc(var(--header-h) + var(--u) * 48); }
 .big-grid { display: grid; column-gap: var(--gap); grid-template-columns: minmax(0, 612fr) minmax(0, 560fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas: "icon head" "icon row" "icon form" "floor floor"; }
 .big-glow { position: absolute; z-index: -1; left: 50%; top: var(--header-h); width: calc(var(--u) * 1300); height: calc(var(--u) * 660); margin-left: calc(var(--u) * -970); pointer-events: none; opacity: 0; transition: opacity .5s ease;
@@ -58,7 +59,7 @@
 
 /* The headline: the page's name, the app under the pointer (unlit), or the chosen app. It is as tall as --head allows
    and as wide as its column allows, and always stands on the same line. A letter is a face and a wall of eight steps. */
-.big-head { grid-area: head; container-type: inline-size; height: var(--head); margin-bottom: calc(var(--u) * 28); display: flex; align-items: flex-end; line-height: .668; white-space: nowrap; }
+.big-head { grid-area: head; container-type: inline-size; height: var(--head); margin-bottom: var(--step); display: flex; align-items: flex-end; line-height: .668; white-space: nowrap; }
 .big-letters { display: block; perspective: 900px; color: var(--c-ink-display); }
 /* (its ink starts on the column's edge: .04em is a letter's own side bearing) */
 .big-line { display: block; margin-left: -.04em; font-size: min(var(--head) / .69, 100cqi / (var(--ink) + .03)); }
@@ -70,7 +71,7 @@
 .big-word + .big-word { margin-left: .09em; }
 
 /* one line between the headline and the form: what to do, or the chosen app's links and the way back */
-.big-row { grid-area: row; position: relative; height: max(42px, calc(var(--u) * 42)); margin-bottom: calc(var(--u) * 18); }
+.big-row { grid-area: row; position: relative; height: max(42px, calc(var(--u) * 42)); margin-bottom: var(--step); }
 .big-hint, .big-chosen { position: absolute; inset: 0; display: flex; align-items: center; transition: opacity .2s ease; }
 .big-hint { font-size: max(17px, calc(var(--u) * 21)); line-height: 1.3; transition-delay: .3s; }
 .big-chosen { white-space: nowrap; gap: calc(var(--u) * 20); font-size: max(15px, calc(var(--u) * 16)); opacity: 0; visibility: hidden; }
@@ -85,20 +86,20 @@
    Every field is a label (bold, with a grey hint beside it) over a lit surface with a hairline edge. The message takes
    what height the icon beside it leaves. Whatever the page scrolls into view (a field with a mistake, the notice, the
    confirmation) stops clear of the header: scroll-padding-top is its height and these margins are the air under it. */
-.support-write { grid-area: form; visibility: hidden; }
+.support-write { grid-area: form; padding-bottom: var(--space-inner); visibility: hidden; }
 .has-form .support-write { visibility: visible; }
-.support-form { display: flex; flex-direction: column; height: 100%; gap: calc(var(--u) * 18); }
+.support-form { display: flex; flex-direction: column; height: 100%; gap: var(--step); }
 .form-trap { display: none; }
 .field { position: relative; }
 .field-message { flex: 1; display: flex; flex-direction: column; }
-.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 16); }
+.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--step); }
 .field > input, .field > textarea { scroll-margin-top: 44px; }
 .form-notice, .form-done-title { scroll-margin-top: 16px; }
 .field > label { display: block; font-size: max(15px, calc(var(--u) * 15.5)); line-height: 1.3; font-weight: 600; }
 .field-hint { margin-left: .3em; font-weight: 400; color: var(--c-ink-grey); }
 .field > input, .field > textarea { display: block; width: 100%; margin: calc(var(--u) * 8) 0 0; padding: 12px 16px; border: 1px solid rgba(255, 255, 255, .3); border-radius: var(--radius-md); background: var(--c-bg-raised); color: var(--c-ink); caret-color: rgb(var(--c, var(--ink-rgb)));
   font: inherit; font-size: max(17px, calc(var(--u) * 17.5)); line-height: 1.5; -webkit-appearance: none; appearance: none; outline: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
-.field > textarea { flex: 1 0 auto; height: 0; min-height: 100px; resize: none; }
+.field > textarea { flex: 1 0 auto; height: 0; min-height: 78px; resize: none; }
 .field ::placeholder { color: var(--c-ink-grey); opacity: 1; }
 .field > input:hover, .field > textarea:hover { border-color: rgba(255, 255, 255, .42); }
 /* focus: the edge turns to ink (to the chosen app's colour, mixed toward ink so it stays clear); the ring is for the keyboard */
@@ -111,10 +112,9 @@
 .field-error, .field-count { margin-top: calc(var(--u) * 8); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; }
 .field-error { color: var(--c-alert); }
 .field-count { position: absolute; right: 0; top: 0; margin: 0; color: var(--c-ink-grey); font-variant-numeric: tabular-nums; }
-.form-end { padding-top: calc(var(--u) * 6); }
 /* a send that failed: said above the button, with the way out in the sentence */
-.form-notice.is-on { margin-bottom: calc(var(--u) * 18); padding-left: calc(var(--u) * 16); border-left: 2px solid var(--c-alert); }
-.form-act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px calc(var(--u) * 22); }
+.form-notice.is-on { margin-bottom: var(--step); padding-left: calc(var(--u) * 16); border-left: 2px solid var(--c-alert); }
+.form-act { display: flex; flex-wrap: wrap; align-items: center; gap: 16px var(--step); }
 .form-send { --btn-h: max(54px, calc(var(--u) * 54)); --btn-pad: 28px; --btn-text: max(17px, calc(var(--u) * 17.5)); min-width: calc(var(--u) * 216); }
 .form-or { font-size: max(15px, calc(var(--u) * 15.5)); }
 /* sent: the confirmation takes the form's place. The icon and the headline still say what the message was about. */
@@ -130,7 +130,7 @@
 }
 
 @media (max-width: 1099px) {
-  .big { --gap: 44px; --head: 80px; }
+  .big { --gap: 44px; --head: 80px; --step: 16px; --space-inner: 24px; }
   /* (less room beside a smaller icon: the button and the address stay on one line, and a mistake's note takes its line from the message) */
   .form-send { --btn-pad: 20px; min-width: 0; }
   .form-act { column-gap: 14px; }
@@ -141,10 +141,13 @@
    With an app chosen the icon is small, its name stands beside it on the same floor, a word to a line, and the form
    comes up under it. ---------- */
 @media (max-width: 990px) {
-  .big { --head: 66px; --floor-h: 64px; --small: 170px; padding-top: calc(var(--header-h) + 26px); padding-bottom: 24px; }
+  .big { --head: 66px; --floor-h: 64px; --small: 170px; --step: 22px; padding-top: calc(var(--header-h) + 28px); padding-bottom: 24px; }
   .big-grid { max-width: 460px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "row" "icon" "floor" "form"; }
   .big-head { margin-bottom: 14px; }
-  .big-row { height: 30px; margin-bottom: 12px; }
+  .big-row { height: 30px; margin-bottom: 14px; }
+  /* (the reflection ends clear of what follows it) */
+  .big-floor { margin-bottom: var(--step); }
+  .support-write { padding-bottom: 0; }
   .big-hint { font-size: 17px; }
   .big-mirror { width: 100%; height: 56px; }
   .big-name { display: none; }
@@ -155,13 +158,13 @@
   .is-chosen .big-line { margin: 0; font-size: inherit; }
   .is-chosen .big-word { display: block; margin-left: -.04em; font-size: min(58px / .69, 100cqi / (var(--ink) + .03)); }
   .is-chosen .big-word + .big-word { margin: 10px 0 0 -.04em; }
-  .is-chosen .big-row { height: 44px; margin-bottom: 22px; }
+  .is-chosen .big-row { height: 44px; margin-bottom: var(--step); }
   /* (the two swap places as the page changes shape, so they do not cross-fade) */
   .big-hint, .big-chosen { transition: none; }
   .big-chosen { gap: 14px; }
   .big-chosen .btn { --btn-h: 44px; --btn-pad: 12px; }
   .big-chosen .text-link { padding: 11px 0; }
-  .field-pair { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .field-pair { grid-template-columns: minmax(0, 1fr); }
   .field > input, .field > textarea { margin-top: 8px; }
   .field > textarea { min-height: 148px; }
   .form-send { width: 100%; }
