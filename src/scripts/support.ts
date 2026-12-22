@@ -1,8 +1,7 @@
 /**
  * The support page's form (only in the page when SUPPORT_FORM_ENDPOINT is set in src/data/site.ts).
- * Its first field is the choice of app: a row of icons, each a toggle button. Nothing is chosen at
- * the start, choosing one again lets it go, and the line under the row names the app under the
- * pointer or the keyboard and carries the chosen app's links. The choice is kept in the address
+ * Which app it is about is chosen on the big icon beside it (big-icon.ts); nothing is chosen at the
+ * start, and a message about no app in particular is a general one. The choice is kept in the address
  * (/support/?app=slug, which is also how an app's page links here); no choice is the bare address.
  * Without this script the page is the plain list of every app.
  *
@@ -11,7 +10,7 @@
  * the fields, so it survives a change of app and a failed send.
  */
 import { SUPPORT_FORM_ENDPOINT } from '../data/site';
-import { arrowScroll } from './arrow-scroll';
+import { bigIcon } from './big-icon';
 
 const GENERAL = 'general';
 /** The endpoint accepts a page address of at most this many characters. */
@@ -160,11 +159,13 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
     };
 
     sending = true;
+    root.classList.add('is-sending'); // (the app cannot be changed under a message on its way)
     button.disabled = true;
     button.textContent = 'Sending…';
     clearFailure();
     const outcome = await send(payload);
     sending = false;
+    root.classList.remove('is-sending');
     button.disabled = false;
     button.textContent = sendLabel;
 
@@ -191,6 +192,8 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
   again.addEventListener('click', () => { showForm(); message.focus(); });
 
   return (next, colour) => {
+    // choosing another app after a message was sent starts a new one
+    if (next.app !== topic.app && !done.hidden) showForm();
     topic = next;
     orLink.href = `mailto:${address}?subject=${encodeURIComponent(next.subject)}`;
     if (colour) write.style.setProperty('--c', colour);
@@ -200,84 +203,16 @@ function contactForm(root: HTMLElement): ((topic: Topic, colour: string) => void
 
 const root = document.querySelector<HTMLElement>('[data-support]');
 const setTopic = root && contactForm(root);
-const row = root?.querySelector<HTMLElement>('[data-pick-row]');
-const line = root?.querySelector<HTMLElement>('[data-pick-line]');
-const lineName = root?.querySelector<HTMLElement>('[data-pick-name]');
-const said = root?.querySelector<HTMLElement>('[data-pick-status]');
-if (root && setTopic && row && line && lineName && said) {
-  const items = Array.from(row.querySelectorAll<HTMLButtonElement>('.pick-item'));
-  const links = Array.from(line.querySelectorAll<HTMLElement>('[data-links-for]'));
-  let chosen: HTMLButtonElement | null = null;
-  /** The icon under the pointer or holding keyboard focus, whose name the line shows meanwhile. */
-  let pointed: HTMLButtonElement | null = null;
-  root.classList.add('has-form');
-
-  /** The line under the icons: the pointed-at app's name, or the chosen app's name and links. */
-  const writeLine = () => {
-    const shown = pointed ?? chosen;
-    lineName.textContent = shown?.dataset.name ?? '';
-    line.classList.toggle('is-empty', shown === null);
-    line.classList.toggle('is-chosen', shown !== null && shown === chosen);
-    // the chosen app's links stay in the tab order while another name is shown, only out of sight
-    line.classList.toggle('is-pointing', shown !== chosen);
-    for (const set of links) set.hidden = set.dataset.linksFor !== chosen?.dataset.app;
-  };
-
-  /** On a phone the row scrolls sideways: brings an icon to the middle of it. Only the row moves, never the page. */
-  const reveal = (item: HTMLButtonElement, smooth: boolean) => {
-    if (row.scrollWidth <= row.clientWidth + 1) return;
-    const box = row.getBoundingClientRect(), at = item.getBoundingClientRect();
-    const left = row.scrollLeft + at.left + at.width / 2 - (box.left + box.width / 2);
-    row.scrollTo({ left, behavior: smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
-  };
-
-  /** Chooses an app, or none, and tells the form what the message is about. */
-  const choose = (item: HTMLButtonElement | null, smooth = true) => {
-    chosen = item;
-    for (const other of items) other.setAttribute('aria-pressed', String(other === item));
-    // the row is one stop in the tab order: the chosen icon, or the first
-    const stop = item ?? items.find(other => other === document.activeElement) ?? items[0];
-    for (const other of items) other.tabIndex = other === stop ? 0 : -1;
-    row.classList.toggle('has-chosen', item !== null);
-    root.classList.toggle('has-choice', item !== null);
-    const appName = item?.dataset.name ?? '';
-    const slug = item?.dataset.app ?? '';
-    setTopic(item ? { subject: `${appName} support`, app: slug, appName } : GENERAL_TOPIC, item?.style.getPropertyValue('--c') ?? '');
-    writeLine();
-    if (item) reveal(item, smooth);
-  };
-
-  const point = (item: HTMLButtonElement | null) => { pointed = item; writeLine(); };
-  const pointedByKeys = () => items.find(item => item.matches(':focus-visible')) ?? null;
-
-  items.forEach((item, index) => {
-    item.addEventListener('click', () => {
-      choose(chosen === item ? null : item);
-      said.textContent = chosen ? `${item.dataset.name} chosen` : 'No app chosen';
-      // the choice is kept in the address; no choice is the bare address
-      const query = chosen ? `?app=${encodeURIComponent(item.dataset.app ?? '')}` : '';
-      history.replaceState(history.state, '', window.location.pathname + query);
-    });
-    // arrow keys move along the row; Space and Enter press the button as usual
-    item.addEventListener('keydown', event => {
-      const to = { ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 }[event.key];
-      if (to === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
-      event.preventDefault();
-      const next = items[(to + items.length) % items.length];
-      for (const other of items) other.tabIndex = other === next ? 0 : -1;
-      next.focus();
-    });
-    // a finger has no hover: on a touch screen the name appears when the app is chosen
-    item.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') point(item); });
-    item.addEventListener('pointerleave', () => point(pointedByKeys()));
-    item.addEventListener('focus', () => { if (item.matches(':focus-visible')) point(item); });
-    item.addEventListener('blur', () => { if (pointed === item) point(null); });
+const requested = new URLSearchParams(window.location.search).get('app');
+if (root && setTopic) {
+  const said = root.querySelector<HTMLElement>('[data-big-status]');
+  bigIcon(root, requested, (app, byHand) => {
+    root.classList.toggle('has-choice', app !== null);
+    setTopic(app ? { subject: `${app.name} support`, app: app.slug, appName: app.name } : GENERAL_TOPIC, app?.rgb ?? '');
+    if (!byHand) return;
+    if (said) said.textContent = app ? `${app.name} chosen` : 'No app chosen';
+    // the choice is kept in the address; no choice is the bare address
+    history.replaceState(history.state, '', window.location.pathname + (app ? `?app=${encodeURIComponent(app.slug)}` : ''));
   });
-
-  // on a phone, where the row runs off the screen: two arrows at the right end of the question's line step through it
-  const keys = root.querySelector<HTMLElement>('[data-pick-keys]');
-  if (keys) arrowScroll(row, keys);
-
-  const requested = new URLSearchParams(window.location.search).get('app');
-  choose(items.find(item => item.dataset.app === requested) ?? null, false);
+  root.classList.add('has-form');
 }

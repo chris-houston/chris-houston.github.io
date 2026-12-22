@@ -133,7 +133,7 @@ export function wallKeep(rgb: readonly number[]): number {
 /** The display face's kerning between the pairs of caps the names have, in ems (measured from the shipped font, as GLYPHS). */
 const KERNS: Record<string, number> = { DA: -.007, LY: -.106, LO: -.03, RV: -.001, PA: -.033, TA: -.063, LC: -.03, AC: -.007, 'K ': -.005, WO: -.007, RT: -.006, CA: -.012, KO: -.031 };
 /** A line's characters as the face sets them: each one's left edge in ems from the line's first ink, its advance, and the kerning that pulled it there. */
-function setLine(line: string): { char: string; left: number; advance: number; kern: number }[] {
+export function setLine(line: string): { char: string; left: number; advance: number; kern: number }[] {
   let x = -lineInset(line), before = '', carried = 0;
   return Array.from(line).map(char => {
     const kern = (KERNS[(before + char).toUpperCase()] ?? 0) + carried, advance = capAdvance(char);

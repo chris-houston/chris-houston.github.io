@@ -1,10 +1,8 @@
-/* The top of /apps/ and of /support/: every app stands on the title's floor, over its own colour.
-   On /apps/ it is a line-up of the thirteen phones, one awake at a time (components/Rank.astro); on /support/ the
-   thirteen icons, which are the form's choice of app. Both use the set, the floor and the phone
-   of pages.css and stage.css as they are; everything here is an addition.
-   There is one floor on each page. From 1100px the title stands on it at the left; narrower than
-   that the title is set over it, smaller, and the phones or icons take the floor's whole width;
-   on a phone the phones and the icons run off the screen and scroll sideways. */
+/* The top of /apps/: a line-up of the thirteen phones on the title's floor, one awake at a time (components/Rank.astro).
+   It uses the set, the floor and the phone of pages.css and stage.css as they are; everything here is an addition.
+   There is one floor on the page. From 1100px the title stands on it at the left; narrower than
+   that the title is set over it, smaller, and the phones take the floor's whole width;
+   on a phone the phones run off the screen and scroll sideways. */
 
 /* ---------- /apps/: the line-up ----------
    --pw is a phone's width and --step the distance from one phone to the next. The phones stand
@@ -76,82 +74,32 @@
 /* the filter by platform: on the first shelf's heading line, at its right end, over the list it filters */
 .apps-body .shelf-filter { --head: max(30px, calc(var(--u) * 40)); position: absolute; right: 0; top: calc(var(--space-inner) + var(--head) * .46 - 20px); z-index: 2; margin: 0; }
 
-/* ---------- /support/: the choice of app stands on the floor ---------- */
-.floor-pick { display: none; }
-.has-picker .floor-pick { --pi: calc(var(--u) * 54); display: block; flex: none; width: calc(100% - var(--u) * 426); margin-left: auto; z-index: 2; }
-.has-picker .support .page-set { --floor: calc(var(--u) * 232); }
-.has-picker .support .set-above { padding-top: calc(var(--u) * 124); }
-/* under the floor there is room for the line that names the app */
-.has-picker .support .set-below { min-height: calc(var(--u) * 74); }
-.floor-pick .pick-row { align-items: end; margin-top: calc(var(--u) * 14); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.floor-pick .pick-item { position: relative; place-items: end center; padding: calc(var(--u) * 10) 0 0; border-radius: calc(var(--u) * 14) calc(var(--u) * 14) 0 0; }
-.floor-pick .pick-item:focus-visible { outline-offset: 2px; z-index: 3; }
-.floor-pick .pick-item > img { position: relative; z-index: 1; width: var(--pi); height: var(--pi); transform-origin: 50% 100%; transition: opacity .18s ease, transform .4s var(--ease-out); }
-/* its reflection under the line, as the shelves' icons have */
-.pick-re { position: absolute; left: 50%; top: 100%; width: var(--pi); height: calc(var(--pi) * .28); margin: 1px 0 0 calc(var(--pi) / -2); border-radius: calc(var(--pi) * .23) calc(var(--pi) * .23) 0 0; overflow: hidden; opacity: .4; pointer-events: none; transform-origin: 50% 0; transition: opacity .18s ease, transform .4s var(--ease-out);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent); }
-.pick-re img { width: var(--pi); height: var(--pi); max-width: none; border-radius: 0; box-shadow: none; transform: scaleY(-1); }
-/* its colour on the floor: a small pool under the icon alone; chosen, the pool opens and light comes down on it */
-.floor-pick .pick-item::after { content: ""; position: absolute; left: 50%; top: 100%; width: calc(var(--pi) * 1.7); height: calc(var(--pi) * .8); margin-left: calc(var(--pi) * -.85); pointer-events: none; opacity: .7; transform-origin: 50% 0; transition: opacity .3s ease, transform .5s var(--ease-out);
-  background: radial-gradient(50% 100% at 50% 0, rgba(var(--c), .4), transparent 68%) no-repeat, linear-gradient(90deg, transparent 22%, rgba(var(--c), .7), transparent 78%) 0 0 / 100% 1px no-repeat; }
-.floor-pick .pick-item::before { content: ""; position: absolute; left: 50%; bottom: 0; width: calc(var(--pi) * 4.2); height: calc(var(--pi) * 4); margin-left: calc(var(--pi) * -2.1); pointer-events: none; opacity: 0; transition: opacity .35s ease;
-  background: radial-gradient(50% 40% at 50% 100%, rgba(var(--c), .5), transparent 100%), linear-gradient(180deg, transparent, rgba(var(--c), .2));
-  -webkit-mask-image: linear-gradient(98deg, transparent 30%, #000 46%, #000 54%, transparent 70%); mask-image: linear-gradient(98deg, transparent 30%, #000 46%, #000 54%, transparent 70%); }
-.floor-pick .pick-item[aria-pressed="true"] > img { transform: scale(1.2); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .4); }
-.floor-pick .pick-item[aria-pressed="true"] .pick-re { transform: scale(1.2); opacity: .55; }
-.floor-pick .pick-item[aria-pressed="true"]::before { opacity: 1; }
-.floor-pick .pick-item[aria-pressed="true"]::after { opacity: 1; transform: scale(2.6, 1.6); }
-.floor-pick .has-chosen .pick-item[aria-pressed="false"]::after { opacity: .2; }
-.floor-pick .has-chosen .pick-item[aria-pressed="false"] .pick-re { opacity: .18; }
-/* the line that names the app (under the pointer, or chosen, then with its links): under the floor at
-   the row's left, in the chosen app's light. Its room is always there, so nothing moves when it fills. */
-.floor-pick .pick-line, .floor-pick .pick-line.is-empty { display: block; position: absolute; left: 0; right: auto; top: calc(100% + var(--pi) * .28 + var(--u) * 13); margin: 0; text-align: left; white-space: nowrap; z-index: 3; }
-.floor-pick .pick-line-name { display: inline; }
-.floor-pick .pick-links { display: inline; height: auto; line-height: inherit; }
-.floor-pick .pick-links[hidden] { display: none; }
-.floor-pick .pick-links a { margin: 0 0 0 calc(var(--u) * 24); }
-
-/* ---------- on load, once: the phones and the icons come up; the colour comes with them ---------- */
+/* ---------- on load, once: the phones come up; the colour comes with them ---------- */
 @media (prefers-reduced-motion: no-preference) {
   /* (the floor line hides a phone that is still under it, for as long as the phones are coming up) */
   .rank:not(.is-mirror) { animation: rank-floor .9s steps(1, end) backwards; }
   a.rank-slot .phone, .rank-face { animation: rank-rise .56s var(--ease-out) calc(var(--i) * 24ms) backwards; }
   .rank-pools, .rank-beam, .rank-name { animation: rank-light .5s ease .36s backwards; }
   .rank.is-mirror { animation: rank-mirror .5s ease .36s backwards; }
-  .floor-pick .pick-item > img, .floor-pick .pick-re { animation: pick-rise .5s var(--ease-out) calc(var(--n) * 24ms) backwards; }
-  .floor-pick .pick-item::after { animation: rank-light .6s ease calc(.1s + var(--n) * 24ms) backwards; }
   @keyframes rank-rise { from { transform: translateY(78%) perspective(calc(var(--pw) * 9)) rotateY(var(--turn)); } }
   @keyframes rank-light { from { opacity: 0; } }
   @keyframes rank-floor { from { clip-path: inset(-60% -30% 0 -30%); } }
   @keyframes rank-mirror { from { opacity: 0; } }
-  @keyframes pick-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 14)); } }
 }
 
 /* ---------- narrower than 1100px: the title is set over the floor, and the row takes the floor's whole width ---------- */
 @media (max-width: 1099px) {
   .rank-set { --pw: calc((100vw - 40px) / 10); --step: calc(var(--pw) * .674); --under: 70px; --align: .5; }
   .rank-set .set-above { display: block; padding-top: calc(var(--u) * 126); }
-  .rank-set .floor-title, .has-picker .support .floor-title { font-size: 72px; }
+  .rank-set .floor-title { font-size: 72px; }
   .rank-set .floor-title { margin-bottom: 8px; }
-  .rank-set .floor-title.is-mirror, .has-picker .support .floor-title.is-mirror { display: none; }
-  .has-picker .support .page-set { --floor: 0px; }
-  .has-picker .support .set-above { display: block; padding-top: calc(var(--u) * 132); }
-  .has-picker .floor-pick { --pi: clamp(42px, calc((100vw - 40px) / 13 * .76), 60px); width: auto; margin: 34px 0 0; }
-  /* under the floor the line that names the chosen app always has its room, so nothing under it moves when an app is
-     chosen; the form begins close under it, so the room is not a band of nothing while it is empty */
-  .has-picker .support .set-below { min-height: 66px; }
-  .has-picker .support .support-body { padding-top: 14px; }
-  .floor-pick .pick-row { margin-top: 18px; }
-  .floor-pick .pick-item { padding-top: 10px; }
-  /* (the line is 44px tall, so its two links are easy to touch) */
-  .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% + var(--pi) * .28 + 4px); line-height: 44px; }
-  .floor-pick .pick-links a { padding: 13px 4px; margin-right: -4px; }
+  .rank-set .floor-title.is-mirror { display: none; }
 }
 
-/* (the arrows of the rows that scroll sideways are a phone's) */
-.arrow-keys.rank-keys, .arrow-keys.pick-keys { display: none; }
-@media (max-width: 760px) { .arrow-keys.rank-keys, .arrow-keys.pick-keys { display: flex; } }
-/* ---------- a phone: the line-up closes up to fit the screen; the icons scroll sideways ---------- */
+/* (the arrows of the line-up, which scrolls sideways, are a phone's) */
+.arrow-keys.rank-keys { display: none; }
+@media (max-width: 760px) { .arrow-keys.rank-keys { display: flex; } }
+/* ---------- a phone: the line-up closes up to fit the screen ---------- */
 @media (max-width: 760px) {
   /* the line-up runs off the screen and scrolls sideways, about five phones at a time, each in its own 80px to touch;
      nothing parts (the phones do not overlap), and the one in the middle is the one awake */
@@ -168,45 +116,19 @@
   .rank-view.is-live { scroll-snap-type: x mandatory; }
   .rank-view.is-live::before, .rank-view.is-live::after { width: calc(50% - var(--pw) / 2); }
   .rank-view.is-live a.rank-slot { scroll-snap-align: center; }
-  .rank-set .floor-title, .has-picker .support .floor-title { font-size: 60px; }
+  .rank-set .floor-title { font-size: 60px; }
   .rank-set .floor-title { margin-bottom: 14px; }
-  /* the icons run off the screen and scroll sideways; the row starts at the column's left edge and fades out in the gutters */
-  .floor-pick .pick-row { margin-inline: -20px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); }
-  .floor-pick .pick-row::-webkit-scrollbar { display: none; }
-  /* the two arrows of each row: at the right end of the line over it (the page's title, the question) */
-  .rank-set .set-above, .floor-pick { position: relative; }
+  /* the line-up's two arrows: at the right end of the page's title line */
+  .rank-set .set-above { position: relative; }
   .rank-keys { position: absolute; right: 20px; top: calc(var(--header-h) + 36px + 6px); z-index: 3; }
-  .pick-keys { position: absolute; right: 0; top: -11px; z-index: 4; }
-  .floor-pick .field-label { max-width: calc(100% - 90px); min-height: 20px; }
   .shelf-filter button { min-width: 44px; padding: 0 13px; font-size: 14px; }
   .apps-body .shelf-filter { top: calc(var(--space-inner) - 8px); }
-  /* the icons: one row on the floor, each a 58px place to touch */
-  .has-picker .support .set-above { padding-top: calc(var(--header-h) + 40px); }
-  .has-picker .floor-pick { --pi: 46px; margin-top: 26px; }
-  .floor-pick { --over: 54px; }
-  .floor-pick .pick-row { --roof: 96px; position: relative; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 58px; justify-content: start; margin-top: calc(10px - var(--roof)); margin-bottom: calc(var(--over) * -1); padding: var(--roof) 20px var(--over); }
-  .floor-pick .pick-item { min-height: 56px; scroll-snap-align: start; pointer-events: auto; }
-  /* (the room over the row is only there for the chosen icon's light: a finger on the title is not on the row) */
-  .floor-pick .pick-row { pointer-events: none; }
-  .floor-pick .pick-item::before { height: calc(var(--pi) * 3.1); }
-  .floor-pick .pick-item:focus-visible { outline-offset: -2px; }
-  .has-picker .support .set-below { min-height: 58px; }
-  .has-picker .support .support-body { padding-top: 12px; }
-  /* (the row's lower padding hangs under the floor: the line is measured from the floor itself) */
-  .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% - var(--over, 54px) + 16px); line-height: 44px; }
-  .floor-pick .pick-links a { margin-left: 18px; }
-  /* the links' second words are for wider screens (they stay in the links' names) */
-  .pick-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* the narrowest phones: the first shelf's name and the filter do not fit on one line, so the filter has the line above */
 @media (max-width: 380px) {
-  /* (and the question's "optional" has a line of its own beside the arrows) */
-  .floor-pick .field-hint { display: block; margin-left: 0; }
   .apps-body .shelf-filter { position: relative; top: auto; display: flex; width: fit-content; margin-bottom: var(--space-inner); }
 }
 @media (prefers-reduced-motion: reduce) {
   .rank-view *, .rank-view *::after { transition: none !important; }
-  .floor-pick .pick-item > img, .pick-re, .floor-pick .pick-item::before, .floor-pick .pick-item::after { transition: none; }
 }
