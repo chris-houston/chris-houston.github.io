@@ -93,11 +93,64 @@
     1662
    ],
    "fill": "flat"
+  },
+  "3": {
+   "src": "gel-glide/ios-3.png",
+   "mode": "full",
+   "quad": [
+    [
+     358.0,
+     724.6
+    ],
+    [
+     1200.1,
+     787.3
+    ],
+    [
+     972.1,
+     2583.2
+    ],
+    [
+     94.2,
+     2474.3
+    ]
+   ],
+   "quad_size": [
+    900,
+    1962
+   ],
+   "rect": [
+    9,
+    10,
+    891,
+    1740
+   ],
+   "fill": "flat"
   }
  },
  "idle-harvest": {
+  "1": {
+   "src": "idle-harvest/ios-2.jpg",
+   "mode": "full",
+   "rect": [
+    0,
+    0,
+    1242,
+    2688
+   ]
+  },
   "2": {
    "src": "idle-harvest/ios-1.jpg",
+   "mode": "full",
+   "rect": [
+    0,
+    0,
+    1242,
+    2688
+   ]
+  },
+  "3": {
+   "src": "idle-harvest/ios-4.jpg",
    "mode": "full",
    "rect": [
     0,
@@ -108,6 +161,17 @@
   }
  },
  "idle-hobo": {
+  "1": {
+   "src": "idle-hobo/ios-5.png",
+   "mode": "full",
+   "rect": [
+    151,
+    607,
+    1075,
+    1790
+   ],
+   "fill": "flat"
+  },
   "2": {
    "src": "idle-hobo/ios-1.png",
    "mode": "full",
@@ -117,18 +181,61 @@
     1242,
     2688
    ]
+  },
+  "3": {
+   "src": "idle-hobo/ios-2.png",
+   "mode": "full",
+   "rect": [
+    148,
+    703,
+    1077,
+    1990
+   ],
+   "fill": "flat"
   }
  },
  "grade-pal": {
-  "2": {
-   "src": "grade-pal/ios-5.png",
+  "1": {
+   "src": "grade-pal/ios-4.png",
    "rect": [
     240,
-    1168,
-    997,
+    1167,
+    998,
     2208
    ],
+   "fill": "flat",
+   "ground": [
+    244,
+    1300,
+    266,
+    1400
+   ]
+  },
+  "2": {
+   "src": "grade-pal/ios-1.png",
+   "rect": [
+    240,
+    1162,
+    998,
+    2091
+   ],
    "fill": "flat"
+  },
+  "3": {
+   "src": "grade-pal/ios-2.png",
+   "rect": [
+    240,
+    1158,
+    998,
+    2110
+   ],
+   "fill": "flat",
+   "ground": [
+    244,
+    1300,
+    266,
+    1400
+   ]
   }
  },
  "elementals-alchemy": {
@@ -141,6 +248,16 @@
     1127,
     2208
    ]
+  },
+  "3": {
+   "src": "elementals-alchemy/ios-2.png",
+   "rect": [
+    323,
+    668,
+    961,
+    1808
+   ],
+   "fill": "flat"
   }
  },
  "stack-em": {
@@ -303,12 +420,38 @@
   }
  },
  "i-dont-care": {
-  "2": {
-   "src": "i-dont-care/ios-1.jpg",
+  "1": {
+   "src": "i-dont-care/ios-2.jpg",
    "rect": [
-    242,
+    240,
     902,
-    996,
+    998,
+    2072
+   ],
+   "fill": "flat"
+  },
+  "2": {
+   "src": "i-dont-care/ios-3.jpg",
+   "rect": [
+    240,
+    902,
+    998,
+    2208
+   ],
+   "fill": "flat",
+   "ground": [
+    244,
+    904,
+    264,
+    924
+   ]
+  },
+  "3": {
+   "src": "i-dont-care/ios-4.jpg",
+   "rect": [
+    240,
+    902,
+    998,
     2208
    ],
    "fill": "flat"

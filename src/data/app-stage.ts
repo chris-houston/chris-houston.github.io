@@ -3,10 +3,11 @@
  * shows ([left, centre, right]).
  *
  * Every screen is its own image in public/images/app-stage/<slug>/, exactly the drawn screen's shape (600 x 1308). Every
- * pixel of app in it is the store original's: nothing is blurred, cloned or painted in. A store poster is only used where
- * it shows the screen whole, with nothing of the poster's (a mascot, a caption, a hand) lying over it. An app whose posters
- * do not give three such screens shows fewer phones: its centre one, or the centre and the right one. `null` is a phone
- * the app does not have.
+ * pixel of app in it is the store original's: nothing is blurred, cloned or painted in. The store posters are all there
+ * is, so a screen is taken from one wherever it can be done honestly: laid flat where the poster tilts the phone, ended
+ * at a boundary of its own (between two cards or rows) above whatever the poster lays over it or where the poster cuts
+ * it off, and continued below in the one flat colour of its own background. An app whose posters still do not give three
+ * screens shows fewer phones: the centre and the right one. `null` is a phone the app does not have.
  * scripts/build-stage-screens.py makes the images from the full-size store originals (and rank.webp, the centre screen's
  * small copy); scripts/stage-screens.json holds the measured rectangle for each one.
  */
@@ -72,29 +73,32 @@ export const appStage: Record<string, AppStage> = {
       screen('unblock-me-colors', 3, 'Daily level', 'own', 'light'),
     ],
   },
-  // the posters show the phone at an angle, two of them under a hand or a prop: one screen, laid flat
+  // the posters show the phone at an angle: two screens laid flat, each ended under its board, above the poster's props.
+  // The third poster has a hand across the middle of the board, so there is no left phone.
   'gel-glide': {
     rgb: [255, 77, 148],
-    screens: [null, screen('gel-glide', 2, 'Level 301', 'own', 'dark'), null],
+    screens: [null, screen('gel-glide', 2, 'Level 301', 'own', 'dark'), screen('gel-glide', 3, 'Daily level', 'own', 'dark')],
   },
-  // every poster of a screen has a mascot and a caption over it: the title artwork alone
+  // the side posters are full-screen pictures of the game, each with the store's caption bubble and a mascot on it
   'idle-harvest': {
     rgb: [242, 164, 58],
-    screens: [null, screen('idle-harvest', 2, 'Title artwork', 'none'), null],
+    screens: [screen('idle-harvest', 1, 'Crops and their earnings', 'none'), screen('idle-harvest', 2, 'Title artwork', 'none'), screen('idle-harvest', 3, 'Daily spin', 'none')],
   },
+  // both side screens end above the poster's mascots (after the second job, and above the daily quests)
   'idle-hobo': {
     rgb: [58, 124, 255],
-    screens: [null, screen('idle-hobo', 2, 'Title artwork', 'none'), null],
+    screens: [screen('idle-hobo', 1, 'Available jobs', 'own', 'light'), screen('idle-hobo', 2, 'Title artwork', 'none'), screen('idle-hobo', 3, 'Stats and gear', 'own', 'light')],
   },
-  // the posters cut every screen off part-way down; only this form is blank below the cut
+  // the posters cut every screen off part-way down: each ends between two cards or rows, and the page continues blank
   'grade-pal': {
     rgb: [234, 72, 60],
-    screens: [null, screen('grade-pal', 2, 'Adding a grade', 'dark', 'dark'), null],
+    screens: [screen('grade-pal', 1, 'One course and its grades', 'dark', 'dark'), screen('grade-pal', 2, 'Courses', 'dark', 'dark'), screen('grade-pal', 3, 'Grade calculator', 'dark', 'dark')],
   },
-  // each pictured screen is behind the poster's trees, palm or rocks: the title artwork alone
+  // one board, ended above the poster's trees (its two big bubbles at the sides are the poster's); the other two
+  // pictured screens are behind a palm and behind rocks, so there is no left phone
   'elementals-alchemy': {
     rgb: [64, 200, 90],
-    screens: [null, screen('elementals-alchemy', 2, 'Title artwork', 'none'), null],
+    screens: [null, screen('elementals-alchemy', 2, 'Title artwork', 'none'), screen('elementals-alchemy', 3, 'Elements to combine', 'light', 'light')],
   },
   // one line: on two, "Em" stands alone with a hole beside it
   'stack-em': {
@@ -134,10 +138,10 @@ export const appStage: Record<string, AppStage> = {
       screen('52-card-workout', 3, 'Workout history', 'dark', 'dark'),
     ],
   },
-  // the posters cut every screen off above its bottom edge; only the launch screen is one plain colour there
+  // the posters cut every screen off a little above its bottom edge; the list ends after its fifth place
   'i-dont-care': {
     rgb: [236, 64, 88], lines: ['I Don’t', 'Care'],
-    screens: [null, screen('i-dont-care', 2, 'Launch screen', 'light', 'light'), null],
+    screens: [screen('i-dont-care', 1, 'Places near you', 'dark', 'dark'), screen('i-dont-care', 2, 'The wheel', 'dark', 'dark'), screen('i-dont-care', 3, 'The place it picked', 'light', 'light')],
   },
 };
 

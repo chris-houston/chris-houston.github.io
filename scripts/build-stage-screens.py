@@ -2,7 +2,9 @@
 
 Each output is exactly one phone screen (600 x 1308, the drawn screen's 1 : 2.18). Every pixel of app
 content in it comes straight from the store original; nothing is blurred, smeared, cloned or painted in.
-A picture is only used when it shows the screen whole and unobstructed (see docs/app-preview-sources.json).
+The posters are the only material there is. Where one lays a mascot or a prop over the screen, or cuts the
+phone off, `rect` ends the screen at a boundary of its own above that (between two cards or rows) and the
+rest is the screen's own background colour, flat (see docs/app-preview-sources.json for each picture).
 
 There are two ways a screen is placed, `mode` in stage-screens.json:
 
@@ -18,8 +20,11 @@ The only fill there is: one flat colour.
   - The status zone of a `below` screen takes the colour of the screen's own top edge.
   - Where a poster shows a shorter screen than the drawn phone (a 16:9 iPhone, an Android phone above its
     navigation buttons), the rest below it takes the colour of the screen's bottom edge. A screen must ask for
-    this with "fill": "flat", and the script refuses more than 28% of the height. Both edges must really be
+    this with "fill": "flat", and the script refuses more than 42% of the height. Both edges must really be
     one colour: the script prints how much of each edge is within a few levels of its median.
+  - Where the screen ends on a card that runs the width of its last rows (a white list on a grey page), the
+    colour is not the edge's but the page's: `ground` is a rectangle of the poster (after `quad`) that shows
+    nothing but the page's background, and the fill takes its median.
   - Where the poster's phone shows its own system bars in a colour of their own (Jokes: a white status bar and a
     white navigation bar above and below the yellow app), `system` gives that colour and both zones take it, as
     on the pictured phone, rather than a colour continued out of the app's patterned background.
@@ -42,7 +47,7 @@ from PIL import Image
 
 W, H = 600, 1308
 STATUS = round(H * 0.095)          # the zone the page's own status bar and island occupy
-MAX_FILL = 0.28                    # the most of the height one flat colour may stand in for
+MAX_FILL = 0.42                    # the most of the height one flat colour may stand in for
 MAX_TRIM = 0.05                    # the most a `full` screen may lose off one dimension to fit 1 : 2.18
 
 def persp(img, quad, size):
@@ -62,7 +67,7 @@ def edge(rows):
 
 def compose(src_dir, spec):
     img = Image.open(os.path.join(src_dir, spec['src'])).convert('RGB')
-    unknown = set(spec) - {'src', 'quad', 'quad_size', 'rect', 'mode', 'fill', 'system'}
+    unknown = set(spec) - {'src', 'quad', 'quad_size', 'rect', 'mode', 'fill', 'ground', 'system'}
     if unknown: raise SystemExit(f"{spec['src']}: unknown keys {sorted(unknown)}")
     if 'quad' in spec:
         img = persp(img, spec['quad'], spec['quad_size'])
@@ -100,6 +105,10 @@ def compose(src_dir, spec):
         if spec.get('fill') != 'flat': raise SystemExit(f"{spec['src']}: the screen ends {rest}px short; say \"fill\": \"flat\" if its bottom edge is one flat colour")
         if rest / H > MAX_FILL: raise SystemExit(f"{spec['src']}: {rest}px ({rest / H:.0%}) is more than one flat colour may stand in for")
         colour, share = edge(a[-3:])
+        if 'ground' in spec:
+            gx0, gy0, gx1, gy1 = spec['ground']
+            colour, share = edge(np.asarray(img.crop((gx0, gy0, gx1, gy1))).astype(float))
+            info['ground'] = [round(float(c)) for c in colour]
         if 'system' in spec: colour = np.array(spec['system'], float)
         else: info['fill_flat'] = round(share, 2)
         out[top + hc:] = colour; info['fill'] = f'{rest}px {rest / H:.1%}'
