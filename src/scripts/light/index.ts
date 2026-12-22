@@ -56,7 +56,10 @@ type Mode = 'pre' | 'name';
  * at `onAt`, by when every old point is dark, and comes on over `onSweep` (each point `onFade`).
  */
 const ARRIVE = { offSweep: 0, offFade: 0.1, onAt: 0, onSweep: 0.75, onFade: 0.2 };
-const SWITCH = { offSweep: 0.12, offFade: 0.12, onAt: 0.22, onSweep: 0.26, onFade: 0.18 };
+// On a switch the page's new tagline and buttons begin to appear 190ms in (COPY_DELAY in
+// stage/index.ts): the old name is all dark well before then (offSweep + offFade = 130ms), and the
+// new one is fully on 630ms after the click.
+const SWITCH = { offSweep: 0.05, offFade: 0.08, onAt: 0.17, onSweep: 0.28, onFade: 0.18 };
 
 const SWEEP_EVERY = 8.5, SWEEP_DURATION = 1.5;
 const MAX_AGE = 30;                  // seconds; any change is long settled by then

@@ -1,14 +1,14 @@
 ---
 /**
- * Every app. The title stands on a floor beside a line-up of all the phones, each over its own
- * colour, and over the title the filter by platform; under the floor, the shelves. A shelf's app under the pointer or the
- * keyboard lights its phone in the line-up, and the filter puts out the phones it leaves out.
+ * Every app. The title stands on a floor beside a line-up of all the phones, each over its own pool
+ * of colour; under the floor, the shelves, and on the first shelf's heading line the filter by
+ * platform. A shelf's app under the pointer or the keyboard lights its phone in the line-up, and
+ * the filter puts out the phones it leaves out.
  */
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import FloorTitle from '../../components/FloorTitle.astro';
 import Shelf from '../../components/Shelf.astro';
 import Rank from '../../components/Rank.astro';
-import { appStage } from '../../data/app-stage';
 import { apps } from '../../data/apps';
 import { shelves } from '../../data/shelves';
 const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone' }, { label: 'Android', value: 'android' }];
@@ -16,22 +16,16 @@ const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone'
 <SiteLayout title="Apps · Houston Apps" description="All my apps for iPhone and Android.">
   <section class="set page-set rank-set" aria-labelledby="apps-title">
     <div class="wrap set-above">
-      <div class="rank-copy">
-        <FloorTitle lines={['Apps']} id="apps-title" />
-        <div class="segmented" role="group" aria-label="Show apps for" data-platform-toggle hidden>
-          {filters.map(filter => <button type="button" data-platform={filter.value} aria-pressed={filter.value ? 'false' : 'true'}>{filter.label}</button>)}
-        </div>
-        <p class="sr-only" aria-live="polite" role="status" data-platform-status></p>
-      </div>
+      <FloorTitle lines={['Apps']} id="apps-title" />
       <Rank />
     </div>
-    <div class="wrap set-below" aria-hidden="true">
-      <FloorTitle lines={['Apps']} mirror />
-      <div class="rank-pools">{apps.map((app, i) => <i style={`--i:${i};--c:${appStage[app.slug].rgb.join(',')}`} data-slug={app.slug} data-platforms={[app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ')}></i>)}</div>
-      <Rank mirror />
-    </div>
+    <div class="wrap set-below" aria-hidden="true"><FloorTitle lines={['Apps']} mirror /></div>
   </section>
-  <div class="wrap page-body">
+  <div class="wrap page-body apps-body">
+    <div class="segmented shelf-filter" role="group" aria-label="Show apps for" data-platform-toggle hidden>
+      {filters.map(filter => <button type="button" data-platform={filter.value} aria-pressed={filter.value ? 'false' : 'true'}>{filter.label}</button>)}
+    </div>
+    <p class="sr-only" aria-live="polite" role="status" data-platform-status></p>
     {shelves.map(shelf => <Shelf title={shelf.title} apps={apps.filter(app => app.category === shelf.category)} />)}
   </div>
 </SiteLayout>
@@ -44,7 +38,7 @@ const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone'
   const status = document.querySelector<HTMLElement>('[data-platform-status]');
   // the line-up: the phones, their reflections and their light on the floor, by app
   const rank = document.querySelector<HTMLElement>('.rank-set');
-  const lineUp = Array.from(document.querySelectorAll<HTMLElement>('.rank-slot, .rank-pools i'));
+  const lineUp = Array.from(document.querySelectorAll<HTMLElement>('.rank-slot, .rank-pools i, .rank-beam'));
   const read = () => {
     const value = new URLSearchParams(window.location.search).get('platform')?.toLowerCase();
     return value === 'ios' || value === 'iphone' ? 'iphone' : value === 'android' ? 'android' : '';

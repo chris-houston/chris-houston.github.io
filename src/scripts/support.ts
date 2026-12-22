@@ -222,8 +222,16 @@ if (root && setTopic && row && line && lineName && said) {
     for (const set of links) set.hidden = set.dataset.linksFor !== chosen?.dataset.app;
   };
 
+  /** On a phone the row scrolls sideways: brings an icon to the middle of it. Only the row moves, never the page. */
+  const reveal = (item: HTMLButtonElement, smooth: boolean) => {
+    if (row.scrollWidth <= row.clientWidth + 1) return;
+    const box = row.getBoundingClientRect(), at = item.getBoundingClientRect();
+    const left = row.scrollLeft + at.left + at.width / 2 - (box.left + box.width / 2);
+    row.scrollTo({ left, behavior: smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+  };
+
   /** Chooses an app, or none, and tells the form what the message is about. */
-  const choose = (item: HTMLButtonElement | null) => {
+  const choose = (item: HTMLButtonElement | null, smooth = true) => {
     chosen = item;
     for (const other of items) other.setAttribute('aria-pressed', String(other === item));
     // the row is one stop in the tab order: the chosen icon, or the first
@@ -235,6 +243,7 @@ if (root && setTopic && row && line && lineName && said) {
     const slug = item?.dataset.app ?? '';
     setTopic(item ? { subject: `${appName} support`, app: slug, appName } : GENERAL_TOPIC, item?.style.getPropertyValue('--c') ?? '');
     writeLine();
+    if (item) reveal(item, smooth);
   };
 
   const point = (item: HTMLButtonElement | null) => { pointed = item; writeLine(); };
@@ -265,5 +274,5 @@ if (root && setTopic && row && line && lineName && said) {
   });
 
   const requested = new URLSearchParams(window.location.search).get('app');
-  choose(items.find(item => item.dataset.app === requested) ?? null);
+  choose(items.find(item => item.dataset.app === requested) ?? null, false);
 }

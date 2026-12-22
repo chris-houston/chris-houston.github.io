@@ -5,8 +5,9 @@
  * put in the message, and every app with its email link and policies. src/scripts/support.ts
  * turns it into the working page: one sentence and the address at the left, the form at the right.
  * The choice of app is not in the form but on the title's floor: every app's icon stands there, each a
- * toggle button over its own colour. Nothing is chosen at the start; choosing one puts it under the
- * light, and the line beside the question names it and carries its links.
+ * toggle button over its own colour, in one row (on a phone the row scrolls sideways). Nothing is
+ * chosen at the start; choosing one puts it under the light, and the line under the row, at its
+ * left, names it and carries its links.
  */
 import SiteLayout from '../layouts/SiteLayout.astro';
 import FloorTitle from '../components/FloorTitle.astro';
@@ -39,8 +40,8 @@ const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
             <span class="pick-line-name" data-pick-name></span>
             {apps.map(app => (
               <span class="pick-links" data-links-for={app.slug} hidden>
-                {app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}
-                {app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}
+                {app.privacy && <a class="text-link" href={app.privacy}>Privacy<span class="pick-more"> policy</span></a>}
+                {app.terms && <a class="text-link" href={app.terms}>Terms<span class="pick-more"> of service</span></a>}
               </span>
             ))}
           </p>

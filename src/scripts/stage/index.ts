@@ -313,7 +313,8 @@ function initStage(): void {
     const meta: SwapLayer = document.createElement('div');
     meta.className = 'stage-meta is-in';
     meta.bornAt = now;
-    if (rapid) meta.style.setProperty('--delay', '0ms');
+    // the new copy waits until the old name's light is out (light/index.ts, SWITCH), so the two never overlap
+    meta.style.setProperty('--delay', rapid ? '0ms' : '190ms');
     meta.style.setProperty('--meta-rgb', rgbOf(index).join(','));
     meta.innerHTML = metaHtml(apps[index]);
     copy!.appendChild(meta);
