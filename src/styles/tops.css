@@ -1,16 +1,18 @@
 /* The top of /apps/ and of /support/: every app stands on the title's floor, over its own colour.
-   On /apps/ it is a line-up of the thirteen phones (components/Rank.astro); on /support/ the
+   On /apps/ it is a line-up of the thirteen phones, one awake at a time (components/Rank.astro); on /support/ the
    thirteen icons, which are the form's choice of app. Both use the set, the floor and the phone
    of pages.css and stage.css as they are; everything here is an addition.
    There is one floor on each page. From 1100px the title stands on it at the left; narrower than
    that the title is set over it, smaller, and the phones or icons take the floor's whole width;
-   on a phone the row runs off the screen and scrolls sideways. */
+   on a phone the icons run off the screen and scroll sideways. */
 
 /* ---------- /apps/: the line-up ----------
-   --pw is a phone's width and --step the distance from one phone to the next: the part of each
-   phone the one in front leaves showing, never less than six tenths of it. */
-.rank-set { --pw: calc(var(--g) * 114); --step: calc(var(--g) * 69); --under: calc(var(--g) * 76); --lift: calc(var(--pw) * .14); --floor: 0px; }
-.rank-set .set-above { justify-content: space-between; padding-top: calc(var(--u) * 140); }
+   --pw is a phone's width and --step the distance from one phone to the next. The phones stand
+   asleep, turned away: dark glass with a rim of light. One is awake (.is-lit): it turns to face
+   the visitor, a step in front of the rest, with its screen on and its colour on the floor.
+   --n is how many the filter leaves standing; they close ranks (--i is a phone's place among them). */
+.rank-set { --pw: calc(var(--g) * 114); --step: calc(var(--g) * 69); --under: calc(var(--g) * 76); --lift: calc(var(--pw) * .2); --floor: 0px; --n: 13; --align: 1; --turn: 24deg; }
+.rank-set .set-above { justify-content: space-between; padding-top: calc(var(--u) * 132); }
 .rank-set .floor-title { font-size: calc(var(--g) * 124); }
 .rank-set .floor-title.is-mirror { --fade: calc(var(--g) * 60); }
 .rank-set .set-below { min-height: var(--under); }
@@ -19,45 +21,35 @@
 .rank-track { position: relative; width: calc(var(--step) * 12 + var(--pw)); padding-top: var(--lift); }
 .rank { position: relative; height: calc(var(--pw) * 2.105); }
 .rank-under { position: relative; height: var(--under); pointer-events: none; }
-.rank-slot { --pose: perspective(calc(var(--pw) * 9)) rotateY(20deg); position: absolute; left: calc(var(--i) * var(--step)); bottom: 0; display: block; width: var(--pw); height: 100%; z-index: calc(20 - var(--i)); pointer-events: none; }
-.rank .phone { --w: var(--pw); --rgb: var(--c); transform-origin: 50% 100%; transform: var(--pose); pointer-events: none; transition: transform .4s var(--ease-out); }
-/* what a pointer can press is the face of the phone as it stands (the same pose, the same corners), and
-   it stays put while the phone steps up: so each visible strip leads to its own app and nothing flickers */
-a.rank-slot::after { content: ""; position: absolute; inset: 0; border-radius: calc(var(--pw) * .158); transform-origin: 50% 100%; transform: var(--pose); pointer-events: auto; }
-/* each phone throws its shadow on the one behind it */
-.rank .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), calc(var(--pw) * .08) 0 calc(var(--pw) * .2) rgba(0, 0, 0, .55); }
-/* a mostly white screen is stopped down a little, so the bright ones do not wash the line-up out */
-.rank .phone-dim { --dim-from: 270deg; opacity: var(--shade, 0); transition: opacity .3s ease; }
-.rank-slot.is-lit .phone-dim { opacity: 0; }
-/* the app's colour. At rest it is only a small pool on the floor under its own phone, well apart from
-   its neighbours', so the floor stays dark between them; the beam behind a phone is for the one that is lit */
-.rank-beam { position: absolute; left: calc(var(--i) * var(--step) + var(--pw) / 2); bottom: 0; width: calc(var(--pw) * 2.4); height: calc(100% + var(--lift)); margin-left: calc(var(--pw) * -1.2); pointer-events: none; opacity: 0; transition: opacity .3s ease;
-  background: radial-gradient(50% 60% at 50% 100%, rgba(var(--c), .42), transparent 100%); }
-.rank-pools { position: absolute; inset: 0; }
-.rank-pools i { position: absolute; left: calc(var(--i) * var(--step) + var(--pw) * .5); top: 0; width: calc(var(--step) * 1.5); height: 62%; margin-left: calc(var(--step) * -.75); opacity: .75; transform-origin: 50% 0; transition: opacity .3s ease, transform .4s var(--ease-out);
-  background: radial-gradient(50% 100% at 50% 0, rgba(var(--c), .5), transparent 68%) no-repeat; }
-.rank-pools i::before { content: ""; position: absolute; left: 20%; right: 20%; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(var(--c), .75), transparent); }
-.rank.is-mirror { position: absolute; left: 0; bottom: 100%; width: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; filter: blur(calc(var(--g) * 1.4)) saturate(.9); opacity: .34; pointer-events: none;
-  -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 12%, transparent 30%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 12%, transparent 30%); }
-.rank.is-mirror .rank-slot { transition: opacity .3s ease; }
-/* one app under the pointer or the keyboard (its phone here, or its place on a shelf): it steps
-   up and forward and keeps its light; the others stand back in shadow */
-.rank-set.has-lit .rank-slot:not(.is-lit) .phone-dim { opacity: .55; }
-.rank-set.has-lit .rank-pools i:not(.is-lit) { opacity: .2; }
-.rank-set .rank-beam.is-lit { opacity: 1; }
-.rank-set .rank-pools i.is-lit { opacity: 1; transform: scale(2.2, 1.5); }
-.rank-slot.is-lit .phone { transform: translateY(calc(var(--pw) * -.09)) var(--pose); }
+.rank-slot, .rank-beam, .rank-pools i { --x: calc((var(--i) + (13 - var(--n)) * var(--align)) * var(--step)); }
+.rank-slot { position: absolute; left: 0; bottom: 0; display: block; width: var(--pw); height: 100%; z-index: calc(20 - var(--i)); transform: translateX(var(--x)); transition: transform .5s var(--ease-out), opacity .3s ease; -webkit-tap-highlight-color: transparent; }
+.rank .phone { --w: var(--pw); --rgb: var(--c); transform-origin: 50% 100%; transform: perspective(calc(var(--pw) * 9)) rotateY(var(--turn)); pointer-events: none; transition: transform .5s var(--ease-out); }
+/* asleep: the glass is dark, and each phone throws its shadow on the one behind it */
+.rank .phone-off { opacity: 1; background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .5)), linear-gradient(262deg, #3a3835, #1d1c1a 22%, #0e0e0d 58%); transition: opacity .35s ease; }
+.rank .phone-shot { visibility: hidden; transition: visibility 0s .35s; }
+.rank .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .22), calc(var(--pw) * .05) 0 calc(var(--pw) * .14) rgba(0, 0, 0, .5); }
+.rank .phone-dim { display: none; }
+/* asleep, every phone shows its island (awake, a screen that brings its own hides the drawn one) */
+.rank-slot:not(.is-lit) .phone-screen.has-own-status .phone-island { display: block; }
+/* awake */
 .rank-slot.is-lit { z-index: 30; }
-/* under the pointer in the line-up itself it steps up but keeps its place, so the phone before it can still be reached */
-.rank-set:has(.rank:hover) .rank-slot.is-lit { z-index: calc(20 - var(--i)); }
-@media (hover: hover) { a.rank-slot:hover .phone { transform: translateY(calc(var(--pw) * -.09)) var(--pose); } }
-/* the filter leaves a phone out: it is switched off. Its screen goes down to a quarter, and its colour
-   and its reflection leave the floor */
-.rank-slot.is-out .phone-dim, .rank-set.has-lit .rank-slot.is-out .phone-dim { opacity: .76; background: #000; }
-.rank-slot.is-out .phone-dim::after { content: none; }
-.rank-slot.is-out .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12), calc(var(--pw) * .08) 0 calc(var(--pw) * .2) rgba(0, 0, 0, .55); }
-.rank.is-mirror .rank-slot.is-out { opacity: .12; }
-.rank-set .rank-beam.is-out, .rank-set .rank-pools i.is-out { opacity: 0; }
+.rank-slot.is-lit .phone { transform: perspective(calc(var(--pw) * 9)) rotateY(0deg) scale(1.1); }
+.rank-slot.is-lit .phone-off { opacity: 0; }
+.rank-slot.is-lit .phone-shot { visibility: visible; transition-delay: 0s; }
+.rank-slot.is-lit .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .4), 0 0 calc(var(--pw) * .3) rgba(0, 0, 0, .7); }
+/* its colour: light behind it, and a pool on the floor under it. The floor is dark everywhere else. */
+.rank-beam { position: absolute; left: calc(var(--pw) / 2); bottom: 0; width: calc(var(--pw) * 3.4); height: calc(100% + var(--lift)); margin-left: calc(var(--pw) * -1.7); pointer-events: none; opacity: 0; z-index: 25; mix-blend-mode: screen; transform: translateX(var(--x)); transition: opacity .45s ease;
+  background: radial-gradient(50% 62% at 50% 100%, rgba(var(--c), .4), transparent 100%); }
+.rank-pools { position: absolute; inset: 0; }
+.rank-pools i { position: absolute; left: calc(var(--pw) * .5); top: 0; width: calc(var(--pw) * 3.6); height: 100%; margin-left: calc(var(--pw) * -1.8); opacity: 0; transform: translateX(var(--x)); transition: opacity .45s ease;
+  background: radial-gradient(50% 100% at 50% 0, rgba(var(--c), .55), transparent 68%) no-repeat, linear-gradient(90deg, transparent 18%, rgba(var(--c), .8), transparent 82%) 0 0 / 100% 1px no-repeat; }
+.rank-beam.is-lit, .rank-pools i.is-lit { opacity: 1; }
+.rank.is-mirror { position: absolute; left: 0; bottom: 100%; width: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; filter: blur(calc(var(--g) * 1.4)) saturate(.9); opacity: .38; pointer-events: none;
+  -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 12%, transparent 30%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 12%, transparent 30%); }
+/* the filter leaves a phone out: it goes, and the others close ranks */
+.rank-slot.is-out { opacity: 0; visibility: hidden; transition: transform .5s var(--ease-out), opacity .3s ease, visibility 0s .3s; }
+/* the shelf's own line under the app that is awake */
+.rank-set ~ .apps-body .shelf-item.is-lit::after { opacity: 1; }
 
 /* the filter by platform: on the first shelf's heading line, at its right end, over the list it filters */
 .apps-body .shelf-filter { --head: max(30px, calc(var(--u) * 40)); position: absolute; right: 0; top: calc(var(--space-inner) + var(--head) * .46 - 20px); z-index: 2; margin: 0; }
@@ -100,12 +92,12 @@ a.rank-slot::after { content: ""; position: absolute; inset: 0; border-radius: c
 /* ---------- on load, once: the phones and the icons come up; the colour comes with them ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .rank:not(.is-mirror) { clip-path: inset(-60% -30% 0 -30%); }
-  a.rank-slot { animation: rank-rise .56s var(--ease-out) calc(var(--i) * 26ms) backwards; }
-  .rank-pools i { animation: rank-light .6s ease calc(.12s + var(--i) * 26ms) backwards; }
+  a.rank-slot .phone { animation: rank-rise .56s var(--ease-out) calc(var(--i) * 24ms) backwards; }
+  .rank-pools, .rank-beam { animation: rank-light .5s ease .36s backwards; }
   .rank.is-mirror { animation: rank-mirror .5s ease .36s backwards; }
   .floor-pick .pick-item > img, .floor-pick .pick-re { animation: pick-rise .5s var(--ease-out) calc(var(--n) * 24ms) backwards; }
   .floor-pick .pick-item::after { animation: rank-light .6s ease calc(.1s + var(--n) * 24ms) backwards; }
-  @keyframes rank-rise { from { transform: translateY(70%); } }
+  @keyframes rank-rise { from { transform: translateY(78%) perspective(calc(var(--pw) * 9)) rotateY(var(--turn)); } }
   @keyframes rank-light { from { opacity: 0; } }
   @keyframes rank-mirror { from { opacity: 0; } }
   @keyframes pick-rise { from { opacity: 0; transform: translateY(calc(var(--u) * 14)); } }
@@ -113,7 +105,7 @@ a.rank-slot::after { content: ""; position: absolute; inset: 0; border-radius: c
 
 /* ---------- narrower than 1100px: the title is set over the floor, and the row takes the floor's whole width ---------- */
 @media (max-width: 1099px) {
-  .rank-set { --pw: calc((100vw - 40px) / 8.68); --step: calc(var(--pw) * .64); --under: calc(var(--pw) * .62); }
+  .rank-set { --pw: calc((100vw - 40px) / 8.26); --step: calc(var(--pw) * .605); --under: calc(var(--pw) * .62); --align: .5; }
   .rank-set .set-above { display: block; padding-top: calc(var(--u) * 132); }
   .rank-set .floor-title, .has-picker .support .floor-title { font-size: 72px; }
   .rank-set .floor-title { margin-bottom: 26px; }
@@ -128,18 +120,16 @@ a.rank-slot::after { content: ""; position: absolute; inset: 0; border-radius: c
   .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% + var(--pi) * .28 + 16px); }
 }
 
-/* ---------- a phone: the row runs off the screen and scrolls sideways, an app at a time ---------- */
+/* ---------- a phone: the line-up closes up to fit the screen; the icons scroll sideways ---------- */
 @media (max-width: 760px) {
-  .rank-set { --pw: 112px; --step: 100px; --under: 60px; }
+  .rank-set { --pw: 76px; --step: calc((100vw - 40px - var(--pw)) / 12); --under: 48px; --turn: 32deg; }
   .rank-set .set-above { padding-top: 100px; }
   .rank-set .floor-title, .has-picker .support .floor-title { font-size: 60px; }
   .rank-set .floor-title { margin-bottom: 14px; }
-  /* about three and a half phones at a time; the row starts at the column's left edge and fades out in the gutters */
-  .rank-view, .floor-pick .pick-row { margin-inline: -20px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  /* the icons run off the screen and scroll sideways; the row starts at the column's left edge and fades out in the gutters */
+  .floor-pick .pick-row { margin-inline: -20px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); }
-  .rank-view::-webkit-scrollbar, .floor-pick .pick-row::-webkit-scrollbar { display: none; }
-  .rank-track { box-sizing: content-box; padding-inline: 20px 36px; }
-  .rank-slot { scroll-snap-align: start; }
+  .floor-pick .pick-row::-webkit-scrollbar { display: none; }
   .shelf-filter button { min-width: 0; padding: 0 13px; font-size: 14px; }
   .apps-body .shelf-filter { top: calc(var(--space-inner) - 6px); }
   /* the icons: one row on the floor, each a 58px place to touch */
@@ -159,6 +149,5 @@ a.rank-slot::after { content: ""; position: absolute; inset: 0; border-radius: c
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rank .phone, .rank .phone-dim, .rank-beam, .rank-pools i, .rank.is-mirror .rank-slot, .floor-pick .pick-item > img, .pick-re, .floor-pick .pick-item::before, .floor-pick .pick-item::after { transition: none; }
-  .rank-slot.is-lit .phone, a.rank-slot:hover .phone { transform: var(--pose); }
+  .rank-slot, .rank-slot.is-out, .rank .phone, .rank .phone-off, .rank .phone-shot, .rank-beam, .rank-pools i, .floor-pick .pick-item > img, .pick-re, .floor-pick .pick-item::before, .floor-pick .pick-item::after { transition: none; }
 }

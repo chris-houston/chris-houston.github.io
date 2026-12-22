@@ -1,12 +1,11 @@
 ---
 /**
- * The line-up on /apps/: every app's phone standing in one rank on the title's floor, each showing
- * its centre screen from the homepage's stage. The phones are a second way to the same pages the
- * shelves below link to, so the rank is hidden from assistive tech and out of the tab order; a
- * pointer can still use it. Under the floor line, in the same strip (so that on a phone, where the
- * strip scrolls sideways, the two move as one): each app's pool of colour and the rank again, flipped.
- * A mostly white screen is stopped down a little (`--shade`, from the brightness the screens' script
- * measured), so the line-up reads evenly from end to end.
+ * The line-up on /apps/: every app's phone standing in one rank on the title's floor, in the
+ * shelves' order, asleep: dark glass, a rim of light. One is awake at a time: it turns to face
+ * the visitor with its screen on and its colour on the floor. Without scripts that is the first.
+ * The phones are a second way to the same pages the shelves below link to, so the rank is hidden
+ * from assistive tech and out of the tab order; a pointer can still use it. Under the floor line,
+ * in the same strip: each app's pool of colour and the rank again, flipped.
  * The phone is the stage's own (components/home/Phone.astro), showing the centre screen's small copy.
  */
 import '../styles/stage.css';
@@ -14,27 +13,26 @@ import '../styles/tops.css';
 import Phone from './home/Phone.astro';
 import { apps } from '../data/apps';
 import { appStage } from '../data/app-stage';
-import rankLight from '../data/rank-light.json';
-/** 0 for a screen of ordinary brightness, up to .22 for a white one. */
-const shade = (slug: string) => (Math.min(1, Math.max(0, (((rankLight as Record<string, number>)[slug] ?? 0) - 190) / 50)) * .22).toFixed(3);
-const phones = apps.map((app, i) => ({ app, i, rgb: appStage[app.slug].rgb.join(','), screen: appStage[app.slug].screens[1],
+import { shelves } from '../data/shelves';
+const phones = shelves.flatMap(shelf => apps.filter(app => app.category === shelf.category)).map((app, i) => ({ app, i,
+  rgb: appStage[app.slug].rgb.join(','), screen: appStage[app.slug].screens[1], lit: i === 0 ? 'is-lit' : undefined,
   platforms: [app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ') }));
 ---
 <div class="rank-view" aria-hidden="true" data-rank-view>
   <div class="rank-track">
     <div class="rank" data-rank="up">
-      {phones.map(({ app, i, rgb, platforms }) => <i class="rank-beam" style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}></i>)}
-      {phones.map(({ app, i, rgb, screen, platforms }) => (
-        <a class="rank-slot" href={`/apps/${app.slug}/`} tabindex="-1" style={`--i:${i};--c:${rgb};--shade:${shade(app.slug)}`} data-slug={app.slug} data-platforms={platforms}>
+      {phones.map(({ app, i, rgb, lit, platforms }) => <i class:list={['rank-beam', lit]} style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}></i>)}
+      {phones.map(({ app, i, rgb, screen, lit, platforms }) => (
+        <a class:list={['rank-slot', lit]} href={`/apps/${app.slug}/`} tabindex="-1" style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}>
           <Phone app={app} screen={screen} decorative flank small />
         </a>
       ))}
     </div>
     <div class="rank-under">
-      <div class="rank-pools">{phones.map(({ app, i, rgb, platforms }) => <i style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}></i>)}</div>
+      <div class="rank-pools">{phones.map(({ app, i, rgb, lit, platforms }) => <i class:list={[lit]} style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}></i>)}</div>
       <div class="rank is-mirror" data-rank="mirror">
-        {phones.map(({ app, i, rgb, screen, platforms }) => (
-          <div class="rank-slot" style={`--i:${i};--c:${rgb};--shade:${shade(app.slug)}`} data-slug={app.slug} data-platforms={platforms}>
+        {phones.map(({ app, i, rgb, screen, lit, platforms }) => (
+          <div class:list={['rank-slot', lit]} style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}>
             <Phone app={app} screen={screen} decorative flank small />
           </div>
         ))}
