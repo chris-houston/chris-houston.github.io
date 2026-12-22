@@ -85,29 +85,9 @@ const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category ===
 <script>
   // The row of posters: when it is wider than the page, two arrow buttons above its right end step through it and the
   // side that has more to show fades out. When everything fits there are no arrows and no fades.
+  import { arrowScroll } from '../../scripts/arrow-scroll';
   const gallery = document.querySelector<HTMLElement>('[data-gallery]');
   const row = gallery?.querySelector<HTMLElement>('[data-gallery-row]');
   const keys = gallery?.querySelector<HTMLElement>('[data-gallery-keys]');
-  if (gallery && row && keys) {
-    const [back, forward] = Array.from(keys.querySelectorAll<HTMLButtonElement>('button'));
-    const update = () => {
-      const room = row.scrollWidth - row.clientWidth;
-      const more = room > 4;
-      keys.hidden = !more;
-      gallery.classList.toggle('has-before', more && row.scrollLeft > 4);
-      gallery.classList.toggle('has-after', more && row.scrollLeft < room - 4);
-      back.disabled = row.scrollLeft <= 4;
-      forward.disabled = row.scrollLeft >= room - 4;
-    };
-    const step = (direction: number) => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      row.scrollBy({ left: direction * row.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' });
-    };
-    back.addEventListener('click', () => step(-1));
-    forward.addEventListener('click', () => step(1));
-    row.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    window.addEventListener('load', update);
-    update();
-  }
+  if (gallery && row && keys) arrowScroll(row, keys, (before, after) => { gallery.classList.toggle('has-before', before); gallery.classList.toggle('has-after', after); });
 </script>

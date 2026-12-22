@@ -155,6 +155,15 @@ const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone'
       }
       choose(nearest, true);
     }, { passive: true });
+    // the two arrows (a phone, where the line-up scrolls): the phone before or after, round and round as on the homepage
+    const keys = document.querySelector<HTMLElement>('[data-rank-keys]');
+    if (keys) {
+      keys.hidden = false;
+      for (const button of keys.querySelectorAll<HTMLButtonElement>('button')) button.addEventListener('click', () => {
+        const at = standing.indexOf(awake), count = standing.length;
+        if (count) choose(standing[(at + Number(button.dataset.step) + count) % count]);
+      });
+    }
     window.addEventListener('resize', () => centre(false));
     document.addEventListener('visibilitychange', next);
     if ('IntersectionObserver' in window) new IntersectionObserver(entries => { inView = entries[entries.length - 1].isIntersecting; next(); }).observe(view);

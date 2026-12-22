@@ -14,6 +14,7 @@ import FloorTitle from '../components/FloorTitle.astro';
 import { apps } from '../data/apps';
 import { appStage } from '../data/app-stage';
 import '../styles/tops.css';
+import { ARROW_LEFT, ARROW_RIGHT } from '../lib/stage-markup';
 import { SUPPORT_FORM_ENDPOINT } from '../data/site';
 const hasForm = SUPPORT_FORM_ENDPOINT !== '';
 const email = 'dev.chrishouston@gmail.com';
@@ -29,6 +30,10 @@ const light = (slug: string) => `--c:${appStage[slug].rgb.join(',')}`;
         {hasForm && (
         <div class="field pick floor-pick" role="group" aria-labelledby="pick-label" data-pick>
           <p class="field-label" id="pick-label">Which app is it about? <span class="field-hint">optional</span></p>
+          <div class="arrow-keys pick-keys" data-pick-keys hidden>
+            <button type="button" data-step="-1" aria-label="Previous apps"><Fragment set:html={ARROW_LEFT} /></button>
+            <button type="button" data-step="1" aria-label="Next apps"><Fragment set:html={ARROW_RIGHT} /></button>
+          </div>
           <div class="pick-row" data-pick-row>
             {apps.map((app, n) => (
               <button class="pick-item" type="button" aria-pressed="false" aria-label={app.name} title={app.name} data-app={app.slug} data-name={app.name} style={`${light(app.slug)};--n:${n}`}>

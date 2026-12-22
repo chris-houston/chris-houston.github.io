@@ -11,6 +11,7 @@
  * the fields, so it survives a change of app and a failed send.
  */
 import { SUPPORT_FORM_ENDPOINT } from '../data/site';
+import { arrowScroll } from './arrow-scroll';
 
 const GENERAL = 'general';
 /** The endpoint accepts a page address of at most this many characters. */
@@ -272,6 +273,10 @@ if (root && setTopic && row && line && lineName && said) {
     item.addEventListener('focus', () => { if (item.matches(':focus-visible')) point(item); });
     item.addEventListener('blur', () => { if (pointed === item) point(null); });
   });
+
+  // on a phone, where the row runs off the screen: two arrows at the right end of the question's line step through it
+  const keys = root.querySelector<HTMLElement>('[data-pick-keys]');
+  if (keys) arrowScroll(row, keys);
 
   const requested = new URLSearchParams(window.location.search).get('app');
   choose(items.find(item => item.dataset.app === requested) ?? null, false);

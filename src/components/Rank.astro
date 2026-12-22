@@ -17,6 +17,7 @@ import Phone from './home/Phone.astro';
 import { apps } from '../data/apps';
 import { appStage } from '../data/app-stage';
 import { shelves } from '../data/shelves';
+import { ARROW_LEFT, ARROW_RIGHT } from '../lib/stage-markup';
 const FIRST = 3;
 const phones = shelves.flatMap(shelf => apps.filter(app => app.category === shelf.category)).map((app, i) => ({ app, i,
   rgb: appStage[app.slug].rgb.join(','), screen: appStage[app.slug].screens[1], lit: i === FIRST ? 'is-lit' : undefined,
@@ -45,6 +46,12 @@ const phones = shelves.flatMap(shelf => apps.filter(app => app.category === shel
       </div>
     </div>
   </div>
+</div>
+{/* where the line-up scrolls sideways (a phone): the two arrows, at the right end of the title's line, wake the phone
+    before or after. Like the line-up they are a second way to what the shelves hold, and are kept from assistive tech. */}
+<div class="arrow-keys rank-keys" aria-hidden="true" data-rank-keys hidden>
+  <button type="button" tabindex="-1" data-step="-1"><Fragment set:html={ARROW_LEFT} /></button>
+  <button type="button" tabindex="-1" data-step="1"><Fragment set:html={ARROW_RIGHT} /></button>
 </div>
 {/* where the line-up scrolls sideways (a phone), the phone that is awake starts in the middle: before the first paint */}
 <script is:inline>

@@ -38,6 +38,8 @@ const STACKED_BLOCK = nameRise(2) * NAME_SIZES[0];
 const sidesOf = (index: number) => { const entry = appStage[apps[index].slug]; return entry ? stageSides(entry) : 'both'; };
 /** How much larger than the others the selected icon stands in the dock that is touched (stage.css leaves it the room: --dock-up). */
 const CURRENT_UP_TOUCH = 0.2;
+/** How far along its row a dock that scrolls has its icons start at load, in icon pitches: they slide to their places as they land, so the row is seen to move. */
+const SLIDE_IN = 2.6;
 /** The splash icon's width as a share of the screen's. */
 const SPLASH_ICON = 0.3;
 
@@ -136,6 +138,8 @@ function initStage(): void {
   let stageWidth = 0, gutter = 0, fanX = 0, floorY = 0, copyTop = 0;
   const copyHeights = new Map<string, number>();
   let scrolled = 0, heroVisible = true;
+  let rowScrolls = false;                   // the dock that is touched, when its row does not fit the screen and scrolls sideways
+  const rowSlide = springs.add(0, 46, 1);   // the row sliding to its place at load, in icon pitches
   // where the phones stand along the floor (px from the fan's own place), and how far a phone alone has stepped up to its larger size
   const shift = springs.add(0, 92, 0.9), solo = springs.add(0, 100, 0.86);
 
@@ -149,6 +153,8 @@ function initStage(): void {
     const meta = $('.stage-meta:not(.is-out)', copy!);
     if (meta) copyHeights.set(apps[current].slug, meta.offsetHeight);
     iconSize = icons[0].offsetWidth || 56 * unit;
+    const between = parseFloat(getComputedStyle(shelf!).columnGap) || 0;
+    rowScrolls = compact && COUNT * iconSize + (COUNT - 1) * between + 2 * (gutter + iconSize * 0.1) > shelf!.clientWidth + 0.5;
     iconBase = icons.map(icon => icon.offsetLeft + iconSize / 2);
     iconPitch = iconBase.length > 1 ? iconBase[1] - iconBase[0] : iconSize * 1.36;
     screenW = phones[1].screen.offsetWidth || 247 * rigUnit; screenH = phones[1].screen.offsetHeight || 538 * rigUnit;
@@ -506,7 +512,7 @@ function initStage(): void {
       pointerAnchor += grow[i] * clamp((dockX - (iconBase[i] - iconPitch / 2)) / iconPitch, 0, 1);
     }
     // icons push their neighbours apart; the row stays centred, or pinned under the pointer
-    const anchor = lerp(total / 2, pointerAnchor, magnified);
+    const anchor = lerp(total / 2, pointerAnchor, magnified) - rowSlide.value * iconPitch;
     let acc = 0;
     for (let i = 0; i < COUNT; i++) {
       centre[i] = iconBase[i] + acc + grow[i] / 2 - anchor; acc += grow[i];
@@ -563,6 +569,7 @@ function initStage(): void {
     armLaunch(current);
     phones.forEach(phone => { phone.pop.target = 0; });
     arrival.forEach(spring => spring.set(0));
+    if (rowScrolls) rowSlide.set(SLIDE_IN);
     name.lay();
     render();
     wake();
@@ -596,6 +603,7 @@ function initStage(): void {
     }
     if (introStep === 4 && t >= WAKE_AT + 90) { phones[0].pop.target = 1; phones[2].pop.target = 1; }
     arrival.forEach((spring, i) => { if (!spring.target && t >= WAKE_AT + 40 + i * 34) spring.target = 1; });
+    if (t >= WAKE_AT + 40) rowSlide.target = 0;
     if (introStep === 4 && t >= OPEN_AT) { introStep = 5; phones[0].pop.target = 1; phones[2].pop.target = 1; launchHold = false; }
     if (introStep === 5 && !copyShown && t >= COPY_AT) { copyShown = true; revealCopy(true); }
     if (introStep === 5 && t >= 2100 && !armed) { intro = false; flicker = 1; beam.stiffness = 44; pool.stiffness = 40; stage!.classList.remove('is-rising'); }
@@ -610,6 +618,7 @@ function initStage(): void {
     stage!.classList.remove('is-rising');
     launchHold = false;
     arrival.forEach(spring => { spring.target = 1; if (spring.value < 0.7) spring.set(1); });
+    rowSlide.target = 0;
     phones.forEach(phone => {
       phone.lit.set(1); phone.rise.set(1); phone.pop.set(1);
       if (decoded) phone.launch.set(1);                       // a picture still loading keeps its splash and launches when it lands

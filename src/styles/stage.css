@@ -227,7 +227,7 @@
 .dock-keys button svg { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
 .stage .dock-keys button:hover, .stage .dock-keys button:focus-visible { background: var(--c-surface-hover); border-color: rgba(255, 255, 255, .32); }
 .stage .dock-keys button:active { transform: scale(.92); }
-/* a finger swipes or taps the icons: the two arrow buttons are for a pointer */
+/* on a desktop the two arrow buttons are for a pointer (narrower than 1100px they are for a finger too: see below) */
 @media (pointer: coarse) { .dock-keys { display: none; } }
 
 /* ---------- load sequence (these classes are only ever set by scripts) ---------- */
@@ -265,7 +265,12 @@
   .dock-spot::after { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 0; box-shadow: 0 0 calc(var(--dock-i) * .55) calc(var(--dock-i) * .2) rgba(var(--rgb), .4); }
   .dock-icon::before { left: -34%; right: -34%; }
   .dock-icon.is-current .dock-icon-art { box-shadow: 0 0 0 .5px rgba(255, 255, 255, .3), 0 0 calc(var(--dock-i) * .34) rgba(var(--c), .5); }
-  .dock-tip, .dock-keys { display: none; }
+  .dock-tip { display: none; }
+  /* the desktop's two arrow buttons, at a size to touch (--keys-y: under the dock upright, beside it on its side) */
+  .dock-keys { display: flex; right: var(--cx); bottom: auto; top: var(--keys-y, 0px); gap: 8px; }
+  .stage .dock-keys button { width: 44px; height: 44px; border-radius: 12px; }
+  .dock-keys button svg { width: 15px; height: 15px; }
+  @media (hover: none) { .stage .dock-keys button:hover:not(:focus-visible) { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .13); } }
   /* the rating and the notice: under the dock (on its side; upright the rating is with the buttons, below) */
   .meta-rating, .meta-fine { position: absolute; left: 0; margin: 0; width: calc(100vw - var(--cx) * 2); max-width: 560px; }
   .meta-rating { top: calc(var(--fine-y) - var(--cy)); --rating-text: 13px; }
@@ -309,7 +314,16 @@
     --shelf-up: calc(var(--dock-up) + var(--band) * .5); --shelf-down: calc(var(--dock-i) * .5 + var(--u) * 8);
     --gap-a: calc(var(--u) * 20);
     --gap-b: calc(var(--u) * 14);
-    --fine-h: 58px;
+    --fine-h: 60px;
+    /* the two arrows stand in the row under the dock, at its right end, wherever that row is on the first screen
+       (--tall is then a very long way, and otherwise a very long way the other way); on a shorter screen they stand
+       at the right end of the dock itself, as the desktop's do, and the row of icons ends short of them */
+    --fit-min: calc(var(--u) * 330);
+    --tall: calc((var(--room) - var(--fine-h) - var(--fit-min) + .5px) * 9999);
+    --keys-beside: calc((var(--dock-i) - 44px) / 2);
+    --keys-y: min(calc(var(--fine-y) - var(--dock-y) + (var(--fine-h) - 44px) / 2), max(var(--keys-beside), calc(var(--keys-beside) + var(--tall))));
+    --keys-w: clamp(0px, var(--tall), 112px);            /* the room the notice leaves them in its row */
+    --keys-in: clamp(0px, calc(var(--tall) * -1), calc(var(--cx) + 104px));   /* and the room the dock leaves them beside it */
     --fixed: calc(var(--cy) + var(--copy-h) + var(--gap-a) + var(--gap-b) + var(--dock-h));
     --room: calc(var(--vh) - var(--fixed));
     /* the notice under the dock is on the first screen wherever that leaves the phones a decent size; where it does
@@ -331,6 +345,7 @@
     height: max(var(--vh), var(--fine-y)); min-height: 0;
   }
   .stage.has-fine { height: max(var(--vh), calc(var(--fine-y) + var(--fine-h))); }
+  .dock-shelf { right: var(--keys-in); }
   @supports (height: 100svh) { .stage { --vh: 100svh; } }
   /* (the hero gives up the notice's room, or takes it, in one movement: the page under it does not jump) */
   .stage[data-ready] { transition: height .45s var(--ease-out); }
@@ -366,7 +381,7 @@
   .meta-rating { left: calc(var(--cu) * 132); top: calc(var(--cu) * 81 + var(--bh)); width: auto; height: var(--bh); display: flex; align-items: center; }
   .stage .rating { flex-wrap: wrap; gap: 4px 8px; }
   .stage .rating span:last-child { flex-basis: 100%; margin-left: 0; }
-  .meta-fine { top: calc(var(--fine-y) - var(--cy) + 6px); }
+  .meta-fine { top: calc(var(--fine-y) - var(--cy)); height: var(--fine-h); width: calc(var(--col) - var(--keys-w)); display: flex; align-items: center; }
 }
 /* a tablet held upright: the same stack a size up. The line is one row and the three buttons are one row, with Daily
    Llama's rating under them, and the name and the phones take the height that leaves */
@@ -378,10 +393,11 @@
     --copy-h: calc(var(--cu) * 47 + var(--bh) + 32px);   /* (the line, the buttons, and the row Daily Llama's rating has under them, as on a desktop) */
     /* all thirteen icons stand in the row wherever they fit at a size that can be touched (from about 730px wide) */
     --dock-gap: clamp(10px, 1.4vw, 16px);
-    --dock-i: clamp(44px, calc((100vw - var(--cx) * 2 - 12 * var(--dock-gap) - 1px) / 13), 60px);
+    --dock-i: clamp(44px, calc((100vw - var(--cx) * 2 - 12 * var(--dock-gap) - 1px) / 13.2), 60px);   /* (13 icons and the row's own margin, a tenth of an icon at each end) */
     --gap-a: calc(var(--u) * 10);
     --gap-b: calc(var(--u) * 16);
-    --fine-h: 40px;
+    --fine-h: 56px;
+    --fit-min: calc(var(--u) * 290);
     --flex: clamp(calc(var(--u) * 290), calc(var(--room) - var(--fine-h)), calc(var(--u) * 640));
     --name-block: min(calc(var(--col) * .31), calc(var(--flex) * .34));
     --ph: min(calc(var(--col) * .74), calc(var(--stand) / 1.15), calc(var(--stand) - 28px));
@@ -411,6 +427,7 @@
     --dock-y: calc(var(--fy) + (var(--dock-zone) - var(--safe-b) - var(--dock-i)) * .42);
     --fine-y: calc(100vh + 10px);
     --fine-h: 62px; --side-h: 100vh;
+    --keys-y: calc((var(--dock-i) - 44px) / 2);
     height: var(--side-h); min-height: 0;
   }
   @supports (height: 100dvh) { .stage { --side-h: 100dvh; --fy: calc(100dvh - var(--dock-zone)); --fine-y: calc(100dvh + 10px); } }
@@ -418,6 +435,11 @@
   .meta-tag { font-size: max(20px, calc(var(--cu) * 28)); white-space: nowrap; }
   .meta-cta { margin-top: max(14px, calc(var(--cu) * 22)); flex-wrap: nowrap; }
   .meta-fine { top: calc(var(--fine-y) - var(--cy) + 24px); white-space: nowrap; }
+}
+/* (where the row of thirteen would reach the arrows, it ends short of them) */
+@media (max-width: 947px) and (min-aspect-ratio: 5/4) {
+  .stage { --dock-gap: 8px; }
+  .dock-shelf { right: calc(var(--cx) + 104px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -429,3 +451,4 @@
   @keyframes stage-fade-in { from { opacity: 0; } }
   @keyframes stage-fade-out { to { opacity: 0; } }
 }
+

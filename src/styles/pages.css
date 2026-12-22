@@ -22,6 +22,8 @@
 .arrow-keys button:hover, .arrow-keys button:focus-visible { background: var(--c-surface-hover); border-color: rgba(255, 255, 255, .32); }
 .arrow-keys button:active { transform: scale(.92); }
 .arrow-keys button:disabled { opacity: .35; cursor: default; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .13); transform: none; }
+/* (a finger leaves no hover behind on the button it has pressed) */
+@media (hover: none) { .arrow-keys button:hover:not(:focus-visible) { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .13); } }
 
 /* ---------- a set: light from above, a floor line, reflections under it ---------- */
 .set { position: relative; isolation: isolate; }
@@ -325,7 +327,6 @@
   .gallery-row li { width: calc((100% - var(--gap)) / var(--n)); }
   .app-about .link-row { gap: 0 22px; margin-top: 12px; }
   .app-copy .rating { flex-wrap: wrap; white-space: normal; }
-  .gallery-keys { display: none; }
   .support-apps li { flex-wrap: wrap; gap: 6px 14px; }
   .panel-main { flex: 1 1 100%; flex-wrap: wrap; gap: 4px 14px; }
   .panel-email { flex-basis: 100%; padding-left: 54px; }

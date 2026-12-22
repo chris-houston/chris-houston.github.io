@@ -148,6 +148,9 @@
   .floor-pick .pick-links a { padding: 13px 4px; margin-right: -4px; }
 }
 
+/* (the arrows of the rows that scroll sideways are a phone's) */
+.arrow-keys.rank-keys, .arrow-keys.pick-keys { display: none; }
+@media (max-width: 760px) { .arrow-keys.rank-keys, .arrow-keys.pick-keys { display: flex; } }
 /* ---------- a phone: the line-up closes up to fit the screen; the icons scroll sideways ---------- */
 @media (max-width: 760px) {
   /* the line-up runs off the screen and scrolls sideways, about five phones at a time, each in its own 80px to touch;
@@ -171,6 +174,11 @@
   .floor-pick .pick-row { margin-inline: -20px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); }
   .floor-pick .pick-row::-webkit-scrollbar { display: none; }
+  /* the two arrows of each row: at the right end of the line over it (the page's title, the question) */
+  .rank-set .set-above, .floor-pick { position: relative; }
+  .rank-keys { position: absolute; right: 20px; top: calc(var(--header-h) + 36px + 2px); z-index: 3; }
+  .pick-keys { position: absolute; right: 0; top: -15px; z-index: 4; }
+  .floor-pick .field-label { max-width: calc(100% - 104px); min-height: 20px; }
   .shelf-filter button { min-width: 44px; padding: 0 13px; font-size: 14px; }
   .apps-body .shelf-filter { top: calc(var(--space-inner) - 8px); }
   /* the icons: one row on the floor, each a 58px place to touch */
@@ -194,6 +202,8 @@
 
 /* the narrowest phones: the first shelf's name and the filter do not fit on one line, so the filter has the line above */
 @media (max-width: 380px) {
+  /* (and the question's "optional" has a line of its own beside the arrows) */
+  .floor-pick .field-hint { display: block; margin-left: 0; }
   .apps-body .shelf-filter { position: relative; top: auto; display: flex; width: fit-content; margin-bottom: var(--space-inner); }
 }
 @media (prefers-reduced-motion: reduce) {
