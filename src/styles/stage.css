@@ -294,3 +294,6 @@
   @keyframes stage-fade-in { from { opacity: 0; } }
   @keyframes stage-fade-out { to { opacity: 0; } }
 }
+
+/* on a phone some apps' lines take two rows: every app keeps room for two, so the buttons under the line never move */
+@media (max-width: 760px) { .meta-tag { display: flex; align-items: flex-end; min-height: 2.28em; } }
