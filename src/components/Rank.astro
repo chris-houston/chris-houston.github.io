@@ -1,8 +1,11 @@
 ---
 /**
  * The line-up on /apps/: every app's phone standing in one rank on the title's floor, in the
- * shelves' order, asleep: dark glass, a rim of light. One is awake at a time: it turns to face
- * the visitor with its screen on and its colour on the floor. Without scripts that is the first.
+ * shelves' order, asleep: dark glass with the app's icon dim on it, as a phone shows an app before
+ * it opens (the homepage's phones launch out of the same picture). One is awake at a time: it stands
+ * in a gap the others leave it, turned to face the visitor, with its screen on, its colour on the
+ * floor and its name under it; the phone and the name are one link to its page. Without scripts
+ * that is the fourth (the first would put its colour on the page's title).
  * The phones are a second way to the same pages the shelves below link to, so the rank is hidden
  * from assistive tech and out of the tab order; a pointer can still use it. Under the floor line,
  * in the same strip: each app's pool of colour and the rank again, flipped.
@@ -14,17 +17,20 @@ import Phone from './home/Phone.astro';
 import { apps } from '../data/apps';
 import { appStage } from '../data/app-stage';
 import { shelves } from '../data/shelves';
+const FIRST = 3;
 const phones = shelves.flatMap(shelf => apps.filter(app => app.category === shelf.category)).map((app, i) => ({ app, i,
-  rgb: appStage[app.slug].rgb.join(','), screen: appStage[app.slug].screens[1], lit: i === 0 ? 'is-lit' : undefined,
+  rgb: appStage[app.slug].rgb.join(','), screen: appStage[app.slug].screens[1], lit: i === FIRST ? 'is-lit' : undefined,
   platforms: [app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ') }));
 ---
-<div class="rank-view" aria-hidden="true" data-rank-view>
+<div class="rank-view" aria-hidden="true" data-rank-view style={`--a:${FIRST}`}>
   <div class="rank-track">
     <div class="rank" data-rank="up">
       {phones.map(({ app, i, rgb, lit, platforms }) => <i class:list={['rank-beam', lit]} style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}></i>)}
       {phones.map(({ app, i, rgb, screen, lit, platforms }) => (
         <a class:list={['rank-slot', lit]} href={`/apps/${app.slug}/`} tabindex="-1" style={`--i:${i};--c:${rgb}`} data-slug={app.slug} data-platforms={platforms}>
           <Phone app={app} screen={screen} decorative flank small />
+          <span class="rank-face"><span class="rank-glass"><img class="rank-icon" src={app.icon} alt="" width="64" height="64" decoding="async" draggable="false" /></span></span>
+          <span class="rank-name">{app.name}</span>
         </a>
       ))}
     </div>
@@ -40,3 +46,13 @@ const phones = shelves.flatMap(shelf => apps.filter(app => app.category === shel
     </div>
   </div>
 </div>
+{/* where the line-up scrolls sideways (a phone), the phone that is awake starts in the middle: before the first paint */}
+<script is:inline>
+  (function () {
+    var view = document.querySelector('[data-rank-view]'), lit = view && view.querySelector('a.rank-slot.is-lit');
+    if (!lit) return;
+    view.classList.add('is-live');
+    var at = lit.getBoundingClientRect(), box = view.getBoundingClientRect();
+    view.scrollLeft += at.left + at.width / 2 - box.left - box.width / 2;
+  })();
+</script>

@@ -1,11 +1,11 @@
 ---
 /**
- * Every app. The title stands on a floor beside a line-up of all the phones, asleep but for one,
- * which faces the visitor with its screen on and its colour on the floor; under the floor, the
- * shelves, and on the first shelf's heading line the filter by platform. A shelf's app under the
- * pointer or the keyboard wakes its phone, as a phone under the pointer or a finger wakes itself;
- * until the visitor does either, the phones take turns. The filter takes out the phones it leaves
- * out, and the rest close ranks.
+ * Every app. The title stands on a floor beside a line-up of all the phones, asleep (each with its
+ * icon on dark glass) but for one, which faces the visitor with its screen on, its colour on the
+ * floor and its name under it; under the floor, the shelves, and on the first shelf's heading line
+ * the filter by platform. A shelf's app under the pointer or the keyboard wakes its phone, as a
+ * phone under the pointer or a finger wakes itself; until the visitor does either, the phones take
+ * turns, once round. The filter takes out the phones it leaves out, and the rest close ranks.
  */
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import FloorTitle from '../../components/FloorTitle.astro';
@@ -39,21 +39,57 @@ const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone'
   const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-shelf-group]'));
   const status = document.querySelector<HTMLElement>('[data-platform-status]');
   // the line-up: the phones, their reflections and their light on the floor, by app, and each app's place on a shelf
-  const rank = document.querySelector<HTMLElement>('.rank-set');
+  const view = document.querySelector<HTMLElement>('[data-rank-view]');
   const lineUp = Array.from(document.querySelectorAll<HTMLElement>('.rank-slot, .rank-pools i, .rank-beam'));
-  const order = Array.from(document.querySelectorAll<HTMLElement>('a.rank-slot'), slot => slot.dataset.slug ?? '');
+  const phones = Array.from(document.querySelectorAll<HTMLAnchorElement>('a.rank-slot'));
+  const order = phones.map(slot => slot.dataset.slug ?? '');
   const slugOf = (link: Element | null) => link?.getAttribute('href')?.split('/').filter(Boolean).pop() ?? null;
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.shelf-item'));
-  let standing = order, awake = order[0] ?? '';
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let standing = order, awake = phones.find(slot => slot.classList.contains('is-lit'))?.dataset.slug ?? order[0] ?? '';
   const read = () => {
     const value = new URLSearchParams(window.location.search).get('platform')?.toLowerCase();
     return value === 'ios' || value === 'iphone' ? 'iphone' : value === 'android' ? 'android' : '';
   };
-  // one phone is awake at a time
-  const wake = (slug: string) => {
+  // Where the line-up scrolls sideways (a phone), the phone that is awake stands in the middle. While the row is
+  // on its way there by itself, the phones it passes stay asleep (`carrying`).
+  let carrying = 0;
+  /** How far a phone's middle is from the middle of the row's window. */
+  const off = (slot: HTMLElement) => { const at = slot.getBoundingClientRect(), box = view!.getBoundingClientRect(); return at.left + at.width / 2 - box.left - box.width / 2; };
+  const centre = (smooth: boolean) => {
+    const slot = phones[order.indexOf(awake)];
+    if (!view || !slot || view.scrollWidth <= view.clientWidth + 1) return;
+    const left = Math.round(view.scrollLeft + off(slot));
+    if (Math.abs(left - view.scrollLeft) < 2) return;
+    carrying = performance.now() + (smooth ? 900 : 120);
+    view.scrollTo({ left, behavior: smooth && !still ? 'smooth' : 'auto' });
+  };
+  // one phone is awake at a time, and the rank parts around it
+  const wake = (slug: string, bySwipe = false) => {
     awake = slug;
     for (const part of lineUp) part.classList.toggle('is-lit', part.dataset.slug === slug);
     for (const card of cards) card.classList.toggle('is-lit', slugOf(card) === slug);
+    view?.style.setProperty('--a', String(Math.max(0, standing.indexOf(slug))));
+    if (!bySwipe) centre(true);
+  };
+  // Until the visitor does anything with the apps, the phones take turns, once round: the first hand-off soon
+  // after the phones have come up, so that every visitor sees one, then one every five seconds, while the line-up
+  // is on screen and the tab is in front. Never for a visitor who asked for less motion.
+  let turn = 0, handed = 0, taking = !still && order.length > 1, inView = true;
+  const rest = () => { window.clearTimeout(turn); turn = 0; };
+  const next = () => {
+    rest();
+    if (!taking || !inView || document.hidden) return;
+    turn = window.setTimeout(() => {
+      wake(standing[(standing.indexOf(awake) + 1) % standing.length] ?? awake);
+      if (++handed >= standing.length - 1) taking = false;
+      next();
+    }, handed ? 5000 : 2500);
+  };
+  const choose = (slug: string | null, bySwipe = false) => {
+    if (!slug) return;
+    taking = false; rest();
+    if (slug !== awake && standing.includes(slug)) wake(slug, bySwipe);
   };
   const apply = (platform: string, announce = false) => {
     let shown = 0;
@@ -77,38 +113,51 @@ const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone'
       part.classList.toggle('is-out', place < 0);
       if (place >= 0) part.style.setProperty('--i', String(place));
     }
-    rank?.style.setProperty('--n', String(standing.length));
-    if (standing.length && !standing.includes(awake)) wake(standing[0]);
+    view?.style.setProperty('--n', String(standing.length));
+    // if the phone that was awake has gone, the next one still standing wakes (or the last)
+    const from = order.indexOf(awake);
+    if (standing.length) wake(standing.includes(awake) ? awake : standing.find(slug => order.indexOf(slug) > from) ?? standing[standing.length - 1], true);
+    centre(false);
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.platform === platform));
     if (status && announce) status.textContent = `${shown} ${shown === 1 ? 'app' : 'apps'} shown`;
   };
-  if (rank && order.length) {
-    wake(awake);
-    // until the visitor chooses one, the phones take turns: the next wakes every few seconds, while the
-    // line-up is on screen and the tab is in front. Never for a visitor who asked for less motion.
-    let turn = 0, taking = !window.matchMedia('(prefers-reduced-motion: reduce)').matches, inView = true;
-    const rest = () => { window.clearTimeout(turn); turn = 0; };
-    const next = () => {
-      rest();
-      if (!taking || !inView || document.hidden) return;
-      turn = window.setTimeout(() => { wake(standing[(standing.indexOf(awake) + 1) % standing.length] ?? awake); next(); }, 4200);
-    };
-    const choose = (slug: string | null) => { if (!slug) return; taking = false; rest(); if (slug !== awake && standing.includes(slug)) wake(slug); };
-    const linkOf = (target: EventTarget | null) => (target instanceof Element ? target.closest<HTMLAnchorElement>('.shelf-item, a.rank-slot') : null);
-    document.addEventListener('pointerover', event => { if (event.pointerType === 'mouse') choose(slugOf(linkOf(event.target))); });
-    // (a phone takes focus only from a press, which the two listeners around this one answer)
-    document.addEventListener('focusin', event => { const link = linkOf(event.target); if (link?.matches('.shelf-item')) choose(slugOf(link)); });
-    // a finger has no hover: the first touch on a sleeping phone wakes it, and a touch on the phone that is awake opens its page
-    let byMouse = true;
-    document.addEventListener('pointerdown', event => { byMouse = event.pointerType === 'mouse'; }, true);
-    rank.addEventListener('click', event => {
-      const slug = slugOf(event.target instanceof Element ? event.target.closest('a.rank-slot') : null);
-      if (!slug || byMouse || slug === awake) return;
+  if (view && order.length) {
+    const linkOf = (target: EventTarget | null, among: string) => (target instanceof Element ? target.closest<HTMLAnchorElement>(among) : null);
+    // a shelf's app under the pointer or the keyboard wakes its phone
+    document.addEventListener('pointerover', event => { if (event.pointerType === 'mouse') choose(slugOf(linkOf(event.target, '.shelf-item'))); });
+    document.addEventListener('focusin', event => choose(slugOf(linkOf(event.target, '.shelf-item'))));
+    // A phone under the pointer wakes too. The rank then parts for it, which can put a neighbour under a pointer
+    // that has not moved: that neighbour stays asleep until the pointer does move.
+    let atX = -9, atY = -9;
+    view.addEventListener('pointermove', event => {
+      const slug = slugOf(linkOf(event.target, 'a.rank-slot'));
+      if (event.pointerType !== 'mouse' || !slug || slug === awake || Math.hypot(event.clientX - atX, event.clientY - atY) < 4) return;
+      atX = event.clientX; atY = event.clientY;
+      choose(slug);
+    });
+    // only the phone that is awake (with its name) is the link: a press on a sleeping phone wakes it, a finger's too
+    view.addEventListener('click', event => {
+      const slug = slugOf(linkOf(event.target, 'a.rank-slot'));
+      if (!slug || slug === awake) return;
       event.preventDefault();
       choose(slug);
     });
+    // a swipe along the row wakes the phone that comes to the middle
+    const mine = () => { carrying = 0; };
+    view.addEventListener('touchstart', mine, { passive: true });
+    view.addEventListener('wheel', mine, { passive: true });
+    view.addEventListener('scroll', () => {
+      if (performance.now() < carrying || view.scrollWidth <= view.clientWidth + 1) return;
+      let nearest = '', gap = Infinity;
+      for (const slot of phones) {
+        const far = Math.abs(off(slot));
+        if (far < gap && standing.includes(slot.dataset.slug ?? '')) { gap = far; nearest = slot.dataset.slug ?? ''; }
+      }
+      choose(nearest, true);
+    }, { passive: true });
+    window.addEventListener('resize', () => centre(false));
     document.addEventListener('visibilitychange', next);
-    if ('IntersectionObserver' in window) new IntersectionObserver(entries => { inView = entries[entries.length - 1].isIntersecting; next(); }).observe(rank);
+    if ('IntersectionObserver' in window) new IntersectionObserver(entries => { inView = entries[entries.length - 1].isIntersecting; next(); }).observe(view);
     next();
   }
   if (toggle) {
@@ -117,6 +166,7 @@ const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone'
       const platform = button.dataset.platform ?? '';
       if (platform === read()) return;
       window.history.pushState(null, '', platform ? `/apps/?platform=${platform}` : '/apps/');
+      taking = false; rest();
       apply(platform, true);
     });
     window.addEventListener('popstate', () => apply(read()));
