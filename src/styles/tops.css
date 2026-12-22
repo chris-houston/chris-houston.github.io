@@ -137,10 +137,10 @@
   .has-picker .support .page-set { --floor: 0px; }
   .has-picker .support .set-above { display: block; padding-top: calc(var(--u) * 132); }
   .has-picker .floor-pick { --pi: clamp(42px, calc((100vw - 40px) / 13 * .76), 60px); width: auto; margin: 34px 0 0; }
-  /* under the floor the line that names the chosen app has its room once an app is chosen; until then the floor is
-     only as deep as the icons' reflections (a pointer's name for an icon is set in the air under it) */
-  .has-picker .support .set-below { min-height: 78px; transition: min-height .28s var(--ease-out); }
-  .has-picker .support .page-set:not(:has(.pick-row.has-chosen)) .set-below { min-height: 30px; }
+  /* under the floor the line that names the chosen app always has its room, so nothing under it moves when an app is
+     chosen; the form begins close under it, so the room is not a band of nothing while it is empty */
+  .has-picker .support .set-below { min-height: 66px; }
+  .has-picker .support .support-body { padding-top: 14px; }
   .floor-pick .pick-row { margin-top: 18px; }
   .floor-pick .pick-item { padding-top: 10px; }
   /* (the line is 44px tall, so its two links are easy to touch) */
@@ -176,9 +176,9 @@
   .floor-pick .pick-row::-webkit-scrollbar { display: none; }
   /* the two arrows of each row: at the right end of the line over it (the page's title, the question) */
   .rank-set .set-above, .floor-pick { position: relative; }
-  .rank-keys { position: absolute; right: 20px; top: calc(var(--header-h) + 36px + 2px); z-index: 3; }
-  .pick-keys { position: absolute; right: 0; top: -15px; z-index: 4; }
-  .floor-pick .field-label { max-width: calc(100% - 104px); min-height: 20px; }
+  .rank-keys { position: absolute; right: 20px; top: calc(var(--header-h) + 36px + 6px); z-index: 3; }
+  .pick-keys { position: absolute; right: 0; top: -11px; z-index: 4; }
+  .floor-pick .field-label { max-width: calc(100% - 90px); min-height: 20px; }
   .shelf-filter button { min-width: 44px; padding: 0 13px; font-size: 14px; }
   .apps-body .shelf-filter { top: calc(var(--space-inner) - 8px); }
   /* the icons: one row on the floor, each a 58px place to touch */
@@ -191,10 +191,10 @@
   .floor-pick .pick-row { pointer-events: none; }
   .floor-pick .pick-item::before { height: calc(var(--pi) * 3.1); }
   .floor-pick .pick-item:focus-visible { outline-offset: -2px; }
-  .has-picker .support .set-below { min-height: 72px; }
-  .has-picker .support .page-set:not(:has(.pick-row.has-chosen)) .set-below { min-height: 30px; }
+  .has-picker .support .set-below { min-height: 58px; }
+  .has-picker .support .support-body { padding-top: 12px; }
   /* (the row's lower padding hangs under the floor: the line is measured from the floor itself) */
-  .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% - var(--over, 54px) + 20px); line-height: 44px; }
+  .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% - var(--over, 54px) + 16px); line-height: 44px; }
   .floor-pick .pick-links a { margin-left: 18px; }
   /* the links' second words are for wider screens (they stay in the links' names) */
   .pick-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -208,6 +208,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rank-view *, .rank-view *::after { transition: none !important; }
-  .has-picker .support .set-below { transition: none; }
   .floor-pick .pick-item > img, .pick-re, .floor-pick .pick-item::before, .floor-pick .pick-item::after { transition: none; }
 }

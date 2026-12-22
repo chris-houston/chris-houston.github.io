@@ -248,9 +248,9 @@
   .dock { top: var(--dock-y); height: var(--dock-i); }
   /* (the row's box is taller than its icons: what is scrolled sideways is cut off above and below, and the selected
      icon, the reflections and an icon dropping in at load all need the room) */
-  .dock-shelf { left: 0; right: 0; bottom: calc(var(--shelf-down) * -1); transform: none; gap: var(--dock-gap); padding: var(--shelf-up) calc(var(--cx) + var(--dock-i) * .1) var(--shelf-down);   /* (the selected icon, a fifth larger, keeps to the gutter at either end) */
+  .dock-shelf { --fr: max(var(--fade-r, 0px), var(--fade-min, 0px)); left: 0; right: 0; bottom: calc(var(--shelf-down) * -1); transform: none; gap: var(--dock-gap); padding: var(--shelf-up) calc(var(--cx) + var(--dock-i) * .1) var(--shelf-down);   /* (the selected icon, a fifth larger, keeps to the gutter at either end) */
     overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--cx);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent); }
+    -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .3) calc(var(--fade-l, 0px) * .5), #000 var(--fade-l, 0px), #000 calc(100% - var(--fr)), rgba(0, 0, 0, .3) calc(100% - var(--fr) * .5), transparent); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, .3) calc(var(--fade-l, 0px) * .5), #000 var(--fade-l, 0px), #000 calc(100% - var(--fr)), rgba(0, 0, 0, .3) calc(100% - var(--fr) * .5), transparent); }
   .dock-shelf::-webkit-scrollbar { display: none; }
   /* a row that fits stands in the middle (auto margins, so one that does not fit still starts at its first icon) */
   .dock-icon { width: var(--dock-i); height: var(--dock-i); scroll-snap-align: center; }
@@ -266,9 +266,10 @@
   .dock-icon::before { left: -34%; right: -34%; }
   .dock-icon.is-current .dock-icon-art { box-shadow: 0 0 0 .5px rgba(255, 255, 255, .3), 0 0 calc(var(--dock-i) * .34) rgba(var(--c), .5); }
   .dock-tip { display: none; }
-  /* the desktop's two arrow buttons, at a size to touch (--keys-y: under the dock upright, beside it on its side) */
-  .dock-keys { display: flex; right: var(--cx); bottom: auto; top: var(--keys-y, 0px); gap: 8px; }
-  .stage .dock-keys button { width: 44px; height: 44px; border-radius: 12px; }
+  /* the desktop's two arrow buttons, at a size to touch, at the right end of the dock's own row as the desktop's are
+     (--keys-y centres them on the icons); the row of icons ends short of them */
+  .dock-keys { display: flex; right: var(--cx); bottom: auto; top: var(--keys-y, 0px); gap: var(--keys-gap, 8px); }
+  .stage .dock-keys button { position: relative; width: var(--keys-s, 44px); height: var(--keys-s, 44px); border-radius: 12px; }
   .dock-keys button svg { width: 15px; height: 15px; }
   @media (hover: none) { .stage .dock-keys button:hover:not(:focus-visible) { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .13); } }
   /* the rating and the notice: under the dock (on its side; upright the rating is with the buttons, below) */
@@ -284,6 +285,9 @@
   .store-badge b { font-size: max(9px, calc(var(--u) * 9)); }
   .store-badge.is-play b { font-size: max(8px, calc(var(--u) * 8)); }
   .stage .btn { --btn-h: var(--bh); --btn-text: max(15px, calc(var(--u) * 15.5)); }
+  /* the notice is small type under the dock: it comes in whole, as a fade, never unmasked a row at a time */
+  .stage-meta.is-in .meta-fine { animation-name: meta-fine-in; animation-duration: .5s; animation-timing-function: ease; }
+  @keyframes meta-fine-in { from { opacity: 0; } }
   /* the phones are swiped sideways to change the app (scripts/stage); up and down is still the page's */
   .rig-link { touch-action: pan-y; }
 }
@@ -305,34 +309,39 @@
     --fx: 50vw;
     --col: calc(100vw - var(--cx) * 2);
     --cy: calc(var(--header-h) + var(--u) * 16);
-    --copy-h: calc(var(--cu) * 81 + var(--bh) * 2);   /* (two rows of the line, and two rows of buttons that are never under 44px) */
-    --dock-i: clamp(44px, calc(var(--u) * 48), 52px);
-    /* six icons and half of the seventh are on the screen: the row plainly goes on */
-    --dock-gap: max(7px, calc((100vw - var(--cx) - var(--dock-i) * 6.65) / 6));
+    --bu: min(var(--u), calc(var(--col) / 414));          /* the store badges' unit: two of them and the button to the app's page are one row */
+    --bh: calc(var(--bu) * 44);
+    --copy-h: calc(var(--cu) * 73 + var(--bh) + 30px);   /* (two rows of the line, one row of buttons, and the row Daily Llama's rating has under them) */
+    --dock-i: clamp(44px, calc(var(--u) * 46), 52px);
+    --dock-gap: max(6px, calc(var(--u) * 7));
     --dock-up: calc(var(--dock-i) * .2);                 /* (the selected icon is that much taller than the row) */
-    --dock-h: calc(var(--dock-up) + var(--dock-i) * 1.5 + var(--u) * 8 + var(--safe-b));
-    --shelf-up: calc(var(--dock-up) + var(--band) * .5); --shelf-down: calc(var(--dock-i) * .5 + var(--u) * 8);
-    --gap-a: calc(var(--u) * 20);
-    --gap-b: calc(var(--u) * 14);
-    --fine-h: 60px;
-    /* the two arrows stand in the row under the dock, at its right end, wherever that row is on the first screen
-       (--tall is then a very long way, and otherwise a very long way the other way); on a shorter screen they stand
-       at the right end of the dock itself, as the desktop's do, and the row of icons ends short of them */
-    --fit-min: calc(var(--u) * 330);
-    --tall: calc((var(--room) - var(--fine-h) - var(--fit-min) + .5px) * 9999);
-    --keys-beside: calc((var(--dock-i) - 44px) / 2);
-    --keys-y: min(calc(var(--fine-y) - var(--dock-y) + (var(--fine-h) - 44px) / 2), max(var(--keys-beside), calc(var(--keys-beside) + var(--tall))));
-    --keys-w: clamp(0px, var(--tall), 112px);            /* the room the notice leaves them in its row */
-    --keys-in: clamp(0px, calc(var(--tall) * -1), calc(var(--cx) + 104px));   /* and the room the dock leaves them beside it */
+    --dock-re: 18px;                                     /* the icons' reflections, under the row */
+    --dock-h: calc(var(--dock-up) + var(--dock-i) + var(--dock-re));
+    --shelf-up: calc(var(--dock-up) + var(--band) * .5); --shelf-down: calc(var(--dock-i) * .5 + 14px);
+    --gap-a: calc(var(--u) * 18);
+    --gap-b: calc(var(--u) * 24);
+    /* the two arrows stand at the right end of the dock, as the desktop's do: smaller to look at than to touch (their
+       places to touch are 44px and meet between them), and about five and a half icons are on the screen beside them */
+    --keys-s: 36px; --keys-gap: 6px;
+    --keys-y: calc((var(--dock-i) - var(--keys-s)) / 2);
+    --keys-in: calc(var(--cx) + var(--keys-s) * 2 + var(--keys-gap) + 6px);
+    /* under the dock: the page's gutter (--tail, with the reflections in it), or Daily Llama's notice and the gutter under it */
+    --tail: calc(max(0px, var(--cx) - var(--dock-re)) + var(--safe-b));
+    --fine-text: 34px;                                   /* (two rows) */
+    --fine-h: calc(var(--fine-text) + var(--cx) + var(--safe-b));
+    /* (where its room is under the fold, the notice is too, whole: no line of it is cut by the screen's edge) */
+    --fine-top: max(var(--fine-y), min(calc(var(--vh) + 6px), calc((var(--fine-y) + var(--fine-h) - var(--vh) - .5px) * 9999)));
     --fixed: calc(var(--cy) + var(--copy-h) + var(--gap-a) + var(--gap-b) + var(--dock-h));
     --room: calc(var(--vh) - var(--fixed));
-    /* the notice under the dock is on the first screen wherever that leaves the phones a decent size; where it does
-       not, it is the first thing under the fold and the phones keep the room */
-    --flex: clamp(calc(var(--u) * 290), max(calc(var(--room) - var(--fine-h)), min(var(--room), calc(var(--u) * 330))), calc(var(--u) * 640));
+    /* the notice's room under the dock is on the first screen wherever that leaves the phones a decent size (the other
+       twelve have floor there, as under the desktop's dock); where it does not, the first screen ends at the dock and
+       the notice is the first thing under the fold */
+    --fit-min: calc(var(--u) * 330);
+    --flex: clamp(calc(var(--u) * 290), max(calc(var(--room) - var(--fine-h)), min(calc(var(--room) - var(--tail)), var(--fit-min))), calc(var(--u) * 640));
     --name-block: min(calc(var(--col) * .35), calc(var(--flex) * .35));
     --stand: calc(var(--flex) - var(--name-block));      /* the phones and the band of floor under them */
-    --ph: min(calc(var(--col) * .8), calc(var(--stand) / 1.15), calc(var(--stand) - 28px));
-    --band: max(28px, calc(var(--ph) * .15));
+    --ph: min(calc(var(--col) * .8), calc(var(--stand) / 1.2), calc(var(--stand) - 30px));
+    --band: max(30px, calc(var(--ph) * .2));
     --nu: calc(var(--name-block) / 278);
     --ru: calc(var(--ph) / 566);
     --ny: calc(var(--cy) + var(--copy-h) + var(--gap-a) + var(--name-block));
@@ -342,9 +351,16 @@
     /* the hero is the first screen, whole, wherever the notice fits on it (the other twelve have floor there, as under
        the desktop's dock), so nothing moves when the app changes; on a short screen it ends at the dock, and is taller
        by the notice for Daily Llama */
-    height: max(var(--vh), var(--fine-y)); min-height: 0;
+    height: max(var(--vh), calc(var(--fine-y) + var(--tail))); min-height: 0;
   }
-  .stage.has-fine { height: max(var(--vh), calc(var(--fine-y) + var(--fine-h))); }
+  .stage.has-fine { height: max(var(--vh), calc(var(--fine-top) + var(--fine-h))); }
+  .stage .dock-keys button { border-radius: calc(var(--keys-s) * .3); }
+  .stage .dock-keys button::after { content: ""; position: absolute; inset: calc((var(--keys-s) - 44px) / 2) calc(var(--keys-gap) / -2) calc((var(--keys-s) - 44px) / 2) calc(var(--keys-s) + var(--keys-gap) / 2 - 44px); }
+  .stage .dock-keys button:last-child::after { inset: calc((var(--keys-s) - 44px) / 2) calc(var(--keys-s) + var(--keys-gap) / 2 - 44px) calc((var(--keys-s) - 44px) / 2) calc(var(--keys-gap) / -2); }
+  /* the icons' reflections let go inside their own room under the row */
+  .dock-icon-reflection { -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .75), transparent var(--dock-re)); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .75), transparent var(--dock-re)); }
+  /* (the row ends short of the arrows, and always softly: the selected icon's light is never cut there) */
+  .dock-shelf { --fade-min: 18px; padding-right: calc(var(--dock-i) * .1 + 18px); }
   .dock-shelf { right: var(--keys-in); }
   @supports (height: 100svh) { .stage { --vh: 100svh; } }
   /* (the hero gives up the notice's room, or takes it, in one movement: the page under it does not jump) */
@@ -355,7 +371,7 @@
     radial-gradient(calc(var(--ru) * 900) calc(var(--band) * 2.6) at var(--lfx) 0, rgba(var(--rgb), .15), transparent 72%); }
   .light-pool::before { left: calc(var(--lfx) - var(--ru) * 430); width: calc(var(--ru) * 860); }
   /* the reflection lets go of the phones inside the band */
-  .rig.is-mirror { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .34) 6%, transparent 14.5%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .34) 6%, transparent 14.5%); }
+  .rig.is-mirror { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .36) 6%, transparent 17%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .36) 6%, transparent 17%); }
   /* stacked, the name runs the width of the screen and is looked at from straight in front, with the phones' light
      coming up from below it: no wall shows and the face falls off toward its top. */
   .stage-title .slab { --slab-k: 0; --slab-fall: 180deg; }
@@ -367,21 +383,38 @@
   .stage-name-pool { left: var(--cx); width: var(--col); height: var(--gap-b);
     background: radial-gradient(60% 100% at 30% 0, rgba(var(--name-rgb), .3), transparent 76%); }
   .stage-name-pool::before { left: 0; right: 0; background: linear-gradient(90deg, rgba(var(--name-rgb), .75), rgba(var(--name-rgb), .5) 55%, transparent); }
-  .stage-copy { width: var(--col); }
+  .stage-copy { width: var(--col); z-index: 9; }   /* (over the dock: the room under the row, where its light falls, does not cover the notice) */
   /* every app's line is set in two rows here (the column is narrow enough that the shortest one breaks, and the rows
      are balanced), so the buttons under it are in the same place for all of them */
   .meta-tag { font-size: calc(var(--cu) * 25); max-width: 10.6em; min-height: 2.28em; }
-  /* the buttons, the same for every app: the stores at their own size on the first row, and the button to the app's
-     page on the second, as tall as they are, where Daily Llama's rating stands beside it */
-  .meta-cta { margin-top: calc(var(--cu) * 16); display: grid; grid-template-columns: auto auto 1fr; justify-items: start; gap: calc(var(--cu) * 8); }
-  .meta-cta .btn { grid-row: 2; grid-column: 1 / -1; --btn-pad: 0; width: calc(var(--cu) * 122); }
-  .stage .store-badge { padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 11); gap: calc(var(--u) * 8); }
-  .stage .store-badge svg { width: calc(var(--u) * 23); height: calc(var(--u) * 23); }
-  .stage .store-badge-text span { font-size: calc(var(--u) * 16.5); }
-  .meta-rating { left: calc(var(--cu) * 132); top: calc(var(--cu) * 81 + var(--bh)); width: auto; height: var(--bh); display: flex; align-items: center; }
+  /* the buttons, the same for every app: the stores and the button to the app's page on one row, all as tall, and
+     under them the row Daily Llama's rating stands in */
+  .meta-cta { margin-top: calc(var(--cu) * 16); display: flex; flex-wrap: nowrap; gap: calc(var(--cu) * 8); }
+  .meta-cta .btn { --btn-pad: 0; --btn-text: max(13px, calc(var(--bu) * 16.5)); flex: none; width: calc(var(--bu) * 112); }
+  /* (the badges are drawn in their own unit, --bu: both and the button fit the column, in the badges' own proportions;
+     where that makes them lower than 44px, their places to touch are still that tall) */
+  .stage .store-badge { flex: none; padding: 0 calc(var(--bu) * 14) 0 calc(var(--bu) * 11); gap: calc(var(--bu) * 8); border-radius: calc(var(--bu) * 10); }
+  .stage .store-badge svg { width: calc(var(--bu) * 23); height: calc(var(--bu) * 23); }
+  .stage .store-badge b { font-size: calc(var(--bu) * 9); margin-bottom: calc(var(--bu) * 3); }
+  .stage .store-badge.is-play b { font-size: calc(var(--bu) * 8); }
+  .stage .store-badge-text span { font-size: calc(var(--bu) * 16.5); }
+  .meta-cta > a { position: relative; }
+  .meta-cta > a::after { content: ""; position: absolute; inset: min(0px, calc((var(--bh) - 44px) / 2)) 0; }
+  .meta-rating { left: 0; top: calc(var(--cu) * 73 + var(--bh) + 10px); width: auto; height: 20px; display: flex; align-items: center; }
+  /* the notice: the hero's last line, the column wide, under the dock */
+  .meta-fine { top: calc(var(--fine-top) - var(--cy)); width: var(--col); max-width: none; font-size: 12px; line-height: 17px; text-wrap: balance; }
+}
+/* the narrowest phones: the three buttons do not fit one row at a size worth having, so the button to the app's page
+   has the second row, where Daily Llama's rating stands beside it */
+@media (max-width: 389px) and (max-aspect-ratio: 1249/1000) {
+  .stage { --bu: var(--u); --bh: 44px; --copy-h: calc(var(--cu) * 81 + var(--bh) * 2); --gap-a: calc(var(--u) * 16); }
+  .meta-cta { display: grid; grid-template-columns: auto auto 1fr; justify-items: start; }
+  .meta-cta .btn { grid-row: 2; grid-column: 1 / -1; width: calc(var(--cu) * 122); }
+  .meta-rating { left: calc(var(--cu) * 132); top: calc(var(--cu) * 81 + var(--bh)); height: var(--bh); }
+  .stage .store-badge b { font-size: max(9px, calc(var(--u) * 9)); }
+  .stage .store-badge.is-play b { font-size: max(8px, calc(var(--u) * 8)); }
   .stage .rating { flex-wrap: wrap; gap: 4px 8px; }
   .stage .rating span:last-child { flex-basis: 100%; margin-left: 0; }
-  .meta-fine { top: calc(var(--fine-y) - var(--cy)); height: var(--fine-h); width: calc(var(--col) - var(--keys-w)); display: flex; align-items: center; }
 }
 /* a tablet held upright: the same stack a size up. The line is one row and the three buttons are one row, with Daily
    Llama's rating under them, and the name and the phones take the height that leaves */
@@ -393,22 +426,21 @@
     --copy-h: calc(var(--cu) * 47 + var(--bh) + 32px);   /* (the line, the buttons, and the row Daily Llama's rating has under them, as on a desktop) */
     /* all thirteen icons stand in the row wherever they fit at a size that can be touched (from about 730px wide) */
     --dock-gap: clamp(10px, 1.4vw, 16px);
-    --dock-i: clamp(44px, calc((100vw - var(--cx) * 2 - 12 * var(--dock-gap) - 1px) / 13.2), 60px);   /* (13 icons and the row's own margin, a tenth of an icon at each end) */
-    --gap-a: calc(var(--u) * 10);
-    --gap-b: calc(var(--u) * 16);
-    --fine-h: 56px;
+    --dock-i: clamp(44px, calc((100vw - var(--cx) - var(--keys-in) - 12 * var(--dock-gap) - 5px) / 13.1), 60px);   /* (13 icons and the row's own margin, a tenth of an icon at each end) */
+    --gap-a: calc(var(--u) * 20);
+    --gap-b: calc(var(--u) * 22);
+    --bu: var(--u); --bh: max(44px, calc(var(--u) * 44));
+    --keys-s: 44px; --keys-gap: 8px;
+    --fine-text: 18px;                                   /* (one row) */
     --fit-min: calc(var(--u) * 290);
-    --flex: clamp(calc(var(--u) * 290), calc(var(--room) - var(--fine-h)), calc(var(--u) * 640));
     --name-block: min(calc(var(--col) * .31), calc(var(--flex) * .34));
-    --ph: min(calc(var(--col) * .74), calc(var(--stand) / 1.15), calc(var(--stand) - 28px));
+    --ph: min(calc(var(--col) * .74), calc(var(--stand) / 1.2), calc(var(--stand) - 30px));
   }
   .meta-tag { max-width: none; min-height: 1.14em; white-space: nowrap; }
   .meta-cta { margin-top: calc(var(--cu) * 18); display: flex; flex-wrap: nowrap; gap: calc(var(--cu) * 10); }
   .meta-cta .btn { --btn-pad: calc(var(--u) * 18); width: auto; }
-  .meta-rating { left: 0; top: calc(var(--cu) * 47 + var(--bh) + 12px); height: 20px; }
-  .stage .rating { flex-wrap: nowrap; }
-  .stage .rating span:last-child { flex-basis: auto; margin-left: 3px; }
-  .meta-fine { max-width: none; }
+  .meta-rating { top: calc(var(--cu) * 47 + var(--bh) + 12px); }
+  .meta-fine { font-size: 13px; line-height: 18px; white-space: nowrap; }
 }
 
 /* ---------- on its side (a phone turned, a small wide window): the desktop's composition in the room there is. The

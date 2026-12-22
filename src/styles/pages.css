@@ -322,6 +322,12 @@
   .app-phones.is-mirror { margin-top: 0; }
   .app-set .set-below { min-height: 96px; }
   /* about 1.3 posters across, the row running off both edges of the screen */
+  /* a phone's two arrows, the same on every page (the homepage's dock has them too: stage.css): smaller to look at
+     than to touch; their places to touch are 44px and meet between them */
+  .arrow-keys { gap: 6px; }
+  .arrow-keys button { position: relative; width: 36px; height: 36px; border-radius: 10.8px; }
+  .arrow-keys button::after { content: ""; position: absolute; inset: -4px -3px -4px -5px; }
+  .arrow-keys button:last-child::after { inset: -4px -5px -4px -3px; }
   .gallery { --edge: 28px; }
   .gallery-row { --gap: 14px; --n: 1.3; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; border-radius: 0; }
   .gallery-row li { width: calc((100% - var(--gap)) / var(--n)); }
