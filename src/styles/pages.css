@@ -6,10 +6,10 @@
    Space comes in two sizes: --space-section between sections, --space-inner within one. */
 .is-page main { --u: var(--page-u); --g: min(var(--u), calc((100vw - 40px) / 1248)); --rgb: var(--ink-rgb);
   --space-section: calc(var(--u) * 96); --space-inner: calc(var(--u) * 36);
-  position: relative; overflow: hidden; background: var(--c-bg); font-size: max(16px, calc(var(--u) * 17)); line-height: 1.55; color: var(--c-ink); }
+  position: relative; overflow: hidden; overflow: clip; background: var(--c-bg); font-size: max(16px, calc(var(--u) * 17)); line-height: 1.55; color: var(--c-ink); }
 .is-page main ul { list-style: none; padding: 0; }
 /* the column: every page's left edge, and the header's */
-.wrap { position: relative; width: min(calc(var(--u) * 1248), calc(100% - 40px)); margin-inline: auto; }
+.wrap { position: relative; width: min(calc(var(--u) * 1248), calc(100% - var(--page-edge) * 2)); margin-inline: auto; }
 .display { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; letter-spacing: 0; color: var(--c-ink-display); }
 .grey { color: var(--c-ink-grey); }
 .band { padding-bottom: var(--space-section); }
@@ -257,8 +257,14 @@
   @keyframes set-mirror-in { from { opacity: 0; } }
 }
 
-/* ---------- between a phone and a desktop: the posters are larger and the support form takes the whole column ---------- */
+/* ---------- between a phone and a desktop: the posters are larger and the support form takes the whole column;
+   whatever is touched is at least 44px ---------- */
 @media (max-width: 1099px) {
+  .segmented button { height: 44px; }
+  .arrow-keys button { width: 44px; height: 44px; }
+  .arrow-keys button svg { width: 15px; height: 15px; }
+  .link-row .text-link { padding: 11px 0; }
+  .app-about .link-row { margin-top: calc(var(--u) * 13); row-gap: 0; }
   .gallery-row { --n: min(var(--count, 3.5), 3.5); }
   .has-picker .support-body { display: block; }
   .has-form .support-write { padding-top: var(--space-inner); }
@@ -271,6 +277,8 @@
   .set-above { padding-top: 104px; min-height: 0; }
   .set-below { min-height: 44px; }
   .floor-title { font-size: calc(var(--size-narrow) * 1px); }
+  /* (the longest title, NOTHING HERE, is 5.5 of its ems wide: on the narrowest screens it is as large as fits) */
+  .page-set .floor-title { font-size: min(calc(var(--size-narrow) * 1px), calc((100vw - 40px) / 5.6)); }
   /* an app's name is sized for a 350px column and shrinks with a narrower one */
   .app-set .floor-title { font-size: calc(var(--size-narrow) * min(1px, (100vw - 40px) / 350)); }
   .page-set .floor-title.is-mirror { --fade: 40px; }
@@ -298,8 +306,8 @@
   .gallery { --edge: 28px; }
   .gallery-row { --gap: 14px; --n: 1.3; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; border-radius: 0; }
   .gallery-row li { width: calc((100% - var(--gap)) / var(--n)); }
-  .app-about .link-row { gap: 0 22px; margin-top: 14px; }
-  .link-row .text-link { padding: 10px 0; }
+  .app-about .link-row { gap: 0 22px; margin-top: 12px; }
+  .app-copy .rating { flex-wrap: wrap; white-space: normal; }
   .gallery-keys { display: none; }
   .support-apps li { flex-wrap: wrap; gap: 6px 14px; }
   .panel-main { flex: 1 1 100%; flex-wrap: wrap; gap: 4px 14px; }

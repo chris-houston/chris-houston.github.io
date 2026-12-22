@@ -21,7 +21,8 @@
  */
 import type { App } from '../../data/apps';
 import { appStage } from '../../data/app-stage';
-import { NAME_PITCH, nameLetters, nameRise, slabHtml, titleLines, type NameLetter } from '../../lib/stage-markup';
+import { NAME_PITCH, nameLetters, nameRise, slabHtml, type NameLetter } from '../../lib/stage-markup';
+import { STACKED } from './modes';
 import type { NameFit } from './name-fit';
 
 /** A run of blocks: seconds from the first block starting to the last one starting (`run`), and each block's own turn. */
@@ -34,8 +35,6 @@ const WASH_LOAD = 0.32, WASH_SWITCH = 0.24, DOUSE = 0.11;
 const EDGE = 0.75, TRAVEL = 2;
 /** The eye's distance from the name while a block turns, in name units (the stage's 1440-wide board). */
 const EYE = 1300;
-/** Stacked (stage.css), the phones stand under the name and their light comes up it. */
-const STACKED = '(max-width: 900px)';
 
 type Phase = 'rest' | 'held' | 'fall' | 'rise';
 
@@ -77,7 +76,9 @@ export class StageName {
   private letters: NameLetter[] = [];
   private slabs: HTMLElement[];
   private blocks: HTMLElement[][] = [];   // per slab: its letters
+  /** Stacked (stage.css), the phones stand under the name and their light comes up it. */
   private readonly stacked = window.matchMedia(STACKED);
+  private written = '';         // the lines in the body now
 
   /** `boxes`: the heading and its reflection, each holding the slab. `floor`: what the name puts on the floor (its pool of light, then its contact shadow). */
   constructor(private readonly apps: readonly App[], boxes: readonly HTMLElement[], private readonly fit: NameFit, private readonly floor: readonly HTMLElement[]) {
@@ -85,11 +86,12 @@ export class StageName {
       let el = box.querySelector<HTMLElement>('.slab');
       if (!el) {
         el = document.createElement('span');
-        el.className = n ? 'slab is-floor' : 'slab'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = slabHtml(titleLines(apps[0]));
+        el.className = n ? 'slab is-floor' : 'slab'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = slabHtml(fit.lines(apps[0]));
         box.appendChild(el);
       }
       return el;
     });
+    this.written = fit.lines(apps[0]).join('/');
     this.dress();
   }
 
@@ -97,7 +99,8 @@ export class StageName {
   private letter(index: number): void {
     this.index = index;
     this.stop(this.moves);
-    const html = slabHtml(titleLines(this.apps[index]));
+    const lines = this.fit.lines(this.apps[index]), html = slabHtml(lines);
+    this.written = lines.join('/');
     for (const el of this.slabs) el.innerHTML = html;
     this.dress();
   }
@@ -111,13 +114,17 @@ export class StageName {
       el.style.setProperty('--name-rgb', rgb);
       el.style.setProperty('--name-w', String(Math.round(this.fit.width(slug))));
     }
-    this.letters = nameLetters(titleLines(this.apps[this.index]));
+    this.letters = nameLetters(this.fit.lines(this.apps[this.index]));
     this.blocks = this.slabs.map(el => Array.from(el.querySelectorAll<HTMLElement>('i')));
   }
   private stop(list: Animation[]): void { for (const animation of list.splice(0)) animation.cancel(); }
 
   /** After the font's measure changed: the name takes its new size. */
-  refit(): void { this.dress(); }
+  refit(): void {
+    // (a window that changed shape can change where the name breaks: then the body is written again, where it stands)
+    const lines = this.fit.lines(this.apps[this.index]).join('/');
+    if (this.written && lines !== this.written && this.phase === 'rest') this.letter(this.index); else this.dress();
+  }
 
   /** Lays the name on its back, out of sight and unlit, to wait for `raise` (the load sequence). */
   lay(): void {
@@ -241,7 +248,7 @@ export class StageName {
     this.lit = true;
     this.stop(this.lights);
     const wash = this.spec === RISE_LOAD ? WASH_LOAD : WASH_SWITCH, up = this.stacked.matches;
-    const lines = titleLines(this.apps[this.index]), slug = this.apps[this.index].slug;
+    const lines = this.fit.lines(this.apps[this.index]), slug = this.apps[this.index].slug;
     // how far the edge has to go, in ems: across the name (or up it), and then off the last block
     const span = up ? nameRise(lines.length) : this.fit.width(slug) / this.fit.size(slug), speed = (span + TRAVEL) / wash;
     const image = `linear-gradient(${up ? 180 : 90}deg, transparent 1em, #000 ${1 + EDGE}em)`, size = up ? `100% ${TRAVEL + 1}em` : `${TRAVEL + 1}em 100%`;

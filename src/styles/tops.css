@@ -140,7 +140,9 @@
   .has-picker .support .set-below { min-height: 78px; }
   .floor-pick .pick-row { margin-top: 18px; }
   .floor-pick .pick-item { padding-top: 10px; }
-  .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% + var(--pi) * .28 + 16px); }
+  /* (the line is 44px tall, so its two links are easy to touch) */
+  .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% + var(--pi) * .28 + 4px); line-height: 44px; }
+  .floor-pick .pick-links a { padding: 13px 4px; margin-right: -4px; }
 }
 
 /* ---------- a phone: the line-up closes up to fit the screen; the icons scroll sideways ---------- */
@@ -166,24 +168,30 @@
   .floor-pick .pick-row { margin-inline: -20px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 44px), transparent); }
   .floor-pick .pick-row::-webkit-scrollbar { display: none; }
-  .shelf-filter button { min-width: 0; padding: 0 13px; font-size: 14px; }
-  .apps-body .shelf-filter { top: calc(var(--space-inner) - 6px); }
+  .shelf-filter button { min-width: 44px; padding: 0 13px; font-size: 14px; }
+  .apps-body .shelf-filter { top: calc(var(--space-inner) - 8px); }
   /* the icons: one row on the floor, each a 58px place to touch */
   .has-picker .support .set-above { padding-top: 104px; }
   .has-picker .floor-pick { --pi: 46px; margin-top: 26px; }
   .floor-pick { --over: 54px; }
   .floor-pick .pick-row { --roof: 96px; position: relative; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 58px; justify-content: start; margin-top: calc(10px - var(--roof)); margin-bottom: calc(var(--over) * -1); padding: var(--roof) 20px var(--over); }
-  .floor-pick .pick-item { min-height: 56px; scroll-snap-align: start; }
+  .floor-pick .pick-item { min-height: 56px; scroll-snap-align: start; pointer-events: auto; }
+  /* (the room over the row is only there for the chosen icon's light: a finger on the title is not on the row) */
+  .floor-pick .pick-row { pointer-events: none; }
   .floor-pick .pick-item::before { height: calc(var(--pi) * 3.1); }
   .floor-pick .pick-item:focus-visible { outline-offset: -2px; }
   .has-picker .support .set-below { min-height: 72px; }
   /* (the row's lower padding hangs under the floor: the line is measured from the floor itself) */
   .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% - var(--over, 54px) + 20px); line-height: 44px; }
-  .floor-pick .pick-links a { margin-left: 18px; padding: 12px 0; }
+  .floor-pick .pick-links a { margin-left: 18px; }
   /* the links' second words are for wider screens (they stay in the links' names) */
   .pick-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
+/* the narrowest phones: the first shelf's name and the filter do not fit on one line, so the filter has the line above */
+@media (max-width: 380px) {
+  .apps-body .shelf-filter { position: relative; top: auto; display: flex; width: fit-content; margin-bottom: var(--space-inner); }
+}
 @media (prefers-reduced-motion: reduce) {
   .rank-view *, .rank-view *::after { transition: none !important; }
   .floor-pick .pick-item > img, .pick-re, .floor-pick .pick-item::before, .floor-pick .pick-item::after { transition: none; }

@@ -55,6 +55,16 @@
   .site-header { --mark-size: 27px; --link-size: 15px; --link-pad: 11px; --lift: 8px; }
   .site-header.is-stuck { --under: 12px; --height: 60px; --mark-size: 22px; }
 }
+/* the narrowest phones: the wordmark and the two links still fit on the line */
+@media (max-width: 350px) {
+  .site-header { --mark-size: 23px; --link-size: 14px; --link-pad: 8px; }
+  .site-header.is-stuck { --mark-size: 20px; }
+}
+/* a phone on its side */
+@media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .site-header { --mark-size: 24px; --link-size: 14px; --link-pad: 12px; --lift: 7px; }
+  .site-header.is-stuck { --under: 6px; --height: 51px; --mark-size: 20px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .site-header, .site-header-mark, .site-header .standing-re, .site-header-link::after { transition-duration: .01s; }
 }

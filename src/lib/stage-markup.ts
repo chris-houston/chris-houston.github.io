@@ -9,9 +9,9 @@ import { appStage, dailyLlamaRating, drawsStatus, stageSides, type StageScreen }
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, char => ESCAPES[char]);
 
-/** The big name's lines: an app's own breaks (app-stage.ts), or its last word on a line of its own. */
-export function titleLines(app: App): string[] {
-  const custom = appStage[app.slug]?.lines;
+/** The big name's lines: an app's own breaks (app-stage.ts; `narrow`: those for the hero narrower than 1100px), or its last word on a line of its own. */
+export function titleLines(app: App, narrow = false): string[] {
+  const entry = appStage[app.slug], custom = (narrow && entry?.linesNarrow) || entry?.lines;
   if (custom) return [...custom];
   const words = app.name.split(' ');
   if (words.length <= 2) return words;

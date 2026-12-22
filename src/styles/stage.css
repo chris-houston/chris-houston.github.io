@@ -16,7 +16,7 @@
   --ru: min(var(--u) * .92, calc((var(--fy) - var(--header-h) - 40px) / 634));
   --nu: var(--u);                                         /* the name's own unit */
   --rgb: 26, 169, 238;                                    /* the light on stage; set by the script */
-  position: relative; width: 100%; height: 100vh; min-height: 100vh; overflow: hidden; background: var(--c-bg);
+  position: relative; width: 100%; height: 100vh; min-height: 100vh; overflow: hidden; overflow: clip; background: var(--c-bg);
   font-size: calc(var(--u) * 16); line-height: normal; user-select: none; -webkit-user-select: none;
 }
 @supports (height: 100dvh) {
@@ -132,7 +132,8 @@
    letters' feet are the bottom edge of the slab: scripts/stage/name stands every letter up about that line, looked at
    from straight in front of the name with the eye level with the floor. At rest the walls are drawn
    toward the phones, where the house is looked at from and where the light is. ---------- */
-.stage-title { position: absolute; left: 0; top: 0; width: 100%; height: var(--ny); z-index: 2; pointer-events: none; margin: 0;
+.stage-title { position: absolute; left: 0; top: 0; width: 100%; height: var(--ny); z-index: 2; pointer-events: none; margin: 0; scroll-margin-top: calc(var(--nu) * 1000);   /* (the name's unit, where scripts/stage reads it) */
+ 
   font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: 0; line-height: .668; white-space: nowrap; text-transform: uppercase; }
 .stage-title .slab { --slab-vp: calc(var(--fx) - max(20px, (100vw - var(--page-u) * 1248) / 2)); position: absolute; left: var(--cx); bottom: 0; font-size: calc(var(--nu) * 191); will-change: transform; }   /* (a layer of its own: nothing else on stage repaints it) */
 /* the floor shows the foot of the lit name and lets go of it fast; it never reaches the shelf or the phones. (The
@@ -235,53 +236,131 @@
 .dock-keys { transition: opacity var(--dur-slow) ease; }
 .stage.is-intro-waiting .dock-keys { transition: none; }
 
-/* ---------- under 900px wide the hero stacks: copy, the name, the phones, then the shelf.
-   Still one board, drawn 390 wide and as tall as it needs, so the page scrolls through it. Its unit
-   stops growing at 1.4px, so on a tablet it is the phone's layout a size up, never a scaled-down desktop.
-   Every app is laid out on the same lines: the copy starts under the header and has the room of the longest one
-   (Daily Llama's, with its rating and notice); the name has a block two lines of its large size tall and stands on the
-   line at the bottom of it; the phones and the shelf follow. Nothing but the name's own letters moves between apps,
-   and on a 390 x 844 screen the shelf's icons end the first view. ---------- */
-@media (max-width: 900px) {
+/* ---------- narrower than 1100px the hero is composed for the screen it is on, in one of two ways (scripts/stage and
+   scripts/stage/modes.ts ask the same questions). Both share a dock that is touched: icons never under 44px, in a row
+   that scrolls sideways when it does not fit; and Daily Llama's rating and notice are the hero's last lines, under the
+   dock, in room every app has, so nothing above them is kept empty for the other twelve. ---------- */
+@media (max-width: 1099px) {
+  .stage { --cx: var(--page-edge); --safe-b: env(safe-area-inset-bottom, 0px); --dock-gap: max(10px, calc(var(--u) * 14)); }
+  /* (.stage-title keeps the name's unit where the script can read it) */
+  .dock { top: var(--dock-y); height: var(--dock-i); }
+  .dock-shelf { left: 0; right: 0; bottom: calc(var(--dock-i) * -.6); transform: none; gap: var(--dock-gap); padding: calc(var(--dock-i) * .5) var(--cx) calc(var(--dock-i) * .6);
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--cx);
+    /* a row that runs off the screen fades out there rather than stopping mid-icon */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 28px), transparent); }
+  .dock-shelf::-webkit-scrollbar { display: none; }
+  /* a row that fits stands in the middle (auto margins, so one that does not fit still starts at its first icon) */
+  .dock-icon { width: var(--dock-i); height: var(--dock-i); scroll-snap-align: center; }
+  .dock-icon:first-of-type { margin-left: auto; }
+  .dock-icon:last-of-type { margin-right: auto; }
+  .dock-spot { top: calc(var(--dock-i) * 1.5); }
+  .dock-tip, .dock-keys { display: none; }
+  /* the rating and the notice: under the dock */
+  .meta-rating, .meta-fine { position: absolute; left: 0; margin: 0; width: calc(100vw - var(--cx) * 2); max-width: 560px; }
+  .meta-rating { top: calc(var(--fine-y) - var(--cy)); --rating-text: 13px; }
+  .meta-fine { top: calc(var(--fine-y) - var(--cy) + 26px); font-size: 13px; line-height: 1.4; color: var(--c-ink-grey); text-wrap: pretty; }
+  .stage .rating { gap: 8px; }
+  .stage .rating b { font-size: 17px; }
+  .stage .stars { width: 77.4px; height: 14.4px; }
+  .stage .stars i { background-size: 15.48px 14.4px; }
+  .store-badge { height: max(44px, calc(var(--u) * 44)); }
+  .store-badge b { font-size: max(9px, calc(var(--u) * 9)); }
+  .store-badge.is-play b { font-size: max(8px, calc(var(--u) * 8)); }
+  .stage .btn { --btn-h: max(44px, calc(var(--u) * 44)); --btn-text: max(15px, calc(var(--u) * 15.5)); }
+}
+
+/* ---------- upright (a phone, a tablet held upright): the hero stacks. Copy, the name, the phones, the dock, and the
+   dock ends the first screen. What does not change with the screen's height is laid out in the stage's unit (a 390px
+   wide board): the copy, which is the same two rows and the same buttons for every app, and the dock. What is left of
+   the screen's height (--flex) is shared by the name's block and the phones, so a short screen gets both smaller and a
+   tall one both larger, up to a block as tall as the column lets its names be and phones as wide as the column.
+   The name is one of two sizes and stands on the line at the foot of its block; nothing but its own letters changes
+   from one app to the next. ---------- */
+@media (max-width: 1099px) and (max-aspect-ratio: 1249/1000) {
   .stage {
-    --u: min(calc(100vw / 390), 1.4px);
+    --vh: 100vh;
+    --u: min(calc(100vw / 390), 1.3px, calc(var(--vh) / 640));   /* (a wide, short screen is a smaller board, not a cut one) */
     --cu: var(--u);
-    --ru: calc(var(--u) * .41);
-    --nu: calc(var(--u) * .63);
     --fx: 50vw;
-    --cy: calc(var(--header-h) + var(--u) * 18);
-    --name-block: calc(var(--nu) * 278);
-    --ny: calc(var(--cy) + var(--u) * 238 + var(--name-block));
-    --fy: calc(var(--ny) + var(--u) * 250);
-    height: calc(var(--fy) + var(--u) * 150); min-height: 0;
+    --col: calc(100vw - var(--cx) * 2);
+    --cy: calc(var(--header-h) + var(--u) * 16);
+    --copy-h: calc(var(--cu) * 171);
+    --dock-i: max(44px, calc(var(--u) * 52));
+    --dock-zone: calc(var(--dock-i) + var(--u) * 50 + var(--safe-b));
+    --gap-a: calc(var(--u) * 22);
+    --gap-b: calc(var(--u) * 12);
+    --fixed: calc(var(--cy) + var(--copy-h) + var(--gap-a) + var(--gap-b) + var(--dock-zone));
+    --flex: clamp(calc(var(--u) * 268), calc(var(--vh) - var(--fixed)), calc(var(--u) * 560));
+    --name-block: min(calc(var(--col) * .35), calc(var(--flex) * .35));
+    /* (on a tall screen the phones stop growing while the lines under the dock still fit the first screen) */
+    --ph: min(calc(var(--col) * .8), calc(var(--flex) - var(--name-block)), max(calc(var(--flex) - var(--name-block) - var(--fine-h)), calc(var(--col) * .7)));
+    --nu: calc(var(--name-block) / 278);
+    --ru: calc(var(--ph) / 566);
+    --ny: calc(var(--cy) + var(--copy-h) + var(--gap-a) + var(--name-block));
+    --fy: calc(var(--ny) + var(--gap-b) + var(--ph));
+    --dock-y: calc(var(--fy) + var(--u) * 22);
+    --fine-y: calc(var(--fy) + var(--dock-zone) + 8px);
+    --fine-h: 76px;
+    height: calc(var(--fy) + var(--dock-zone) + var(--fine-h)); min-height: 0;
   }
+  @supports (height: 100svh) { .stage { --vh: 100svh; } }
   /* stacked, the name runs the width of the screen and is looked at from straight in front, with the phones' light
      coming up from below it: no wall shows, the face falls off toward its top, and the floor keeps only the foot of it */
   .stage-title .slab { --slab-k: 0; --slab-fall: 180deg; }
   .stage-title .slab i { --s0: var(--v0); --s1: var(--v1); }
   .stage-title.is-mirror { -webkit-mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .16) calc(var(--nu) * 16), transparent calc(var(--nu) * 40)); mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .16) calc(var(--nu) * 16), transparent calc(var(--nu) * 40)); }
   .stage-name-pool { left: 0; width: 100%; height: calc(var(--u) * 70); }
-  .stage-copy { width: min(calc(var(--u) * 350), calc(100% - var(--cx) * 2)); }
-  .meta-tag { font-size: calc(var(--u) * 25); max-width: none; }
+  .stage-copy { width: var(--col); }
+  /* every app's line is set in two rows here (the column is narrow enough that the shortest one breaks, and the rows
+     are balanced), so the buttons under it are in the same place for all of them */
+  .meta-tag { font-size: calc(var(--cu) * 25); max-width: 10.6em; min-height: 2.28em; }
   /* the stores side by side, the button to the app's page across the column under them */
-  .meta-cta { margin-top: calc(var(--u) * 18); gap: calc(var(--u) * 10); }
+  .meta-cta { margin-top: calc(var(--cu) * 16); gap: calc(var(--cu) * 10); max-width: calc(var(--cu) * 350); }
   .meta-cta .btn { flex: 1 1 100%; }
-  .store-badge { height: calc(var(--u) * 44); }
   .store-badge-text span { font-size: calc(var(--u) * 16); }
-  .stage .btn { --btn-h: calc(var(--u) * 44); }
-  .meta-rating { margin-top: calc(var(--u) * 12); }
-  .meta-fine { max-width: none; }
-  .dock { top: calc(var(--fy) + var(--u) * 28); height: calc(var(--u) * 52); }
-  .dock-shelf { left: 0; right: 0; bottom: calc(var(--u) * -44); transform: none; gap: calc(var(--u) * 14); padding: calc(var(--u) * 26) var(--cx) calc(var(--u) * 44);
-    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
-    /* the row runs off both edges of the screen: it fades out there rather than stopping mid-icon */
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 calc(var(--u) * 10), #000 calc(100% - var(--u) * 24), transparent); mask-image: linear-gradient(90deg, transparent, #000 calc(var(--u) * 10), #000 calc(100% - var(--u) * 24), transparent); }
-  .dock-shelf::-webkit-scrollbar { display: none; }
-  .dock-icon { width: calc(var(--u) * 52); height: calc(var(--u) * 52); scroll-snap-align: center; }
-  .dock-spot { top: calc(var(--u) * 78); }
-  .dock-tip { display: none; }
-  /* the shelf scrolls and every icon is in reach: no arrow buttons, and the board ends under the icons' reflections */
-  .dock-keys { display: none; }
+}
+/* a tablet held upright: the same stack a size up. The line is one row and the three buttons are one row, and the
+   name and the phones take the height that leaves */
+@media (min-width: 600px) and (max-width: 1099px) and (max-aspect-ratio: 1249/1000) {
+  .stage {
+    --u: min(clamp(1.3px, calc(100vw / 560), 1.72px), calc(var(--vh) / 640));
+    --cu: min(clamp(1.2px, calc(100vw / 640), 1.5px), var(--u));
+    --cy: calc(var(--header-h) + var(--cu) * 22);
+    --copy-h: calc(var(--cu) * 91);
+    --dock-i: clamp(52px, calc((100vw - 40px - 12 * 16px) / 13), 64px);
+    --dock-gap: 16px;
+    --name-block: min(calc(var(--col) * .31), calc(var(--flex) * .34));
+    --ph: min(calc(var(--col) * .74), calc(var(--flex) - var(--name-block)), max(calc(var(--flex) - var(--name-block) - var(--fine-h)), calc(var(--col) * .62)));
+    --fine-h: 60px;
+  }
+  .meta-tag { max-width: none; min-height: 1.14em; white-space: nowrap; }
+  .meta-cta { margin-top: calc(var(--cu) * 18); max-width: none; }
+  .meta-cta .btn { flex: none; }
+  .meta-rating, .meta-fine { max-width: none; }
+}
+
+/* ---------- on its side (a phone turned, a small wide window): the desktop's composition in the room there is. The
+   name and the phones share the floor, the copy is one line and one row of buttons above the name, and the floor is
+   as low as the dock allows. Its type and its buttons do not shrink with the board. ---------- */
+@media (max-width: 1099px) and (min-aspect-ratio: 5/4) {
+  .stage {
+    --cu: max(var(--u), .8px);
+    --dock-i: max(44px, calc(var(--u) * 56));
+    --dock-zone: calc(max(84px, var(--u) * 216) + var(--safe-b));
+    --fy: calc(100vh - var(--dock-zone));
+    --ru: min(calc(var(--u) * .92), calc((var(--fy) - var(--header-h) - 22px) / 634));
+    --fx: calc(100vw - var(--cx) - var(--ru) * 342);
+    --cy: calc(var(--header-h) + max(12px, calc(var(--u) * 44)));
+    --nu: max(var(--u), .42px);
+    --dock-y: calc(var(--fy) + (var(--dock-zone) - var(--safe-b) - var(--dock-i)) * .42);
+    --fine-y: calc(100vh + 10px);
+    --fine-h: 62px;
+    height: calc(100vh + var(--fine-h)); min-height: 0;
+  }
+  @supports (height: 100dvh) { .stage { --fy: calc(100dvh - var(--dock-zone)); --fine-y: calc(100dvh + 10px); height: calc(100dvh + var(--fine-h)); } }
+  .meta-tag { font-size: max(20px, calc(var(--cu) * 28)); white-space: nowrap; }
+  .meta-cta { margin-top: max(14px, calc(var(--cu) * 22)); flex-wrap: nowrap; }
+  .meta-fine { top: calc(var(--fine-y) - var(--cy) + 24px); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -292,6 +371,3 @@
   @keyframes stage-fade-in { from { opacity: 0; } }
   @keyframes stage-fade-out { to { opacity: 0; } }
 }
-
-/* on a phone some apps' lines take two rows: every app keeps room for two, so the buttons under the line never move */
-@media (max-width: 760px) { .meta-tag { display: flex; align-items: flex-end; min-height: 2.28em; } }

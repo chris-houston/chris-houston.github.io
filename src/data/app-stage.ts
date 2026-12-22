@@ -42,6 +42,8 @@ export type AppStage = {
   rgb: Rgb;
   /** Line breaks for the big name, when one word to a line reads badly or does not fit beside the phones. */
   lines?: readonly string[];
+  /** The breaks where the name has a narrow column of its own (the hero narrower than 1100px), when they differ. */
+  linesNarrow?: readonly string[];
   /** [left, centre, right]. Every app has the centre screen; a side it has no honest screen for is `null`. */
   screens: readonly [StageScreen | null, StageScreen, StageScreen | null];
 };
@@ -66,7 +68,7 @@ export const appStage: Record<string, AppStage> = {
     ],
   },
   'unblock-me-colors': {
-    rgb: [168, 85, 255], lines: ['Unblock', 'Me', 'Colors'],
+    rgb: [168, 85, 255], lines: ['Unblock', 'Me', 'Colors'], linesNarrow: ['Unblock Me', 'Colors'],
     screens: [
       screen('unblock-me-colors', 1, 'Level 1', 'own', 'light'),
       screen('unblock-me-colors', 2, 'Level 2993', 'own', 'light'),

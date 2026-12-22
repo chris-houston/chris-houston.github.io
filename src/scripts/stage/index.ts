@@ -11,6 +11,7 @@
 import { apps } from '../../data/apps';
 import { appStage, drawsStatus, stageSides, type Rgb } from '../../data/app-stage';
 import { metaHtml, nameRise, NAME_SIZES, shotHtml } from '../../lib/stage-markup';
+import { NARROW, STACKED } from './modes';
 import { StageName } from './name';
 import { NameFit, type NameRoom } from './name-fit';
 import { clamp, lerp, SpringSet } from './spring';
@@ -57,9 +58,10 @@ function initStage(): void {
   if (phoneEls.some(el => !el) || icons.length !== COUNT) return;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const compactQuery = window.matchMedia('(max-width: 900px)');
+  const compactQuery = window.matchMedia(NARROW), stackedQuery = window.matchMedia(STACKED);
   let reducedMotion = motionQuery.matches;
-  let compact = compactQuery.matches;
+  // compact: narrower than 1100px, where the dock is a row to touch; stacked: upright as well, where the hero is one column
+  let compact = compactQuery.matches, stacked = stackedQuery.matches;
   const lightSets = { a: $$('.light-set.a'), b: $$('.light-set.b') };
   const root = document.documentElement;
 
@@ -139,7 +141,7 @@ function initStage(): void {
   function measure(): void {
     unit = parseFloat(getComputedStyle(stage!).fontSize) / 16 || 1;
     rigUnit = rig!.offsetWidth / 800 || unit;
-    nameUnit = parseFloat(getComputedStyle(title!).perspective) / 2000 || unit;
+    nameUnit = parseFloat(getComputedStyle(title!).scrollMarginTop) / 1000 || unit;
     stageWidth = stage!.clientWidth; gutter = copy!.offsetLeft; copyTop = copy!.offsetTop;
     fanX = rig!.offsetLeft + rig!.offsetWidth / 2; floorY = rig!.offsetTop + rig!.offsetHeight;
     const meta = $('.stage-meta:not(.is-out)', copy!);
@@ -156,12 +158,12 @@ function initStage(): void {
   const groupWidth = (sides: string): number => (sides === 'both' ? FAN_HALF * 2 : sides === 'none' ? CENTRE_HALF * 2 * SOLO_SCALE : FAN_HALF + CENTRE_HALF) * rigUnit;
   function nameRoom(app: (typeof apps)[number]): NameRoom {
     const column = stageWidth - gutter * 2;
-    if (compact) return { width: column / nameUnit, height: STACKED_BLOCK, stacked: true };
+    if (stacked) return { width: column / nameUnit, height: STACKED_BLOCK, stacked: true, narrow: true };
     const entry = appStage[app.slug], sides = entry ? stageSides(entry) : 'both', air = NAME_AIR * unit;
     // beside three phones the name ends short of the left one; beside fewer it shares the column with them, air either side of them
     const width = sides === 'both' ? fanX - FAN_HALF * rigUnit - air - gutter : column - groupWidth(sides) - air * 2;
     const copyBottom = copyTop + (copyHeights.get(app.slug) ?? 112 * unit);
-    return { width: width / nameUnit, height: (floorY - copyBottom - COPY_AIR * unit) / nameUnit, stacked: false };
+    return { width: width / nameUnit, height: (floorY - copyBottom - COPY_AIR * unit) / nameUnit, stacked: false, narrow: compact };
   }
   const nameFit = new NameFit(apps, title, nameRoom);
   measure();
@@ -177,11 +179,13 @@ function initStage(): void {
     // the middle of the phones that are standing, measured from the centre one
     const mid = sides === 'right' ? (FAN_HALF - CENTRE_HALF) / 2 * rigUnit : sides === 'left' ? (CENTRE_HALF - FAN_HALF) / 2 * rigUnit : 0;
     let x = 0, alone = 0;
-    if (compact) x = -mid;
+    if (stacked) x = -mid;
     else if (sides !== 'both') {
       x = (gutter + nameFit.width(apps[current].slug) * nameUnit + stageWidth - gutter) / 2 - mid - fanX;
       alone = sides === 'none' ? 1 : 0;
     }
+    // on its side in a small window the phones never walk in under the copy: they stop short of its column
+    if (compact && !stacked && sides !== 'both') x = Math.max(x, gutter + copy!.offsetWidth + NAME_AIR * unit + groupWidth(sides) / 2 - mid - fanX);
     shift.target = x; solo.target = alone;
     if (cut) { shift.snap(); solo.snap(); }
     // the link over the phones goes where they go
@@ -680,7 +684,7 @@ function initStage(): void {
     if (reducedMotion) { endIntro(); tiltX.target = 0; tiltY.target = 0; name.finish(); }
     wake();
   });
-  const relayout = () => { compact = compactQuery.matches; measure(); nameFit.layout(); name.refit(); compose(true); onScroll(); wake(); if (!frameId) render(); };
+  const relayout = () => { compact = compactQuery.matches; stacked = stackedQuery.matches; measure(); nameFit.layout(); name.refit(); compose(true); onScroll(); wake(); if (!frameId) render(); };
   let resizeTimer = 0;
   window.addEventListener('resize', () => { relayout(); clearTimeout(resizeTimer); resizeTimer = window.setTimeout(relayout, 160); });
 

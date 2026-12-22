@@ -1,7 +1,7 @@
 /* The site footer: the same on every page. Its line is a floor: the wordmark stands on it,
    the links sit above it at the right, and the small print is beneath. */
 .site-footer { --u: clamp(.86px, calc(100vw / 1440), 1.3px); position: relative; background: var(--c-bg); }
-.site-footer-inner { width: min(calc(var(--u) * 1248), calc(100% - 40px)); margin: 0 auto; padding: calc(var(--u) * 56) 0 calc(var(--u) * 40);
+.site-footer-inner { width: min(calc(var(--u) * 1248), calc(100% - var(--page-edge) * 2)); margin: 0 auto; padding: calc(var(--u) * 56) 0 calc(var(--u) * 40 + env(safe-area-inset-bottom, 0px));
   font-size: max(13px, calc(var(--u) * 14)); line-height: 1.4; color: var(--c-ink-muted); }
 .site-footer-floor { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--c-line-strong); }
 .site-footer-mark { display: block; padding-top: 12px; font-size: max(21px, calc(var(--u) * 23)); letter-spacing: .035em; color: var(--c-ink); }
@@ -10,8 +10,15 @@
 .site-footer ul { display: flex; gap: calc(var(--u) * 30); list-style: none; padding: 0; font-weight: 500; }
 .site-footer ul a { display: block; padding: 12px 0 calc(var(--u) * 12); }
 .site-footer p { margin-top: calc(var(--u) * 30); }
+/* narrower than 1100px the footer is touched: its links are 14px and each is 44px tall, the wordmark too */
+@media (max-width: 1099px) {
+  .site-footer-inner { font-size: 14px; }
+  .site-footer-mark { padding-top: 28px; }
+  .site-footer ul { gap: 12px; margin-right: -8px; }
+  .site-footer ul a { padding: 14px 8px 10px; }
+  .site-footer p { font-size: 13px; }
+}
 @media (max-width: 760px) {
-  .site-footer-inner { padding: 40px 0 32px; }
-  .site-footer ul { gap: 20px; }
+  .site-footer-inner { padding: 28px 0 calc(32px + env(safe-area-inset-bottom, 0px)); }
   .site-footer p { margin-top: 28px; }
 }
