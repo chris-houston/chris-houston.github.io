@@ -51,8 +51,8 @@ const order = [0, 2, 1] as const;
   </div>
 
   <i class="stage-name-pool" aria-hidden="true" style={floorStyle}></i>
-  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror style={`--name-mid:${ssrFit.width / 2}`}><span class="slab" style={nameStyle} set:html={nameHtml}></span></div>
-  <h1 class="stage-title" aria-label={app.name} data-title style={`--name-mid:${ssrFit.width / 2}`}><span class="slab" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
+  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror><span class="slab is-floor" style={nameStyle} set:html={nameHtml}></span></div>
+  <h1 class="stage-title" aria-label={app.name} data-title><span class="slab" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
 
   <i class="stage-name-contact" aria-hidden="true" style={floorStyle}></i>
 

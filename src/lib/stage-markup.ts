@@ -119,29 +119,53 @@ export function metaHtml(app: App): string {
     (isLlama ? `<div class="meta-row meta-rating" ${row(2)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(3)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
 }
 
-/** One copy of the name with every letter in its own element, carrying how far along the line it stands (`--x`, in ems).
-    Each line is drawn in by its first letter's side bearing (`--ox`), so its ink starts exactly at the slab's left edge. */
-function letteredLines(lines: readonly string[]): string {
-  return lines.map((line, row) => {
-    let x = -lineInset(line), out = '';
-    for (const char of Array.from(line)) {
-      const advance = capAdvance(char);
-      out += char === ' ' ? ' ' : `<i style="--x:${(x + advance / 2).toFixed(2)}">${escapeHtml(char)}</i>`;
-      x += advance;
-    }
-    return `<span class="slab-line" style="--up:${lines.length - 1 - row};--ox:${(-lineInset(line)).toFixed(3)}">${out}</span>`;
-  }).join('');
+/** The display face's kerning between the pairs of caps the names have, in ems (measured from the shipped font, as GLYPHS). */
+const KERNS: Record<string, number> = { DA: -.007, LY: -.106, LO: -.03, RV: -.001, PA: -.033, TA: -.063, LC: -.03, AC: -.007, 'K ': -.005, WO: -.007, RT: -.006, CA: -.012, KO: -.031 };
+/** A line's characters as the face sets them: each one's left edge in ems from the line's first ink, its advance, and the kerning that pulled it there. */
+function setLine(line: string): { char: string; left: number; advance: number; kern: number }[] {
+  let x = -lineInset(line), before = '', carried = 0;
+  return Array.from(line).map(char => {
+    const kern = (KERNS[(before + char).toUpperCase()] ?? 0) + carried, advance = capAdvance(char);
+    // a space is plain text between two blocks: what is kerned against it is given to the letter after it
+    carried = char === ' ' ? kern : 0;
+    if (char !== ' ') x += kern;
+    const left = x;
+    x += advance; before = char;
+    return { char, left, advance, kern: char === ' ' ? 0 : kern };
+  });
+}
+
+/** A letter of the big name as the stage places it: how far along the name its middle stands (`x`, in ems from the
+    name's left edge), how many lines stand under it (`up`), and the same two as shares of the whole name (`u`, `v`). */
+export type NameLetter = { x: number; up: number; u: number; v: number };
+const share = (value: number): number => Math.min(1, Math.max(0, value));
+/** Every letter of a name in the order slabHtml writes them, with where each stands. */
+export function nameLetters(lines: readonly string[]): NameLetter[] {
+  const width = Math.max(...lines.map(lineInk));
+  return lines.flatMap((line, row) => setLine(line).filter(set => set.char !== ' ').map(set => {
+    const x = set.left + set.advance / 2;
+    return { x, up: lines.length - 1 - row, u: share(x / width), v: lines.length > 1 ? (lines.length - 1 - row) / (lines.length - 1) : 0 };
+  }));
 }
 
 /**
- * The name as one slab of type standing on the floor, drawn twice: unlit (a dark body whose flank catches a little of
- * the room) and lit (an off-white face that falls off away from the light, its flank in the app's colour). Each
- * drawing is two copies of the same letters: the flank, which every letter throws toward the eye's vanishing point,
- * and the face over it. slab.css draws them; whoever renders this hides it from assistive tech and names the
- * heading itself.
+ * The name as a slab of type standing on the floor: every letter is a block of its own (so that each can be stood up
+ * or laid down about the line its feet are on), and each block is drawn twice, unlit and lit. The letter's own text
+ * is the unlit body; `<b>` over it is the lit one, which draws the same letter from `--c`. A letter carries where it
+ * stands: `--x` is its middle and `--l` its left edge, in ems from the name's left edge (and its kerning against the
+ * letter before it, as a margin); its line carries how many lines stand under and over it (`--up`, `--row`), how far
+ * its first letter's ink sits in from its box (`--ox`, so every line's ink starts exactly on the slab's left edge),
+ * and the name's width (`--w`), which the drawing's light is measured across. slab.css draws it; whoever renders
+ * this hides it from assistive tech and names the heading itself.
  */
 export function slabHtml(lines: readonly string[]): string {
-  const text = letteredLines(lines);
-  const drawing = (name: string) => `<span class="slab-${name}"><span class="slab-edge">${text}</span><span class="slab-face">${text}</span></span>`;
-  return drawing('dark') + drawing('lit');
+  const width = Math.max(...lines.map(lineInk)).toFixed(2);
+  return lines.map((line, row) => {
+    const out = setLine(line).map(({ char, left, advance, kern }) => {
+      if (char === ' ') return ' ';
+      const text = escapeHtml(char), name = char === "'" || char === '\\' ? '\\' + char : text;
+      return `<i style="--x:${(left + advance / 2).toFixed(2)};--l:${left.toFixed(2)};--c:'${name}'${kern ? `;margin-left:${kern}em` : ''}">${text}<b></b></i>`;
+    }).join('');
+    return `<span class="slab-line" style="--up:${lines.length - 1 - row};--row:${row};--ox:${(-lineInset(line)).toFixed(3)};--w:${width}">${out}</span>`;
+  }).join(' ');
 }

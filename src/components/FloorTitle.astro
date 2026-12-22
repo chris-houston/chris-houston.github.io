@@ -6,7 +6,7 @@
  * rest (slabHtml, slab.css), sized as the homepage's stage sizes it: one of the two sizes on a desktop (`size`, with
  * `width`: how wide its ink stands, both from nameLayout), and in one column as large as the column and a block of two
  * lines allow. The heading carries the name for assistive tech and the drawing is hidden from it; its reflection comes
- * with the light it puts on the floor and its contact shadow. pages.css stands it up once on load.
+ * with the light it puts on the floor and its contact shadow. pages.css stands its letters up once on load.
  */
 import '../styles/slab.css';
 import { NAME_SIZES, lineInk, nameRise, slabHtml } from '../lib/stage-markup';
@@ -19,13 +19,13 @@ const fitted = isApp ? size : 96;
 const ink = Math.max(...lines.map(lineInk));
 const narrow = isApp ? Math.floor(Math.min(NAME_SIZES[0] * (lines.length === 1 ? 1.22 : 1), 350 / 0.63 / ink, nameRise(2) * NAME_SIZES[0] / nameRise(lines.length))) * 0.63 : 60;
 const Tag = mirror ? 'div' : 'h1';
-const style = `--size:${fitted};--size-narrow:${narrow.toFixed(1)}` + (isApp ? `;--mid:${Math.round(width / 2)};--mid-narrow:${Math.round(ink * narrow / 2)}` : '');
+const style = `--size:${fitted};--size-narrow:${narrow.toFixed(1)}`;
 // how wide the name stands, for what it puts on the floor
 const floorStyle = `--name-w:${Math.round(width)}`;
 ---
 {isApp && mirror && <><i class="name-pool" style={floorStyle}></i><i class="name-contact" style={floorStyle}></i></>}
 {isApp
-  ? <Tag class:list={['floor-title display kind-app', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} aria-label={mirror ? undefined : label ?? lines.join(' ')} id={id}><span class="slab" aria-hidden="true" set:html={slabHtml(lines)}></span></Tag>
+  ? <Tag class:list={['floor-title display kind-app', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} aria-label={mirror ? undefined : label ?? lines.join(' ')} id={id}><span class:list={['slab', { 'is-floor': mirror }]} aria-hidden="true" set:html={slabHtml(lines)}></span></Tag>
   : <Tag class:list={['floor-title display kind-page', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} id={id}>
       {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
     </Tag>}

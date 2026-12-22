@@ -127,21 +127,18 @@
 .stage.is-fading .rig { animation: stage-rig-fade .24s ease-out; }
 @keyframes stage-rig-fade { from { opacity: 0; } }
 
-/* ---------- the app's name: one slab of type standing on the floor beside the phones (markup: slabHtml; drawing: slab.css).
-   Its box is the stage down to the floor line, with the eye level with the floor: scripts/stage/name turns the body
-   about its foot in that perspective. The turn is looked at from straight in front of the name (--name-mid: half its
-   width, in name units), so a leaning name narrows or widens toward its top evenly on both sides (seen from the side
-   it would only slant, like italics); at rest slab.css draws its lit wall toward the middle of the house. The line box is exactly the face's ascent above the baseline, so the letters' feet are the bottom
-   edge of the slab and the line it turns about. ---------- */
+/* ---------- the app's name: a slab of type standing on the floor beside the phones (markup: slabHtml; drawing: slab.css).
+   Its box is the stage down to the floor line. The line box is exactly the face's ascent above the baseline, so the
+   letters' feet are the bottom edge of the slab: scripts/stage/name stands every letter up about that line, looked at
+   from straight in front of the name with the eye level with the floor. At rest the walls are drawn
+   toward the phones, where the house is looked at from and where the light is. ---------- */
 .stage-title { position: absolute; left: 0; top: 0; width: 100%; height: var(--ny); z-index: 2; pointer-events: none; margin: 0;
-  perspective: calc(var(--nu) * 2000); perspective-origin: calc(var(--cx) + var(--nu) * var(--name-mid, 262)) 100%;
   font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: 0; line-height: .668; white-space: nowrap; text-transform: uppercase; }
-.stage-title .slab { --slab-vp: calc(50vw - max(20px, (100vw - var(--page-u) * 1248) / 2)); position: absolute; left: var(--cx); bottom: 0; font-size: calc(var(--nu) * 191);
-  transform-origin: 50% 100%; will-change: transform; }
-/* the floor shows a third of a cap of the lit name and lets go of it fast; it never reaches the shelf or the phones */
-.stage-title.is-mirror { z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .4;
-  -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .4) calc(var(--nu) * 14), transparent calc(var(--nu) * 44)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .4) calc(var(--nu) * 14), transparent calc(var(--nu) * 44)); }
-.stage-title.is-mirror .slab-dark { visibility: hidden; }
+.stage-title .slab { --slab-vp: calc(var(--fx) - max(20px, (100vw - var(--page-u) * 1248) / 2)); position: absolute; left: var(--cx); bottom: 0; font-size: calc(var(--nu) * 191); will-change: transform; }   /* (a layer of its own: nothing else on stage repaints it) */
+/* the floor shows the foot of the lit name and lets go of it fast; it never reaches the shelf or the phones. (The
+   first few pixels are whole: that is where each letter's own dark line lies.) */
+.stage-title.is-mirror { --hold: calc(var(--nu) * 2.6); z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .2) calc(var(--nu) * 20), transparent calc(var(--nu) * 54)); mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .2) calc(var(--nu) * 20), transparent calc(var(--nu) * 54)); }
 /* what the name puts on the floor: the light its lit face sends down in front of it, in the app's colour, and under
    its feet the short soft shadow of a body standing there. scripts/stage/name fades both with the name's light. */
 .stage-name-pool, .stage-name-contact { --name-rgb: var(--rgb); position: absolute; z-index: 1; pointer-events: none; will-change: opacity; }
@@ -149,8 +146,8 @@
   background: radial-gradient(50% 100% at 50% 0, rgba(var(--name-rgb), .56), rgba(var(--name-rgb), .15) 46%, transparent 74%); }
 .stage-name-pool::before { content: ""; position: absolute; left: 6%; right: 6%; top: 0; height: 1px;
   background: linear-gradient(90deg, transparent, rgba(var(--name-rgb), .8) 22%, rgba(var(--name-rgb), .8) 78%, transparent); }
-.stage-name-contact { left: calc(var(--cx) - var(--nu) * 6); top: calc(var(--ny) - var(--nu) * 3); width: calc(var(--nu) * (var(--name-w, 524) + 12)); height: calc(var(--nu) * 9);
-  border-radius: 40%; background: #000; filter: blur(calc(var(--nu) * 3.5)); }
+.stage-name-contact { left: calc(var(--cx) - var(--nu) * 10); top: calc(var(--ny) - var(--nu) * 3); width: calc(var(--nu) * (var(--name-w, 524) + 20)); height: calc(var(--nu) * 9);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .5) 40%, rgba(0, 0, 0, .25) 75%, transparent); }
 /* with reduced motion a new name is a plain cross-fade */
 .stage-title.is-cut { animation: stage-fade-in .2s linear both; }
 
@@ -261,7 +258,8 @@
   /* stacked, the name runs the width of the screen and is looked at from straight in front, with the phones' light
      coming up from below it: no wall shows, the face falls off toward its top, and the floor keeps only the foot of it */
   .stage-title .slab { --slab-k: 0; --slab-fall: 180deg; }
-  .stage-title.is-mirror { -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .3) calc(var(--nu) * 12), transparent calc(var(--nu) * 36)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .3) calc(var(--nu) * 12), transparent calc(var(--nu) * 36)); }
+  .stage-title .slab i { --s0: var(--v0); --s1: var(--v1); }
+  .stage-title.is-mirror { -webkit-mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .16) calc(var(--nu) * 16), transparent calc(var(--nu) * 40)); mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .16) calc(var(--nu) * 16), transparent calc(var(--nu) * 40)); }
   .stage-name-pool { left: 0; width: 100%; height: calc(var(--u) * 70); }
   .stage-copy { width: min(calc(var(--u) * 350), calc(100% - var(--cx) * 2)); }
   .meta-tag { font-size: calc(var(--u) * 25); max-width: none; }

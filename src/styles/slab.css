@@ -1,36 +1,50 @@
 /* An app's name as a slab of type standing on a floor (markup: slabHtml in lib/stage-markup.ts). Used by the homepage's
-   stage and by an app's page; each gives it a font size, the app's light (--name-rgb) and where it is looked at from
+   stage and by an app's page; each gives it a font size, the app's light (--name-rgb), where it is looked at from
    (--slab-vp: how far the vanishing point is from the slab's left edge; the eye is level with the floor).
 
-   One logic for its depth and its light. The body has a little thickness, and every letter shows the wall of it that
-   faces the vanishing point, wider the further the letter stands from that point, as perspective has it: that wall is
+   One logic for its depth and its light. Every letter is a block with some thickness, and shows the wall of it that
+   faces the vanishing point, wider the further the letter stands from that point, as perspective has it: the wall is
    drawn, with the letter's own shape, toward the vanishing point (--slab-k is the thickness over the viewing distance).
    The light is the phones', which stand on that side: so the walls we see are the lit ones, in the app's colour, and
-   the face is warm white where the light arrives and falls off away from it. There are two drawings of the same body,
-   one unlit and one lit over it; only the lit one's opacity ever changes, so light costs no repaint. */
-.slab { --name-rgb: var(--rgb); --slab-k: .0105; --slab-vp: 50vw; --slab-fall: 90deg; position: relative; display: block; white-space: nowrap; }
-.slab i { font-style: normal; }
-.slab-dark, .slab-lit, .slab-edge, .slab-face, .slab-line { display: block; }
-.slab-line { margin-left: calc(var(--ox, 0) * 1em); }   /* each line's ink starts on the slab's left edge, whatever its first letter's side bearing */
+   the face is warm white where the light arrives and falls off away from it. Each block is drawn twice, unlit (the
+   letter's own text) and lit over it (<b>, which writes the same letter from --c); only the lit one's opacity ever
+   changes, so light costs no repaint. A block turns about the line the name stands on (its own foot, or the floor
+   under it when it is on an upper line): scripts/stage/name and an app's page stand it up that way. */
+.slab { --name-rgb: var(--rgb); --slab-k: .0115; --slab-vp: 50vw; position: relative; display: block; white-space: nowrap; }
+.slab-line { display: block; margin-left: calc(var(--ox, 0) * 1em); }   /* each line's ink starts on the slab's left edge, whatever its first letter's side bearing */
 .slab-line + .slab-line { margin-top: .097em; }
-.slab-dark, .slab-edge { position: relative; }
-.slab-lit, .slab-face { position: absolute; left: 0; top: 0; }
-.slab-lit { will-change: opacity; }
-/* the wall: six steps of the letter's shape toward the vanishing point, closer together than a pixel. The two against
-   the face are its lit corner, the last one the far edge. A letter on an upper line also shows a sliver of its
-   underside, the eye being below it. */
-.slab-edge { color: var(--edge); }
-.slab-edge i { --dx: calc((var(--slab-vp) - var(--x) * 1em) * var(--slab-k) / 6); --dy: calc(var(--up, 0) * .765em * var(--slab-k) / 6);
-  text-shadow: var(--dx) var(--dy) 0 var(--edge-near, var(--edge)), calc(var(--dx) * 2) calc(var(--dy) * 2) 0 var(--edge-near, var(--edge)), calc(var(--dx) * 3) calc(var(--dy) * 3) 0 var(--edge),
-    calc(var(--dx) * 4) calc(var(--dy) * 4) 0 var(--edge), calc(var(--dx) * 5) calc(var(--dy) * 5) 0 var(--edge), calc(var(--dx) * 6) calc(var(--dy) * 6) 0 var(--edge-back, var(--edge)); }
-/* unlit: a body a shade above the room's black; its wall takes a trace of the app's colour from the dark glass beside it */
-.slab-dark { --edge: rgb(var(--name-rgb)); --edge: color-mix(in srgb, rgb(var(--name-rgb)) 38%, #12110f); --edge-back: color-mix(in srgb, rgb(var(--name-rgb)) 24%, #100f0d); }
-.slab-dark .slab-face { color: #1c1b19; }
-/* lit: the wall is the app's light itself; the face is the display white, a breath of that colour in it, falling off away from the light */
-.slab-lit { --edge: rgb(var(--name-rgb)); --edge-near: color-mix(in srgb, rgb(var(--name-rgb)) 58%, #fff); --edge-back: color-mix(in srgb, rgb(var(--name-rgb)) 62%, #0b0a09); }
-.slab-lit .slab-face { color: var(--c-ink-display); }
+/* a block. Its wall is eight steps of the letter's shape toward the vanishing point, never further apart than a stem is
+   wide, so they read as one surface: the two against the face are its lit corner, the last ones fall into shadow. A
+   letter on an upper line also shows a sliver of its underside, the eye being below it. */
+.slab i { position: relative; display: inline-block; font-style: normal; transform-origin: 50% calc(100% + var(--up, 0) * .765em);
+  --dx: calc((var(--slab-vp) - var(--x) * 1em) * var(--slab-k) / 8); --dy: calc(var(--up, 0) * .765em * var(--slab-k) / 8);
+  /* where the light on the face is spent and where it is full, measured in the letter's own box: across the name, from
+     its far end to its end by the phones (and, where the name is looked at from straight in front, from its top to the floor) */
+  --h0: calc((.06 - var(--l)) * 1em); --h1: calc((.06 - var(--l) + var(--w) * .92) * 1em);
+  --v0: calc((.1 - var(--row, 0) * .765) * 1em); --v1: calc((.7 + var(--up, 0) * .765) * 1em);
+  --s0: var(--h0); --s1: var(--h1);
+  /* unlit: a body a shade above the room's black; its wall takes a trace of the app's colour from the dark glass beside it */
+  --e1: color-mix(in srgb, rgb(var(--name-rgb)) 40%, #12110f); --e2: color-mix(in srgb, rgb(var(--name-rgb)) 30%, #100f0d); --e3: color-mix(in srgb, rgb(var(--name-rgb)) 20%, #0e0d0c);
+  color: #1c1b19; }
+.slab i, .slab b::before { text-shadow: var(--dx) var(--dy) 0 var(--e1), calc(var(--dx) * 2) calc(var(--dy) * 2) 0 var(--e2), calc(var(--dx) * 3) calc(var(--dy) * 3) 0 var(--e2), calc(var(--dx) * 4) calc(var(--dy) * 4) 0 var(--e2),
+  calc(var(--dx) * 5) calc(var(--dy) * 5) 0 color-mix(in srgb, var(--e2), var(--e3) 34%), calc(var(--dx) * 6) calc(var(--dy) * 6) 0 color-mix(in srgb, var(--e2), var(--e3) 67%), calc(var(--dx) * 7) calc(var(--dy) * 7) 0 var(--e3), calc(var(--dx) * 8) calc(var(--dy) * 8) 0 var(--e3); }
+/* lit: the wall is the app's light itself, brightest at the corner it shares with the face; the face is the display
+   white with a breath of that colour in it, falling off away from the light and never to grey */
+.slab b { position: absolute; left: -.02em; top: -.1em; padding: .1em .14em .03em .02em; font-weight: inherit; text-shadow: none;   /* (its box takes in the wall and the caps' overhang: the light is let onto it through a mask, see scripts/stage/name) */
+  /* the wall takes the light as the face does: all of it by the phones, a good half of it at the far end, and less toward its back edge */
+  --lit: calc((.56 + .44 * var(--x) / var(--w)) * 100%);
+  --e0: color-mix(in srgb, rgb(var(--name-rgb)) var(--lit), #0b0a09);
+  --e1: color-mix(in srgb, var(--e0) 66%, #fff); --e2: var(--e0); --e3: color-mix(in srgb, var(--e0) 52%, #0b0a09);
+  color: var(--e0); }
+.slab.is-unlit b { opacity: 0; }
+.slab b::before, .slab b::after { content: var(--c); display: block; }
+.slab b::after { position: absolute; left: .02em; top: .1em; text-shadow: none; color: var(--c-ink-display); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   /* (the padding only gives the gradient room for the parts of the caps that overhang the tight line box) */
-  .slab-lit .slab-face { left: -.06em; top: -.1em; padding: .1em .06em; color: transparent; -webkit-background-clip: text; background-clip: text;
-    background-image: linear-gradient(var(--slab-fall), color-mix(in srgb, color-mix(in srgb, var(--c-ink-display) 90%, rgb(var(--name-rgb))) 85%, #0b0a09), color-mix(in srgb, var(--c-ink-display) 97%, rgb(var(--name-rgb))) 78%); }
+  .slab b::after { left: -.04em; top: 0; padding: .1em .06em; color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(var(--slab-fall, 90deg), color-mix(in srgb, color-mix(in srgb, var(--c-ink-display) 91%, rgb(var(--name-rgb))) 77%, #0b0a09) var(--s0), color-mix(in srgb, var(--c-ink-display) 97%, rgb(var(--name-rgb))) var(--s1)); }
 }
+/* the name's reflection is the same blocks in a flipped box: only the lit body shows in the floor. Where a letter
+   meets the floor it leaves its own dark line there, the shape of its feet. */
+.slab.is-floor i { color: transparent; text-shadow: none; }
+.slab.is-floor i::after { content: var(--c); position: absolute; left: 0; bottom: 0; transform: scaleY(.02); transform-origin: 50% 100%; color: rgba(0, 0, 0, .85); text-shadow: 0 0 .03em rgba(0, 0, 0, .8); }
