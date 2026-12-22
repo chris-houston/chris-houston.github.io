@@ -76,10 +76,14 @@
   --dur-base: .35s;
   --dur-slow: .7s;
 }
+/* (where a screen is cut at the top, a phone's or a tablet's header is taller by the cut and stands under it) */
+@media (max-width: 1099px) {
+  :root { --safe-t: env(safe-area-inset-top, 0px); --header-h: calc(var(--page-u) * 88 + var(--safe-t)); }
+}
 @media (max-width: 760px) {
-  :root { --page-u: 1px; --header-h: 64px; }
+  :root { --page-u: 1px; --header-h: calc(64px + var(--safe-t)); }
 }
 /* a phone on its side has little height: the header is as low as its links can be touched */
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  :root { --header-h: 52px; }
+  :root { --header-h: calc(52px + var(--safe-t)); }
 }

@@ -36,6 +36,8 @@ const NAME_AIR = 65, COPY_AIR = 28;
 /** Stacked, the name's block is as tall as two lines of the large size (name units; see --name-block in stage.css). */
 const STACKED_BLOCK = nameRise(2) * NAME_SIZES[0];
 const sidesOf = (index: number) => { const entry = appStage[apps[index].slug]; return entry ? stageSides(entry) : 'both'; };
+/** How much larger than the others the selected icon stands in the dock that is touched (stage.css leaves it the room: --dock-up). */
+const CURRENT_UP_TOUCH = 0.2;
 /** The splash icon's width as a share of the screen's. */
 const SPLASH_ICON = 0.3;
 
@@ -318,10 +320,22 @@ function initStage(): void {
     // Daily Llama's rating and notice are the hero's last lines: it is taller by them while that app is on stage (stage.css)
     stage!.classList.toggle('has-fine', apps[current].slug === 'daily-llama');
     syncTip();
-    if (compact) {
-      const icon = icons[current];
-      shelf!.scrollTo({ left: icon.offsetLeft - (shelf!.clientWidth - icon.offsetWidth) / 2, behavior: reducedMotion ? 'auto' : 'smooth' });
-    }
+    if (compact) centreCurrent(!reducedMotion);
+  }
+  /** The dock that is touched: the selected icon stands in the middle of the row, as far as the row's ends allow. */
+  function centreCurrent(smoothly: boolean): void {
+    const icon = icons[current];
+    shelf!.scrollTo({ left: icon.offsetLeft - (shelf!.clientWidth - icon.offsetWidth) / 2, behavior: smoothly ? 'smooth' : 'auto' });
+  }
+  /** The row fades out at an end only while there is more of it that way (stage.css: --fade-l, --fade-r). */
+  let fades = '';
+  function fadeShelf(): void {
+    const more = shelf!.scrollWidth - shelf!.clientWidth, at = shelf!.scrollLeft, reach = iconSize * 0.9;
+    const left = compact && more > 2 ? clamp(at, 0, reach) : 0, right = compact && more > 2 ? clamp(more - at, 0, reach) : 0;
+    const next = `${left.toFixed(0)}/${right.toFixed(0)}`;
+    if (next === fades) return;
+    fades = next;
+    shelf!.style.setProperty('--fade-l', `${left.toFixed(0)}px`); shelf!.style.setProperty('--fade-r', `${right.toFixed(0)}px`);
   }
 
   /* ---------- choosing an app ---------- */
@@ -485,7 +499,7 @@ function initStage(): void {
     let total = 0, pointerAnchor = 0;
     for (let i = 0; i < COUNT; i++) {
       const d = dockX - iconBase[i];
-      iconScale[i].target = 1 + (i === current ? 0.3 : 0) + (reducedMotion ? 0 : 0.5) * magnify.target * Math.exp(-(d * d) / (2 * sigma * sigma));
+      iconScale[i].target = 1 + (i === current ? (compact ? CURRENT_UP_TOUCH : 0.3) : 0) + (reducedMotion ? 0 : 0.5) * magnify.target * Math.exp(-(d * d) / (2 * sigma * sigma));
     }
     for (let i = 0; i < COUNT; i++) {
       grow[i] = iconSize * (iconScale[i].value - 1); total += grow[i];
@@ -497,7 +511,7 @@ function initStage(): void {
     for (let i = 0; i < COUNT; i++) {
       centre[i] = iconBase[i] + acc + grow[i] / 2 - anchor; acc += grow[i];
       // each icon drops onto the floor and squashes as it lands; its reflection comes up to meet it
-      const landed = arrival[i].value, over = Math.max(0, landed - 1), drop = Math.max(0, 1 - landed) * 74 * u + Math.max(0, hop[i].value) * 9 * u;
+      const landed = arrival[i].value, over = Math.max(0, landed - 1), drop = Math.max(0, 1 - landed) * (compact ? 0.7 * iconSize : 74 * u) + Math.max(0, hop[i].value) * 9 * u;
       const scale = iconScale[i].value;
       icons[i].style.transform = `translate3d(${fixed2(centre[i] - iconBase[i])}px,${fixed2(-drop)}px,0) scale(${(scale * (1 + over * 1.5)).toFixed(4)},${(scale * (1 - over * 2.4)).toFixed(4)})`;
       const reflected = drop > 0.01 ? `translate3d(0,${fixed2((2 * drop) / scale)}px,0)` : '';
@@ -661,6 +675,25 @@ function initStage(): void {
   });
   shelf.addEventListener('pointerleave', () => { pointerInDock = false; magnify.target = 0; hideTip(); wake(); });
   shelf.addEventListener('touchstart', preloadAll, { passive: true, once: true });
+  shelf.addEventListener('scroll', fadeShelf, { passive: true });
+
+  // On a touch screen the phones are swiped sideways to the next app or the one before. The link under the finger
+  // takes sideways movement only (touch-action in stage.css): once the page starts to scroll the browser cancels the
+  // pointer and nothing is chosen. A swipe is one quick, mostly level stroke; anything else is still a tap on the link.
+  let swipe: { id: number; x: number; y: number; at: number } | null = null, swipedAt = 0;
+  rigLink.addEventListener('pointerdown', event => { swipe = event.pointerType === 'touch' && event.isPrimary && compact ? { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp } : null; });
+  rigLink.addEventListener('pointercancel', () => { swipe = null; });
+  rigLink.addEventListener('pointerup', event => {
+    const from = swipe;
+    swipe = null;
+    if (!from || from.id !== event.pointerId) return;
+    const dx = event.clientX - from.x, dy = event.clientY - from.y;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.8 || event.timeStamp - from.at > 700) return;
+    swipedAt = event.timeStamp;
+    select(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
+  // (the stroke that changed the app is not also a tap on the link)
+  rigLink.addEventListener('click', event => { if (event.timeStamp - swipedAt < 500) event.preventDefault(); });
 
   stage.addEventListener('pointermove', event => {
     if (reducedMotion || event.pointerType === 'touch') return;
@@ -686,7 +719,7 @@ function initStage(): void {
     if (reducedMotion) { endIntro(); tiltX.target = 0; tiltY.target = 0; name.finish(); }
     wake();
   });
-  const relayout = () => { compact = compactQuery.matches; stacked = stackedQuery.matches; measure(); nameFit.layout(); name.refit(); compose(true); onScroll(); wake(); if (!frameId) render(); };
+  const relayout = () => { compact = compactQuery.matches; stacked = stackedQuery.matches; measure(); nameFit.layout(); name.refit(); compose(true); if (compact) centreCurrent(false); fadeShelf(); onScroll(); wake(); if (!frameId) render(); };
   let resizeTimer = 0;
   window.addEventListener('resize', () => { relayout(); clearTimeout(resizeTimer); resizeTimer = window.setTimeout(relayout, 160); });
 
@@ -720,6 +753,7 @@ function initStage(): void {
   document.fonts?.load(`${titleStyle.fontWeight} 100px ${titleStyle.fontFamily}`).then(refit, refit);
   document.fonts?.ready.then(refit);
   onScroll();
+  fadeShelf();
   // the inline script in StageHero held the stage dark until now; if it gave up waiting, the finished hero is already
   // on show and stays as it is: an opening that started over what the visitor is reading would be a flash of the wrong state
   if (reducedMotion || root.classList.contains('stage-shown')) render(); else startIntro();
