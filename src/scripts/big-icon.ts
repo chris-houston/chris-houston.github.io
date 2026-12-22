@@ -15,8 +15,8 @@ const EASE = 'cubic-bezier(.22, .9, .24, 1)';
 const GROW = 'cubic-bezier(.42, .08, .14, 1)';
 const GROW_MS = 640;
 const SHRINK_MS = 540;
-/** The headline's two inks: waiting (an app is only pointed at), and lit. As in support.css. */
-const UNLIT = '#a9a6a1', LIT = '#f4f1ec';
+/** The headline's ink while an app is only pointed at. As in support.css. */
+const UNLIT = '#a9a6a1';
 
 /** Runs the big icon. `onChoose` hears of every choice, and whether the visitor made it (or the address did). */
 export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (app: ChosenApp | null, byHand: boolean) => void): void {
@@ -75,13 +75,13 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
   /* ---------- the headline ---------- */
   type Entrance = 'none' | 'stand' | 'light';
   const headline = (app: ChosenApp | null, entrance: Entrance, unlit = false, delay = 90) => {
-    letters.innerHTML = headlineHtml(app?.name ?? 'Support');
+    letters.innerHTML = headlineHtml(app?.name ?? 'Support', app !== null);
     letters.classList.toggle('is-unlit', unlit);
     if (app) section.style.setProperty('--name-rgb', app.rgb);
     else section.style.removeProperty('--name-rgb');
     if (calm.matches || entrance === 'none') return;
     letters.querySelectorAll('i').forEach((letter, index) => {
-      if (entrance === 'light') letter.animate([{ color: UNLIT }, { color: '#fff' }, { color: LIT }], { duration: 380, delay: 80 + index * 22, fill: 'backwards' });
+      if (entrance === 'light') letter.animate([{ color: UNLIT }, { color: '#fff' }, { color: getComputedStyle(letter).color }], { duration: 380, delay: 80 + index * 22, fill: 'backwards' });
       else letter.animate([{ transform: 'rotateX(-88deg)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: delay + index * 22, easing: EASE, fill: 'backwards' });
     });
   };
@@ -127,8 +127,8 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
   };
 
   /* ---------- the one-column page changes shape: every part goes from where it was to where it is now ---------- */
-  const reshape = (change: () => void): Animation[] => {
-    if (calm.matches || !oneColumn.matches) { change(); return []; }
+  const reshape = (change: () => void, moving = true): Animation[] => {
+    if (!moving || calm.matches || !oneColumn.matches) { change(); return []; }
     const parts = [icon, write, floor, reflected];
     const before = parts.map(part => part.getBoundingClientRect());
     change();
@@ -195,7 +195,7 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
       onChoose(app, byHand);
       if (byHand) toTop();
       headline(app, byHand ? (wasNamed ? 'light' : 'stand') : 'none', false, oneColumn.matches ? 360 : 90);
-    });
+    }, byHand);
     run([...grown, ...moves]);
     // on to the message; in one column (or under a finger, whose keyboard would cover the page) only to the row under the icon
     if (byHand) focus(oneColumn.matches || noHover.matches ? backButton : message);
