@@ -1,7 +1,9 @@
 ---
 /**
- * One app, alone under its own light: its name and its phones standing on the floor (three, or as many as it has
- * honest screens for; the centre one always stands on the light). Under the
+ * One app, alone under its own light, composed as the homepage's stage composes it: the copy at the top of the left
+ * column, the name standing on the floor under it, and its phones on the floor beside them (three, or as many as it has
+ * honest screens for: one alone stands a size larger in the middle of the room the name leaves, two stand there as a
+ * pair; the light is on the centre one). Under the
  * floor, with no headings: what it is in a sentence or two with a row of links to help and the
  * policies, every store poster in a row, and a shelf of other apps.
  */
@@ -14,13 +16,15 @@ import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
 import { appPosters } from '../../data/app-previews';
 import { appStage, stageSides, stageSlots } from '../../data/app-stage';
 import { shelves } from '../../data/shelves';
-import { ARROW_LEFT, ARROW_RIGHT, ratingHtml, storeBadgesHtml, titleLines } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, nameLayout, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
 const { app } = Astro.props;
 const stage = appStage[app.slug];
 const slots = stageSlots(stage);
-const lines = titleLines(app);
+// the name as the homepage's stage sets it: its lines, one of the two sizes, and how wide it stands
+const name = nameLayout(app);
+const lines = name.lines;
 const posters = appPosters(app.slug);
 // the tallest poster's height over its width: the row's height is capped by it
 const tallest = Math.max(1, ...posters.map(poster => poster.height / poster.width)).toFixed(3);
@@ -32,11 +36,11 @@ const related = sameShelf.length >= 2 ? sameShelf : others;
 const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category === app.category)!.more : 'More apps';
 ---
 <SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`}>
-  <section class="set app-set" style={`--rgb:${stage.rgb.join(',')}`} aria-labelledby="app-title">
+  <section class="set app-set" data-phones={stageSides(stage)} style={`--rgb:${stage.rgb.join(',')};--name-w:${Math.round(name.width)}`} aria-labelledby="app-title">
     <div class="wrap set-above">
       <div class="set-light" aria-hidden="true"><i class="set-cone"></i><i class="set-halo"></i></div>
       <div class="app-copy">
-        <FloorTitle lines={lines} kind="app" id="app-title" label={app.name} />
+        <FloorTitle lines={lines} kind="app" size={name.size} width={name.width} id="app-title" label={app.name} />
         <p class="app-tagline">{app.tagline}</p>
         <div class="app-get"><Fragment set:html={storeBadgesHtml(app)} /></div>
         {isLlama && <Fragment set:html={ratingHtml()} />}
@@ -47,7 +51,7 @@ const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category ===
     </div>
     <div class="wrap set-below" aria-hidden="true">
       <i class="set-pool"></i>
-      <FloorTitle lines={lines} kind="app" mirror />
+      <FloorTitle lines={lines} kind="app" size={name.size} width={name.width} mirror />
       <div class="app-phones is-mirror" data-phones={stageSides(stage)}>
         {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} decorative />)}
       </div>

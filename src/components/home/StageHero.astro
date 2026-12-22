@@ -13,14 +13,15 @@ import '../../styles/stage.css';
 import Phone from './Phone.astro';
 import { apps } from '../../data/apps';
 import { appStage, stageSides } from '../../data/app-stage';
-import { ARROW_LEFT, ARROW_RIGHT, metaHtml, slabHtml, titleLines } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, metaHtml, nameLayout, slabHtml } from '../../lib/stage-markup';
 const app = apps[0];
 const stage = appStage[app.slug];
-const nameHtml = slabHtml(titleLines(app));
+const name = nameLayout(app);
+const nameHtml = slabHtml(name.lines);
 const rgb = stage.rgb.join(',');
-// The default name as the script fits it with the shipped display face (font size and block
-// height in name units), so the page is laid out correctly before the script runs or without it.
-const ssrFit = { size: 191, height: 278, width: 524 };
+// The default name as the script sizes it with the shipped display face (font size and width in name units), so the
+// page is laid out correctly before the script runs or without it.
+const ssrFit = { size: name.size, width: Math.round(name.width) };
 const nameStyle = `font-size:calc(var(--nu) * ${ssrFit.size});--name-rgb:${rgb}`;
 const floorStyle = `--name-rgb:${rgb};--name-w:${ssrFit.width}`;
 // the phones are painted back to front: left, right, then the centre one on top
@@ -63,7 +64,7 @@ const order = [0, 2, 1] as const;
     </div>
   </div>
 
-  <div class="stage-copy" aria-live="polite" data-copy style={`--name-height:${ssrFit.height}`}>
+  <div class="stage-copy" aria-live="polite" data-copy>
     <div class="stage-meta" style={`--meta-rgb:${rgb}`} set:html={metaHtml(app)}></div>
   </div>
 

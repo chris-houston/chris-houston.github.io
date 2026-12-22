@@ -10,9 +10,9 @@
  */
 import { apps } from '../../data/apps';
 import { appStage, drawsStatus, stageSides, type Rgb } from '../../data/app-stage';
-import { metaHtml, shotHtml } from '../../lib/stage-markup';
+import { metaHtml, nameRise, NAME_SIZES, shotHtml } from '../../lib/stage-markup';
 import { StageName } from './name';
-import { NameFit } from './name-fit';
+import { NameFit, type NameRoom } from './name-fit';
 import { clamp, lerp, SpringSet } from './spring';
 
 const COUNT = apps.length;
@@ -24,6 +24,17 @@ const rgbOf = (index: number): Rgb => appStage[apps[index].slug]?.rgb ?? FALLBAC
 const wrap = (v: number): number => ((v + 1.5) % 3 + 3) % 3 - 1.5;
 const fixed2 = (v: number): string => v.toFixed(2);
 const smooth = (v: number): number => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
+/**
+ * How the phones are composed for an app that has fewer than three. One phone alone stands this much larger, in the
+ * middle of the room between the name and the page's right edge; two stand in the middle of that room as a pair.
+ * In rig units: half the width of the fan of three and of the centre phone, as they are seen at rest.
+ */
+const SOLO_SCALE = 1.12, FAN_HALF = 330, CENTRE_HALF = 134;
+/** The air kept between the name and the nearest phone, and between the copy and the name under it (stage units). */
+const NAME_AIR = 65, COPY_AIR = 28;
+/** Stacked, the name's block is as tall as two lines of the large size (name units; see --name-block in stage.css). */
+const STACKED_BLOCK = nameRise(2) * NAME_SIZES[0];
+const sidesOf = (index: number) => { const entry = appStage[apps[index].slug]; return entry ? stageSides(entry) : 'both'; };
 /** The splash icon's width as a share of the screen's. */
 const SPLASH_ICON = 0.3;
 
@@ -117,23 +128,65 @@ function initStage(): void {
   let screenW = 247, screenH = 538, screenRadius = 33;
   let hoveredPhone = -1, pointerInDock = false, dockX = 0, tipIndex = -1, tipPlaced = false;
   let colourA: number[] = [...rgbOf(0)], colourB: number[] = [...colourA];
-  let unit = 1, rigUnit = 1, iconSize = 56, iconPitch = 76, iconBase: number[] = [];
+  let unit = 1, rigUnit = 1, nameUnit = 1, iconSize = 56, iconPitch = 76, iconBase: number[] = [];
+  let stageWidth = 0, gutter = 0, fanX = 0, floorY = 0, copyTop = 0;
+  const copyHeights = new Map<string, number>();
   let scrolled = 0, heroVisible = true;
-
-  const nameFit = new NameFit(apps, title);
-  let fitSignature = nameFit.fit();
-  const name = new StageName(apps, [title, titleMirror], nameFit, [namePool, nameContact]);
-  const setNameHeight = () => copy.style.setProperty('--name-height', String(Math.round(nameFit.height(apps[current].slug))));
+  // where the phones stand along the floor (px from the fan's own place), and how far a phone alone has stepped up to its larger size
+  const shift = springs.add(0, 92, 0.9), solo = springs.add(0, 100, 0.86);
 
   /* ---------- sizing: the stylesheet lays the board out; these read its units back ---------- */
   function measure(): void {
     unit = parseFloat(getComputedStyle(stage!).fontSize) / 16 || 1;
     rigUnit = rig!.offsetWidth / 800 || unit;
+    nameUnit = parseFloat(getComputedStyle(title!).perspective) / 2000 || unit;
+    stageWidth = stage!.clientWidth; gutter = copy!.offsetLeft; copyTop = copy!.offsetTop;
+    fanX = rig!.offsetLeft + rig!.offsetWidth / 2; floorY = rig!.offsetTop + rig!.offsetHeight;
+    const meta = $('.stage-meta:not(.is-out)', copy!);
+    if (meta) copyHeights.set(apps[current].slug, meta.offsetHeight);
     iconSize = icons[0].offsetWidth || 56 * unit;
     iconBase = icons.map(icon => icon.offsetLeft + iconSize / 2);
     iconPitch = iconBase.length > 1 ? iconBase[1] - iconBase[0] : iconSize * 1.36;
     screenW = phones[1].screen.offsetWidth || 247 * rigUnit; screenH = phones[1].screen.offsetHeight || 538 * rigUnit;
     screenRadius = parseFloat(getComputedStyle(phones[1].screen).borderTopLeftRadius) || screenW * 0.134;
+  }
+
+  /* ---------- the name's room, and where the phones stand beside it ---------- */
+  /** How wide the phones of an app stand, in px: the fan of three, the centre phone and one side, or one phone alone at its larger size. */
+  const groupWidth = (sides: string): number => (sides === 'both' ? FAN_HALF * 2 : sides === 'none' ? CENTRE_HALF * 2 * SOLO_SCALE : FAN_HALF + CENTRE_HALF) * rigUnit;
+  function nameRoom(app: (typeof apps)[number]): NameRoom {
+    const column = stageWidth - gutter * 2;
+    if (compact) return { width: column / nameUnit, height: STACKED_BLOCK, stacked: true };
+    const entry = appStage[app.slug], sides = entry ? stageSides(entry) : 'both', air = NAME_AIR * unit;
+    // beside three phones the name ends short of the left one; beside fewer it shares the column with them, air either side of them
+    const width = sides === 'both' ? fanX - FAN_HALF * rigUnit - air - gutter : column - groupWidth(sides) - air * 2;
+    const copyBottom = copyTop + (copyHeights.get(app.slug) ?? 112 * unit);
+    return { width: width / nameUnit, height: (floorY - copyBottom - COPY_AIR * unit) / nameUnit, stacked: false };
+  }
+  const nameFit = new NameFit(apps, title, nameRoom);
+  measure();
+  let fitSignature = nameFit.fit();
+  const name = new StageName(apps, [title, titleMirror], nameFit, [namePool, nameContact]);
+  /**
+   * Puts the phones where the app on stage wants them: three stand on the fan's own place; one alone stands in the middle
+   * of the room between the name's right edge and the page's, a size up; two stand in the middle of that room as a pair.
+   * They walk there along the floor (`cut`: they are there at once). Stacked, they stay in the middle of the screen.
+   */
+  function compose(cut = false): void {
+    const sides = sidesOf(current);
+    // the middle of the phones that are standing, measured from the centre one
+    const mid = sides === 'right' ? (FAN_HALF - CENTRE_HALF) / 2 * rigUnit : sides === 'left' ? (CENTRE_HALF - FAN_HALF) / 2 * rigUnit : 0;
+    let x = 0, alone = 0;
+    if (compact) x = -mid;
+    else if (sides !== 'both') {
+      x = (gutter + nameFit.width(apps[current].slug) * nameUnit + stageWidth - gutter) / 2 - mid - fanX;
+      alone = sides === 'none' ? 1 : 0;
+    }
+    shift.target = x; solo.target = alone;
+    if (cut) { shift.snap(); solo.snap(); }
+    // the link over the phones goes where they go
+    stage!.style.setProperty('--rig-shift', `${x.toFixed(1)}px`);
+    stage!.style.setProperty('--rig-scale', (1 + (SOLO_SCALE - 1) * alone).toFixed(3));
   }
 
   /* ---------- screens ---------- */
@@ -233,14 +286,16 @@ function initStage(): void {
     meta.style.setProperty('--meta-rgb', rgbOf(index).join(','));
     meta.innerHTML = metaHtml(apps[index]);
     copy!.appendChild(meta);
+    // the name under it is held to the room this copy leaves
+    copyHeights.set(apps[index].slug, meta.offsetHeight);
+    nameFit.place(apps[index]);
   }
   function updateCopy(dir: number): void {
     const app = apps[current];
+    swapMeta(current);
     name.show(current, reducedMotion ? 'cut' : 'swap', dir);
     if (reducedMotion) for (const box of [title!, titleMirror!]) { box.classList.remove('is-cut'); void box.offsetWidth; box.classList.add('is-cut'); }
     title!.setAttribute('aria-label', app.name);
-    setNameHeight();
-    swapMeta(current);
     rigLink!.href = `/apps/${app.slug}/`;
     rigLink!.setAttribute('aria-label', `View app: ${app.name}`);
   }
@@ -273,6 +328,7 @@ function initStage(): void {
     current = i;
     updateShelf();
     updateCopy(dir);
+    compose(reducedMotion);
     setLight(rgbOf(current));
     swingLight(dir);
     preloadNeighbours();
@@ -319,9 +375,16 @@ function initStage(): void {
     }
   }
 
-  let lastCopyOpacity = '';
+  let lastCopyOpacity = '', lastRigShift = '';
   function render(): void {
     const u = unit, ru = rigUnit;
+    // a phone alone comes forward along the eye's own line (the rig's vanishing point is on the floor under it), so it grows standing on the floor
+    const forward = (2600 - 40) * (1 - 1 / (1 + (SOLO_SCALE - 1) * clamp(solo.value, 0, 1.2)));
+    const along = fixed2(shift.value);
+    if (along !== lastRigShift) {
+      lastRigShift = along;
+      rig!.style.transform = `translate3d(${along}px,0,0)`; mirror.style.transform = `translate3d(${along}px,0,0) scaleY(-1)`;
+    }
     const spread = 244 * ru, away = reducedMotion || compact ? 0 : scrolled;
     const dark = 1 - clamp(beam.value, 0, 1);
     phones.forEach(phone => {
@@ -334,7 +397,7 @@ function initStage(): void {
       const h = phone.hover.value * a1 * fanC;
       z += 125 * h; dim *= 1 - 0.92 * h; rotateY *= 1 - 0.22 * h; x += s * 14 * ru * h;
       const tx = lerp(s * 12 * ru * a1, x, fan);
-      const tz = lerp(40 - 80 * a1, z, fan) * ru;
+      const tz = (lerp(40 - 80 * a1, z, fan) + forward) * ru;
       const ty = -6 * ru * h + (1 - phone.rise.value) * 572 * ru;
       const transform = `translate3d(${fixed2(tx)}px,${fixed2(ty)}px,${fixed2(tz)}px) rotateY(${fixed2(rotateY * fan)}deg)`;
       phone.el.style.transform = transform; phone.mirrored.style.transform = transform;
@@ -389,7 +452,8 @@ function initStage(): void {
     const follow = tiltX.value * 3.4 * (1 - away);
     const angleB = follow + swing.value * 15, angleA = follow + (swing.value + swingDir) * 15;
     const reach = 864 * u, radians = Math.PI / 180;
-    const aim = (angle: number) => `rotate(${fixed2(angle)}deg)`, slide = (angle: number) => `translate3d(${fixed2(Math.tan(angle * radians) * reach)}px,0,0)`;
+    // the light stands over the phones wherever they stand
+    const aim = (angle: number) => `translate3d(${along}px,0,0) rotate(${fixed2(angle)}deg)`, slide = (angle: number) => `translate3d(${fixed2(shift.value + Math.tan(angle * radians) * reach)}px,0,0)`;
     lightSets.a.forEach((set, i) => { set.style.opacity = (1 - mixed).toFixed(3); set.style.transform = i ? slide(angleA) : aim(angleA); });
     lightSets.b.forEach((set, i) => { set.style.opacity = mixed.toFixed(3); set.style.transform = i ? slide(angleB) : aim(angleB); });
     lightsEl!.style.opacity = (beamOn * (1 - 0.8 * away)).toFixed(3);
@@ -401,7 +465,7 @@ function initStage(): void {
     contact!.style.opacity = (0.8 * beamOn).toFixed(3);
     // the shadow on the floor lies under the phones that are standing: it reaches out only as far as each side phone has stepped
     const leftOut = phones[0].away ? 0 : clamp(phones[0].fan.value, 0, 1), rightOut = phones[2].away ? 0 : clamp(phones[2].fan.value, 0, 1);
-    contact!.style.transform = `translate3d(${fixed2(tiltX.value * 10 * u + (rightOut - leftOut) * 61.5 * ru)}px,0,0) scaleX(${(0.56 + 0.22 * (leftOut + rightOut)).toFixed(3)})`;
+    contact!.style.transform = `translate3d(${fixed2(shift.value + tiltX.value * 10 * u + (rightOut - leftOut) * 61.5 * ru)}px,0,0) scaleX(${((0.56 + 0.22 * (leftOut + rightOut)) * (1 + (SOLO_SCALE - 1) * solo.value)).toFixed(3)})`;
 
     // the name stands in the centre phone's light: none while its glass is dark, most of it from the splash, all of it once the app is open
     name.light = clamp(phones[1].lit.value, 0, 1) * (0.8 + 0.2 * clamp(phones[1].launch.value, 0, 1)) * (0.5 + 0.5 * flicker);
@@ -616,7 +680,7 @@ function initStage(): void {
     if (reducedMotion) { endIntro(); tiltX.target = 0; tiltY.target = 0; name.finish(); }
     wake();
   });
-  const relayout = () => { compact = compactQuery.matches; measure(); onScroll(); wake(); if (!frameId) render(); };
+  const relayout = () => { compact = compactQuery.matches; measure(); nameFit.layout(); name.refit(); compose(true); onScroll(); wake(); if (!frameId) render(); };
   let resizeTimer = 0;
   window.addEventListener('resize', () => { relayout(); clearTimeout(resizeTimer); resizeTimer = window.setTimeout(relayout, 160); });
 
@@ -638,12 +702,13 @@ function initStage(): void {
 
   /* ---------- go ---------- */
   measure();
-  setNameHeight();
+  nameFit.layout(); name.refit(); compose(true);
   paintSets('a', colourA); paintSets('b', colourB);
   const refit = () => {
+    measure();
     const signature = nameFit.fit();
-    if (signature !== fitSignature) { fitSignature = signature; name.refit(); setNameHeight(); }   // resize only if the font changed its measure
-    measure(); wake();
+    if (signature !== fitSignature) { fitSignature = signature; name.refit(); compose(true); }   // resize only if the font changed its measure
+    wake();
   };
   const titleStyle = getComputedStyle(title);
   document.fonts?.load(`${titleStyle.fontWeight} 100px ${titleStyle.fontFamily}`).then(refit, refit);

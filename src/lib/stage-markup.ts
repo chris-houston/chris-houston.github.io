@@ -4,18 +4,59 @@
  * paths call these functions, so the two can never drift apart.
  */
 import { DAILY_LLAMA_NOTICE, type App } from '../data/apps';
-import { appStage, dailyLlamaRating, drawsStatus, type StageScreen } from '../data/app-stage';
+import { appStage, dailyLlamaRating, drawsStatus, stageSides, type StageScreen } from '../data/app-stage';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, char => ESCAPES[char]);
 
-/** The big name is set on one or two lines; the last word drops to the second line. */
+/** The big name's lines: an app's own breaks (app-stage.ts), or its last word on a line of its own. */
 export function titleLines(app: App): string[] {
   const custom = appStage[app.slug]?.lines;
   if (custom) return [...custom];
   const words = app.name.split(' ');
   if (words.length <= 2) return words;
   return [words.slice(0, -1).join(' '), words[words.length - 1]];
+}
+
+/**
+ * The display face's caps, measured from the shipped font, in ems: [advance, left side bearing, right side bearing].
+ * The server has no font metrics, and the name is laid out the same way on both sides: how wide a line stands, and how
+ * far its first letter's ink sits in from its box (so that every line's ink starts on the copy's left edge).
+ */
+const GLYPHS: Record<string, readonly [number, number, number]> = {
+  A: [.569, .002, .001], B: [.542, .046, .014], C: [.555, .032, .029], D: [.551, .046, .031], E: [.503, .046, .025], F: [.444, .046, .01], G: [.589, .032, .039],
+  H: [.564, .046, .046], I: [.28, .046, .046], J: [.487, .008, .037], K: [.561, .046, -.001], L: [.469, .046, .011], M: [.747, .046, .045], N: [.568, .046, .046],
+  O: [.598, .032, .032], P: [.522, .046, .008], Q: [.598, .032, .03], R: [.551, .046, .005], S: [.509, .028, .019], T: [.514, .016, .016], U: [.555, .042, .041],
+  V: [.535, .002, .003], W: [.772, .002, .002], X: [.544, -.006, -.006], Y: [.528, -.01, -.008], Z: [.514, .016, .018],
+  0: [.479, .03, .029], 1: [.418, .034, .012], 2: [.465, .028, .027], 3: [.476, .022, .028], 4: [.472, .012, .012], 5: [.473, .024, .025], 6: [.48, .03, .026],
+  7: [.439, .012, .011], 8: [.469, .02, .019], 9: [.48, .026, .03], '!': [.277, .044, .045], '’': [.216, .042, .042], "'": [.223, .042, .043], ' ': [.121, 0, 0],
+};
+const glyph = (char: string) => GLYPHS[char.toUpperCase()] ?? [.54, .03, .02];
+export const capAdvance = (char: string): number => glyph(char)[0];
+/** How far a line's first letter's ink sits in from the line's left edge, in ems. */
+export const lineInset = (line: string): number => glyph(Array.from(line)[0] ?? ' ')[1];
+/** The side bearings at the two ends of a line, together: what its ink is narrower than its advance by, in ems. */
+export function lineBearings(line: string): number { const chars = Array.from(line); return lineInset(line) + glyph(chars[chars.length - 1] ?? ' ')[2]; }
+/** A line's width from the first letter's ink to the last letter's, in ems. */
+export const lineInk = (line: string): number => Array.from(line).reduce((sum, char) => sum + capAdvance(char), 0) - lineBearings(line);
+
+/** The display face's cap height, and the distance from one line's feet to the next line's, in ems (slab.css). */
+export const NAME_CAP = 0.69, NAME_PITCH = 0.765;
+/** The height of a name of so many lines, from the feet of the last to the top of the first line's caps, in ems. */
+export const nameRise = (lines: number): number => NAME_CAP + (lines - 1) * NAME_PITCH;
+/**
+ * The name comes in two sizes and no others (font size in design pixels of the 1440-wide board: caps 132 and 101 tall).
+ * A name is the large one when its widest line fits beside its phones, and the small one when it does not.
+ */
+export const NAME_SIZES = [191, 147] as const;
+/** The room a name has beside its phones on the 1440-wide board, by which side phones stand (`data-phones`). */
+export const NAME_ROOM = { both: 602, left: 706, right: 706, none: 849 } as const;
+/** An app's name as it stands on a desktop: its lines, its size, and how wide and tall its ink is (design pixels). */
+export function nameLayout(app: App): { lines: string[]; size: number; width: number; height: number } {
+  const lines = titleLines(app), stage = appStage[app.slug];
+  const widest = Math.max(...lines.map(lineInk)), room = NAME_ROOM[stage ? stageSides(stage) : 'both'];
+  const size = NAME_SIZES[0] * widest <= room ? NAME_SIZES[0] : NAME_SIZES[1];
+  return { lines, size, width: widest * size, height: nameRise(lines.length) * size };
 }
 
 /**
@@ -78,19 +119,17 @@ export function metaHtml(app: App): string {
     (isLlama ? `<div class="meta-row meta-rating" ${row(2)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(3)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
 }
 
-/** The display face's average advances, in ems (the server has no font metrics, and the flank needs only the letter's place to within a few hundredths). */
-export const capAdvance = (char: string): number => (char === ' ' ? 0.2 : /[I1’'!.,]/.test(char) ? 0.3 : /[MW]/.test(char) ? 0.74 : 0.54);
-
-/** One copy of the name with every letter in its own element, carrying how far along the line it stands (`--x`, in ems). */
+/** One copy of the name with every letter in its own element, carrying how far along the line it stands (`--x`, in ems).
+    Each line is drawn in by its first letter's side bearing (`--ox`), so its ink starts exactly at the slab's left edge. */
 function letteredLines(lines: readonly string[]): string {
   return lines.map((line, row) => {
-    let x = 0, out = '';
+    let x = -lineInset(line), out = '';
     for (const char of Array.from(line)) {
-      const advance = capAdvance(char.toUpperCase());
+      const advance = capAdvance(char);
       out += char === ' ' ? ' ' : `<i style="--x:${(x + advance / 2).toFixed(2)}">${escapeHtml(char)}</i>`;
       x += advance;
     }
-    return `<span class="slab-line" style="--up:${lines.length - 1 - row}">${out}</span>`;
+    return `<span class="slab-line" style="--up:${lines.length - 1 - row};--ox:${(-lineInset(line)).toFixed(3)}">${out}</span>`;
   }).join('');
 }
 

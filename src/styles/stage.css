@@ -7,11 +7,13 @@
   --xh: calc(100vh - var(--u) * 900);
   --cx: var(--gutter);                                    /* copy column left edge: the page's gutter, as the header's */
   --cu: max(var(--u), .82px);                             /* the copy's own unit: it stops shrinking before its text is too small to read */
-  --fx: calc(100vw - var(--u) * 440 - var(--xw) * .36);   /* fan centre */
-  --fy: calc(var(--u) * 664 + var(--xh) * .5);            /* floor line */
+  --fx: calc(100vw - var(--u) * 385 - var(--xw) * .36);   /* fan centre: the fan of three ends on the page's right edge */
+  --fy: calc(var(--u) * 684 + var(--xh) * .5);            /* floor line */
   --ny: var(--fy);                                        /* the line the name stands on */
-  /* the phones' own unit: as large as leaves the centre phone (566 units tall on the floor) 40px clear of the header's line */
-  --ru: min(var(--u), calc((var(--fy) - var(--header-h) - 40px) / 566));
+  --cy: calc(var(--header-h) + var(--u) * 56);            /* the copy's top edge: the same place for every app */
+  /* the phones' own unit: as large as leaves a phone standing alone (a size up from the centre one of three, which is
+     566 units tall on the floor: 634) 40px clear of the header's line */
+  --ru: min(var(--u) * .92, calc((var(--fy) - var(--header-h) - 40px) / 634));
   --nu: var(--u);                                         /* the name's own unit */
   --rgb: 26, 169, 238;                                    /* the light on stage; set by the script */
   position: relative; width: 100%; height: 100vh; min-height: 100vh; overflow: hidden; background: var(--c-bg);
@@ -27,23 +29,26 @@
 /* ---------- light ---------- */
 .stage-lights, .stage-pools, .light-set { position: absolute; inset: 0; pointer-events: none; }
 .stage-lights { will-change: opacity, transform; transform-origin: 50% 0; }
-.light-set { will-change: opacity, transform; transform-origin: var(--fx) calc(var(--fy) - var(--u) * 864); }   /* each beam turns about the top of its cone */
+/* the light follows the phones along the floor (scripts/stage slides each set), so a set is wider than the stage by
+   --lw either side and never shows an edge; --lfx is the fan's centre measured in it */
+.light-set { --lw: 34vw; --lfx: calc(var(--fx) + var(--lw)); left: calc(var(--lw) * -1); right: calc(var(--lw) * -1);
+  will-change: opacity, transform; transform-origin: var(--lfx) calc(var(--fy) - var(--u) * 864); }   /* each beam turns about the top of its cone */
 .light-set.b { opacity: 0; }
-.light-cone { position: absolute; left: calc(var(--fx) - var(--u) * 420); top: calc(var(--fy) - var(--u) * 864);
+.light-cone { position: absolute; left: calc(var(--lfx) - var(--u) * 420); top: calc(var(--fy) - var(--u) * 864);
   width: calc(var(--u) * 840); height: calc(var(--u) * 880); filter: blur(calc(var(--u) * 38)); opacity: .5; }
 .light-cone::before { content: ""; position: absolute; inset: 0; clip-path: polygon(45% 0, 55% 0, 94% 100%, 6% 100%);
   background: linear-gradient(180deg, rgba(var(--rgb), .7), rgba(var(--rgb), .22) 50%, rgba(var(--rgb), .36)); }
 .light-halo { position: absolute; inset: 0; background:
-  radial-gradient(calc(var(--u) * 430) calc(var(--u) * 300) at var(--fx) calc(var(--fy) - var(--u) * 294), rgba(var(--rgb), .42), transparent 75%),
-  radial-gradient(calc(var(--u) * 900) calc(var(--u) * 520) at var(--fx) calc(var(--fy) - var(--u) * 244), rgba(var(--rgb), .12), transparent 72%); }
+  radial-gradient(calc(var(--u) * 430) calc(var(--u) * 300) at var(--lfx) calc(var(--fy) - var(--u) * 294), rgba(var(--rgb), .42), transparent 75%),
+  radial-gradient(calc(var(--u) * 900) calc(var(--u) * 520) at var(--lfx) calc(var(--fy) - var(--u) * 244), rgba(var(--rgb), .12), transparent 72%); }
 .stage-floor { position: absolute; left: 0; right: 0; top: var(--fy); bottom: 0; background: linear-gradient(180deg, var(--c-bg-floor), var(--c-bg) 60%); }
 .stage-floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
   background: linear-gradient(90deg, transparent 6%, rgba(255, 255, 255, .07) 30%, rgba(255, 255, 255, .07) 70%, transparent 94%); }
 .stage-pools { top: var(--fy); will-change: opacity; }
 .light-pool { position: absolute; inset: 0; background:
-  radial-gradient(calc(var(--u) * 660) calc(var(--u) * 110) at var(--fx) 0, rgba(var(--rgb), .62), transparent 70%),
-  radial-gradient(calc(var(--u) * 1100) calc(var(--u) * 210) at var(--fx) 0, rgba(var(--rgb), .15), transparent 72%); }
-.light-pool::before { content: ""; position: absolute; left: calc(var(--fx) - var(--u) * 520); width: calc(var(--u) * 1040); top: 0; height: 1px;
+  radial-gradient(calc(var(--u) * 660) calc(var(--u) * 110) at var(--lfx) 0, rgba(var(--rgb), .62), transparent 70%),
+  radial-gradient(calc(var(--u) * 1100) calc(var(--u) * 210) at var(--lfx) 0, rgba(var(--rgb), .15), transparent 72%); }
+.light-pool::before { content: ""; position: absolute; left: calc(var(--lfx) - var(--u) * 520); width: calc(var(--u) * 1040); top: 0; height: 1px;
   background: linear-gradient(90deg, transparent, rgba(var(--rgb), .5) 30%, rgba(var(--rgb), .85) 50%, rgba(var(--rgb), .5) 70%, transparent); }
 .stage-contact { position: absolute; left: calc(var(--fx) - var(--ru) * 280); top: calc(var(--fy) - var(--ru) * 8);
   width: calc(var(--ru) * 560); height: calc(var(--ru) * 20); border-radius: 50%; background: #000; filter: blur(calc(var(--ru) * 10)); opacity: .8; pointer-events: none; z-index: 2; will-change: transform; }
@@ -149,11 +154,11 @@
 /* with reduced motion a new name is a plain cross-fade */
 .stage-title.is-cut { animation: stage-fade-in .2s linear both; }
 
-/* ---------- copy: sits on top of the name ---------- */
+/* ---------- copy: at the top of the left column, the same place for every app; only the name under it changes, and
+   the stage between them is left empty (scripts/stage keeps a tall name clear of it) ---------- */
 /* its column ends short of the left phone (372 phone units from the fan's centre), so a long tagline wraps rather than running under it */
-.stage-copy { --u: var(--cu); position: absolute; left: var(--cx); top: var(--ny); width: min(calc(var(--u) * 540), calc(var(--fx) - var(--ru) * 372 - var(--cx))); height: 0; z-index: 6;
-  transform: translateY(calc(var(--nu) * -1 * (var(--name-height, 264) + 30))); transition: transform .6s var(--ease-out); }
-.stage-meta { position: absolute; left: 0; bottom: 0; width: 100%; user-select: text; -webkit-user-select: text; }
+.stage-copy { --u: var(--cu); position: absolute; left: var(--cx); top: var(--cy); width: min(calc(var(--u) * 540), calc(var(--fx) - var(--ru) * 372 - var(--cx))); height: 0; z-index: 6; }
+.stage-meta { position: absolute; left: 0; top: 0; width: 100%; user-select: text; -webkit-user-select: text; }
 .meta-tag { max-width: calc(var(--u) * 520); font-size: calc(var(--u) * 28); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; color: var(--c-ink); text-wrap: balance; }
 .meta-cta { margin-top: calc(var(--u) * 22); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 14) calc(var(--u) * 10); }
 .store-badge { display: flex; align-items: center; gap: calc(var(--u) * 9); height: calc(var(--u) * 48); padding: 0 calc(var(--u) * 15) 0 calc(var(--u) * 12); border-radius: calc(var(--u) * 10);
@@ -184,7 +189,9 @@
 @keyframes meta-row-in { from { opacity: 0; transform: translateY(calc(var(--u) * 22)); clip-path: inset(0 -200px 100% -200px); } 55% { opacity: 1; } to { clip-path: inset(-70px -200px -70px -200px); } }
 @keyframes meta-out { to { opacity: 0; transform: translateY(calc(var(--u) * -8)); } }
 /* ---------- the phones are one link to the app's page: it lies over them ---------- */
-.rig-link { position: absolute; left: calc(var(--fx) - var(--ru) * 366); top: calc(var(--fy) - var(--ru) * 566); width: calc(var(--ru) * 732); height: calc(var(--ru) * 566); z-index: 5; border-radius: calc(var(--ru) * 40); -webkit-tap-highlight-color: transparent; }
+.rig-link { position: absolute; left: calc(var(--fx) - var(--ru) * 366); top: calc(var(--fy) - var(--ru) * 566); width: calc(var(--ru) * 732); height: calc(var(--ru) * 566); z-index: 5; border-radius: calc(var(--ru) * 40); -webkit-tap-highlight-color: transparent;
+  /* it goes where scripts/stage stands the phones, and is as much larger as a phone standing alone */
+  transform: translateX(var(--rig-shift, 0px)) scale(var(--rig-scale, 1)); transform-origin: 50% 100%; }
 /* with a side phone away, the link ends at the centre phone on that side */
 .stage[data-phones="none"] .rig-link, .stage[data-phones="right"] .rig-link { left: calc(var(--fx) - var(--ru) * 150); width: calc(var(--ru) * 516); }
 .stage[data-phones="none"] .rig-link, .stage[data-phones="left"] .rig-link { width: calc(var(--ru) * 516); }
@@ -192,7 +199,7 @@
 .stage.is-scrolled .rig-link { pointer-events: none; }
 
 /* ---------- the dock: every app's icon standing on the floor ---------- */
-.dock { position: absolute; left: 0; right: 0; top: calc(var(--fy) + var(--u) * 96); height: calc(var(--u) * 56); z-index: 8; }
+.dock { position: absolute; left: 0; right: 0; top: calc(var(--fy) + var(--u) * 80); height: calc(var(--u) * 56); z-index: 8; }
 .dock-shelf { position: absolute; left: 50%; bottom: 0; display: flex; gap: calc(var(--u) * 18); transform: translateX(-50%); }
 .dock-icon { position: relative; display: block; flex: none; width: calc(var(--u) * 56); height: calc(var(--u) * 56); transform-origin: 50% 100%; will-change: transform; border-radius: var(--radius-icon); }
 .dock-icon-art { display: block; width: 100%; height: 100%; border-radius: var(--radius-icon); overflow: hidden; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .18); transition: box-shadow .4s ease; will-change: opacity; }
@@ -233,16 +240,22 @@
 
 /* ---------- under 900px wide the hero stacks: copy, the name, the phones, then the shelf.
    Still one board, drawn 390 wide and as tall as it needs, so the page scrolls through it. Its unit
-   stops growing at 1.4px, so on a tablet it is the phone's layout a size up, never a scaled-down desktop. ---------- */
+   stops growing at 1.4px, so on a tablet it is the phone's layout a size up, never a scaled-down desktop.
+   Every app is laid out on the same lines: the copy starts under the header and has the room of the longest one
+   (Daily Llama's, with its rating and notice); the name has a block two lines of its large size tall and stands on the
+   line at the bottom of it; the phones and the shelf follow. Nothing but the name's own letters moves between apps,
+   and on a 390 x 844 screen the shelf's icons end the first view. ---------- */
 @media (max-width: 900px) {
   .stage {
     --u: min(calc(100vw / 390), 1.4px);
     --cu: var(--u);
-    --ru: calc(var(--u) * .47);
+    --ru: calc(var(--u) * .41);
     --nu: calc(var(--u) * .63);
     --fx: 50vw;
-    --ny: calc(var(--header-h) + var(--u) * 430);
-    --fy: calc(var(--ny) + var(--u) * 292);
+    --cy: calc(var(--header-h) + var(--u) * 18);
+    --name-block: calc(var(--nu) * 278);
+    --ny: calc(var(--cy) + var(--u) * 238 + var(--name-block));
+    --fy: calc(var(--ny) + var(--u) * 250);
     height: calc(var(--fy) + var(--u) * 150); min-height: 0;
   }
   /* stacked, the name runs the width of the screen and is looked at from straight in front, with the phones' light
@@ -260,7 +273,7 @@
   .stage .btn { --btn-h: calc(var(--u) * 44); }
   .meta-rating { margin-top: calc(var(--u) * 12); }
   .meta-fine { max-width: none; }
-  .dock { top: calc(var(--fy) + var(--u) * 34); height: calc(var(--u) * 52); }
+  .dock { top: calc(var(--fy) + var(--u) * 28); height: calc(var(--u) * 52); }
   .dock-shelf { left: 0; right: 0; bottom: calc(var(--u) * -44); transform: none; gap: calc(var(--u) * 14); padding: calc(var(--u) * 26) var(--cx) calc(var(--u) * 44);
     overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
     /* the row runs off both edges of the screen: it fades out there rather than stopping mid-icon */
@@ -277,7 +290,7 @@
   .phone-splash, .phone-launch { display: none; }
   .stage-meta.is-in .meta-row { animation: stage-fade-in .2s linear both; animation-delay: 0ms; }
   .stage-meta.is-out { animation: stage-fade-out .12s linear both; animation-delay: 0ms; }
-  .stage-copy, .store-badge, .stage .dock-keys button { transition-duration: .01s; }
+  .store-badge, .stage .dock-keys button { transition-duration: .01s; }
   @keyframes stage-fade-in { from { opacity: 0; } }
   @keyframes stage-fade-out { to { opacity: 0; } }
 }

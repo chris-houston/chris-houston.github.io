@@ -39,7 +39,7 @@ export type StageScreen = {
 export type AppStage = {
   /** Stage light colour, sampled from the app's icon or artwork. */
   rgb: Rgb;
-  /** Line breaks for the big name, when the default split reads badly. */
+  /** Line breaks for the big name, when one word to a line reads badly or does not fit beside the phones. */
   lines?: readonly string[];
   /** [left, centre, right]. Every app has the centre screen; a side it has no honest screen for is `null`. */
   screens: readonly [StageScreen | null, StageScreen, StageScreen | null];
@@ -65,7 +65,7 @@ export const appStage: Record<string, AppStage> = {
     ],
   },
   'unblock-me-colors': {
-    rgb: [168, 85, 255], lines: ['Unblock Me', 'Colors'],
+    rgb: [168, 85, 255], lines: ['Unblock', 'Me', 'Colors'],
     screens: [
       screen('unblock-me-colors', 1, 'Level 1', 'own', 'light'),
       screen('unblock-me-colors', 2, 'Level 2993', 'own', 'light'),
@@ -96,8 +96,9 @@ export const appStage: Record<string, AppStage> = {
     rgb: [64, 200, 90],
     screens: [null, screen('elementals-alchemy', 2, 'Title artwork', 'none'), null],
   },
+  // one line: on two, "Em" stands alone with a hole beside it
   'stack-em': {
-    rgb: [96, 120, 255],
+    rgb: [96, 120, 255], lines: ['Stack Em'],
     screens: [
       screen('stack-em', 1, 'A short tower', 'own'),
       screen('stack-em', 2, 'Start screen', 'own'),

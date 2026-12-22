@@ -63,12 +63,20 @@
 .page-set .floor-title.is-mirror { --fade: calc(var(--u) * 50); }
 .page-body { padding-top: var(--space-inner); }
 
-/* ---------- an app's page ---------- */
-.app-set { --floor: calc(var(--g) * 632); --lx: calc(100% - var(--g) * 320); }
-.app-set .set-above { justify-content: space-between; }
-.app-set .floor-title { font-size: calc(var(--g) * var(--size)); }
-.app-copy { display: flex; flex-direction: column; align-items: flex-start; width: calc(var(--g) * 600); position: relative; z-index: 3; }
-.app-copy .floor-title { order: 9; margin-top: calc(var(--u) * 34); }
+/* ---------- an app's page: the homepage's stage for one app. The copy is at the top of the left column, the same
+   distance under the header for every app; the name stands on the floor under it, in one of the homepage's two sizes;
+   the phones stand on the floor to the right. --shift is how far they stand from the column's right edge, where three
+   end: one alone (a size larger, and the floor is low enough to leave it 40px clear of the header's line) stands in the
+   middle of the room between the name (--name-w wide) and the column's right edge, and two stand there as a pair. ---------- */
+.app-set { --floor: max(calc(var(--g) * 684), calc(var(--header-h) + 40px + var(--g) * 557)); --shift: 0px; --lx: calc(100% - var(--g) * 290 + var(--shift)); }
+.app-set[data-phones="none"] { --shift: calc(var(--g) * (var(--name-w) / 2 - 334)); }
+.app-set[data-phones="right"] { --shift: calc(var(--g) * (var(--name-w) / 2 - 420)); }
+.app-set[data-phones="left"] { --shift: calc(var(--g) * (var(--name-w) / 2 - 248)); }
+.app-set .set-above { justify-content: space-between; padding-top: calc(var(--header-h) + var(--u) * 56); }
+/* each line of the name is drawn in to its own ink (slab.css), so the heading needs no nudge of its own */
+.app-set .floor-title { margin-left: 0; font-size: calc(var(--g) * var(--size)); }
+.app-copy { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; width: calc(var(--g) * 600); position: relative; z-index: 3; }
+.app-copy .floor-title { order: 9; margin-top: auto; padding-top: calc(var(--u) * 34); }
 /* the name is the homepage's slab (slab.css): its lit wall is drawn toward the middle of the column, the eye level with
    the floor; it is lit from the phones' side, with its light on the floor in front of it and its contact shadow under
    its feet. When it is stood up on load it turns about its foot, looked at from straight in front of it (--mid: half its width) */
@@ -85,18 +93,19 @@
 .app-get { margin-top: calc(var(--u) * 22); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 10) calc(var(--u) * 12); }
 .app-copy .rating { margin-top: calc(var(--u) * 16); }
 /* the app's phones standing in a row: the middle one forward on the light, the others (both, the right one alone, or none:
-   `data-phones`) a step behind it in its shadow. The row keeps its width, so the middle phone never leaves the light. */
-.app-phones { --ru: var(--g); position: relative; flex: none; width: calc(var(--ru) * 640); height: calc(var(--ru) * 500); z-index: 2; }
+   `data-phones`) a step behind it in its shadow. The row is as wide as three and is moved as a whole (--shift), the light with it. */
+.app-phones { --ru: var(--g); position: relative; left: var(--shift); flex: none; width: calc(var(--ru) * 580); height: calc(var(--ru) * 500); z-index: 2; }
 .app-phones .phone { --w: calc(var(--ru) * 236); pointer-events: none; }
 .app-phones .s1 { z-index: 2; }
-.app-phones .s0, .app-phones .s2 { --w: calc(var(--ru) * 204); }
-.app-phones .s0 { transform: translateX(calc(var(--ru) * -208)); }
-.app-phones .s2 { transform: translateX(calc(var(--ru) * 208)); }
+.app-phones[data-phones="none"] .s1 { --w: calc(var(--ru) * 264); }
+.app-phones .s0, .app-phones .s2 { --w: calc(var(--ru) * 194); }
+.app-phones .s0 { transform: translateX(calc(var(--ru) * -193)); }
+.app-phones .s2 { transform: translateX(calc(var(--ru) * 193)); }
 .app-phones .s0 .phone-dim { --dim-from: 90deg; opacity: .2; }
 .app-phones .s2 .phone-dim { --dim-from: 270deg; opacity: .2; }
 .app-phones .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), 0 0 calc(var(--ru) * 60) rgba(0, 0, 0, .5); }
 .app-phones::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: calc(var(--ru) * -10); height: calc(var(--ru) * 20); border-radius: 50%; background: #000; filter: blur(calc(var(--ru) * 10)); opacity: .8; z-index: 3; }
-.app-phones.is-mirror { position: absolute; right: 0; bottom: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; filter: blur(calc(var(--ru) * 1.6)) saturate(.9); opacity: .42;
+.app-phones.is-mirror { position: absolute; left: auto; right: calc(var(--shift) * -1); bottom: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; filter: blur(calc(var(--ru) * 1.6)) saturate(.9); opacity: .42;
   -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 8%, transparent 22%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .3) 8%, transparent 22%); }
 .app-phones.is-mirror::after { display: none; }
 /* the shadow on the floor reaches only as far as the phones do */
@@ -253,13 +262,19 @@
   .is-page main { --u: 1px; --g: 1px; --space-section: 64px; --space-inner: 28px; }
   .set-above { padding-top: 104px; min-height: 0; }
   .set-below { min-height: 44px; }
-  .floor-title, .app-set .floor-title { font-size: calc(var(--size-narrow) * 1px); }
+  .floor-title { font-size: calc(var(--size-narrow) * 1px); }
+  /* an app's name is sized for a 350px column and shrinks with a narrower one */
+  .app-set .floor-title { font-size: calc(var(--size-narrow) * min(1px, (100vw - 40px) / 350)); }
   .page-set .floor-title.is-mirror { --fade: 40px; }
-  .app-set { --lx: 50%; }
-  .app-set .set-above { display: block; }
+  /* one phone alone is the size of the others here and stands in the middle; two stand in the middle as a pair */
+  .app-set, .app-set[data-phones="none"] { --shift: 0px; --lx: calc(50% + var(--shift)); }
+  .app-set[data-phones="right"] { --shift: -48px; }
+  .app-set[data-phones="left"] { --shift: 48px; }
+  .app-phones[data-phones="none"] .s1 { --w: calc(var(--ru) * 236); }
+  .app-set .set-above { display: block; padding-top: calc(var(--header-h) + 18px); }
   .app-copy { width: auto; }
   .app-tagline { font-size: 25px; }
-  .app-copy .floor-title { margin-top: 30px; }
+  .app-copy .floor-title { margin-top: 30px; padding-top: 0; }
   /* in one column the name is looked at from straight in front: no wall shows, and the face falls off toward its top */
   .app-set .floor-title { transform-origin: calc(var(--mid-narrow, 150) * 1px) 100%; }
   .app-set .slab { --slab-k: 0; --slab-fall: 180deg; }

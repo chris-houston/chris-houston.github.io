@@ -11,6 +11,7 @@
 .slab { --name-rgb: var(--rgb); --slab-k: .0105; --slab-vp: 50vw; --slab-fall: 90deg; position: relative; display: block; white-space: nowrap; }
 .slab i { font-style: normal; }
 .slab-dark, .slab-lit, .slab-edge, .slab-face, .slab-line { display: block; }
+.slab-line { margin-left: calc(var(--ox, 0) * 1em); }   /* each line's ink starts on the slab's left edge, whatever its first letter's side bearing */
 .slab-line + .slab-line { margin-top: .097em; }
 .slab-dark, .slab-edge { position: relative; }
 .slab-lit, .slab-face { position: absolute; left: 0; top: 0; }
