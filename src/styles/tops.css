@@ -34,21 +34,21 @@
 .rank .phone, .rank-face { transform-origin: 50% 100%; transform: perspective(calc(var(--pw) * 9)) rotateY(var(--turn)); pointer-events: none; will-change: transform; transition: transform var(--hand) var(--glide); }
 .rank .phone { --w: var(--pw); --rgb: var(--c); }
 /* asleep: the glass is dark, and each phone throws its shadow on the one behind it */
-.rank .phone-off { opacity: 1; background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .5)), linear-gradient(262deg, #3a3835, #1d1c1a 22%, #0e0e0d 58%); transition: opacity var(--hand) var(--glide); }
+.rank .phone-off { opacity: 1; background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .5)), linear-gradient(262deg, #3a3835, #1d1c1a 22%, #0e0e0d 58%); transition: opacity calc(var(--hand) * .55) ease-out; }
 .rank .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .22), calc(var(--pw) * .05) 0 calc(var(--pw) * .14) rgba(0, 0, 0, .5); }
 .rank .phone-dim { display: none; }
 /* asleep, every phone shows its island (awake, a screen that brings its own hides the drawn one) */
 .rank-slot:not(.is-lit) .phone-screen.has-own-status .phone-island { display: block; }
 /* and its app: the icon on the glass, dim, with a little of the app's colour behind it (the stage's splash, at rest) */
 .rank-face { position: absolute; inset: 0; }
-.rank-glass { position: absolute; inset: calc(var(--pw) * .0325); border-radius: calc(var(--pw) * .1255); overflow: hidden; background: radial-gradient(72% 36% at 50% 50%, rgba(var(--c), .2), transparent 72%); transition: opacity var(--hand) var(--glide); }
+.rank-glass { position: absolute; inset: calc(var(--pw) * .0325); border-radius: calc(var(--pw) * .1255); overflow: hidden; background: radial-gradient(72% 36% at 50% 50%, rgba(var(--c), .2), transparent 72%); transition: opacity calc(var(--hand) * .5) ease calc(var(--hand) * .4); }
 .rank-icon { position: absolute; left: 50%; top: 50%; width: 36%; height: auto; aspect-ratio: 1; margin: -18% 0 0 -18%; max-width: none; border-radius: var(--radius-icon); opacity: .62; filter: saturate(.8) brightness(.82); transition: transform var(--hand) var(--glide); }
 /* awake */
 .rank-slot.is-lit { z-index: 30; transition: transform var(--hand) var(--glide), z-index 0s, opacity .3s ease; }
 .rank-slot.is-lit .phone, .rank-slot.is-lit .rank-face { transform: perspective(calc(var(--pw) * 9)) rotateY(0deg) scale(var(--wake)); }
-.rank-slot.is-lit .phone-off { opacity: 0; }
+.rank-slot.is-lit .phone-off { opacity: 0; transition: opacity var(--hand) var(--glide); }
 /* the screen opens out of the icon */
-.rank-slot.is-lit .rank-glass { opacity: 0; }
+.rank-slot.is-lit .rank-glass { opacity: 0; transition: opacity calc(var(--hand) * .5) ease; }
 .rank-slot.is-lit .rank-icon { transform: scale(1.8); }
 /* its name, under the floor line: with the phone, the link to its page. The first app's name starts at its phone's
    left edge and the last one's ends at its phone's right edge, so no name leaves the row. */
@@ -56,7 +56,7 @@
   font-family: var(--font-body); font-size: max(15px, calc(var(--u) * 16)); line-height: 1.3; font-weight: 600; letter-spacing: -.018em; color: var(--c-ink); text-shadow: 0 0 8px rgba(0, 0, 0, .8), 0 1px 2px rgba(0, 0, 0, .6);
   opacity: 0; visibility: hidden; transition: opacity .16s ease, visibility 0s .16s; }
 .rank-name::after { content: ""; display: inline-block; width: .4em; height: .4em; margin: 0 0 .08em .5em; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); opacity: .7; transition: transform .2s var(--ease-out), opacity .2s ease; }
-.rank-slot.is-lit .rank-name { opacity: 1; visibility: visible; transition: opacity .3s ease .22s, visibility 0s .22s; }
+.rank-slot.is-lit .rank-name { opacity: 1; visibility: visible; transition: opacity .3s ease .1s, visibility 0s .1s; }
 @media (hover: hover) { a.rank-slot.is-lit:hover .rank-name::after { transform: translateX(.22em) rotate(45deg); opacity: 1; } }
 /* its colour: light behind it, and a pool on the floor under it. The floor is dark everywhere else, and
    neither reaches as far as the page's title from any place in the rank. */

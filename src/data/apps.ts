@@ -46,7 +46,7 @@ export const apps: App[] = [
   },
   {
     slug: 'idle-hobo', name: 'Idle Hobo', category: 'Games',
-    tagline: 'From cardboard box to street legend',
+    tagline: 'From cardboard box to richest hobo',
     description: 'Earn cash from idle jobs, collect and upgrade gear and take on turn-based boss battles. The bosses get tougher.',
     icon: '/images/idle-hobo.png', color: '#d9eaf5',
     stores: { ios: 'https://apps.apple.com/us/app/idle-hobo-street-legend/id6778127503', android: 'https://play.google.com/store/apps/details?id=com.chrishouston.idlehobo' },
@@ -69,7 +69,7 @@ export const apps: App[] = [
   },
   {
     slug: 'stack-em', name: 'Stack Em', category: 'Games',
-    tagline: 'Stack it high before it all falls down',
+    tagline: 'Stack it high before it falls',
     description: 'Drag each block into position and let it drop. Aim for perfect placements and try to beat your high score.',
     icon: '/images/stack-em.png', color: '#e2e1f4',
     stores: { ios: 'https://apps.apple.com/us/app/stack-em-tower/id6761726968', android: 'https://play.google.com/store/apps/details?id=com.chrishouston.stackem' },
@@ -93,7 +93,7 @@ export const apps: App[] = [
   },
   {
     slug: 'jokes', name: 'Jokes!', category: 'Apps',
-    tagline: 'A joke for every occasion',
+    tagline: 'Dad jokes, knock knocks and more',
     description: 'Browse by category, save your favorites and share them. You can submit your own too.',
     icon: '/images/jokes.png', color: '#f4e7bc',
     stores: { android: 'https://play.google.com/store/apps/details?id=com.chrishouston.jokes' },
