@@ -8,7 +8,7 @@ import { titleLines } from '../../lib/stage-markup';
 /** Name units: the block the name must fit, the cap height for one and two lines, and the gap between two lines (in ems). */
 const NAME_WIDTH = 556, CAP_ONE_LINE = 236, CAP_TWO_LINES = 132, LINE_GAP = 0.075;
 
-type Fit = { size: number; height: number };
+type Fit = { size: number; height: number; width: number };
 
 export class NameFit {
   private readonly ctx = document.createElement('canvas').getContext('2d');
@@ -33,13 +33,15 @@ export class NameFit {
       const lines = titleLines(app);
       const widest = Math.max(1, ...lines.map(line => ctx.measureText(line.toUpperCase()).width));
       const size = Math.floor(Math.min((lines.length === 1 ? CAP_ONE_LINE : CAP_TWO_LINES) / this.cap, (100 * NAME_WIDTH) / widest));
-      this.fits.set(app.slug, { size, height: lines.length * this.cap * size + (lines.length - 1) * LINE_GAP * size });
+      this.fits.set(app.slug, { size, height: lines.length * this.cap * size + (lines.length - 1) * LINE_GAP * size, width: (widest * size) / 100 });
     }
     return `${this.cap.toFixed(3)}/${this.apps.map(app => this.fits.get(app.slug)?.size).join(',')}`;
   }
 
   /** Height of the name in name units. */
   height(slug: string): number { return this.fits.get(slug)?.height ?? 264; }
+  /** Width of the name's widest line in name units. */
+  width(slug: string): number { return this.fits.get(slug)?.width ?? 520; }
   /** Font size of the name in name units. */
   size(slug: string): number { return this.fits.get(slug)?.size ?? 191; }
 }

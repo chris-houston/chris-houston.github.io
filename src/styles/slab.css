@@ -1,0 +1,35 @@
+/* An app's name as a slab of type standing on a floor (markup: slabHtml in lib/stage-markup.ts). Used by the homepage's
+   stage and by an app's page; each gives it a font size, the app's light (--name-rgb) and where it is looked at from
+   (--slab-vp: how far the vanishing point is from the slab's left edge; the eye is level with the floor).
+
+   One logic for its depth and its light. The body has a little thickness, and every letter shows the wall of it that
+   faces the vanishing point, wider the further the letter stands from that point, as perspective has it: that wall is
+   drawn, with the letter's own shape, toward the vanishing point (--slab-k is the thickness over the viewing distance).
+   The light is the phones', which stand on that side: so the walls we see are the lit ones, in the app's colour, and
+   the face is warm white where the light arrives and falls off away from it. There are two drawings of the same body,
+   one unlit and one lit over it; only the lit one's opacity ever changes, so light costs no repaint. */
+.slab { --name-rgb: var(--rgb); --slab-k: .0105; --slab-vp: 50vw; --slab-fall: 90deg; position: relative; display: block; white-space: nowrap; }
+.slab i { font-style: normal; }
+.slab-dark, .slab-lit, .slab-edge, .slab-face, .slab-line { display: block; }
+.slab-line + .slab-line { margin-top: .097em; }
+.slab-dark, .slab-edge { position: relative; }
+.slab-lit, .slab-face { position: absolute; left: 0; top: 0; }
+.slab-lit { will-change: opacity; }
+/* the wall: six steps of the letter's shape toward the vanishing point, closer together than a pixel. The two against
+   the face are its lit corner, the last one the far edge. A letter on an upper line also shows a sliver of its
+   underside, the eye being below it. */
+.slab-edge { color: var(--edge); }
+.slab-edge i { --dx: calc((var(--slab-vp) - var(--x) * 1em) * var(--slab-k) / 6); --dy: calc(var(--up, 0) * .765em * var(--slab-k) / 6);
+  text-shadow: var(--dx) var(--dy) 0 var(--edge-near, var(--edge)), calc(var(--dx) * 2) calc(var(--dy) * 2) 0 var(--edge-near, var(--edge)), calc(var(--dx) * 3) calc(var(--dy) * 3) 0 var(--edge),
+    calc(var(--dx) * 4) calc(var(--dy) * 4) 0 var(--edge), calc(var(--dx) * 5) calc(var(--dy) * 5) 0 var(--edge), calc(var(--dx) * 6) calc(var(--dy) * 6) 0 var(--edge-back, var(--edge)); }
+/* unlit: a body a shade above the room's black; its wall takes a trace of the app's colour from the dark glass beside it */
+.slab-dark { --edge: rgb(var(--name-rgb)); --edge: color-mix(in srgb, rgb(var(--name-rgb)) 38%, #12110f); --edge-back: color-mix(in srgb, rgb(var(--name-rgb)) 24%, #100f0d); }
+.slab-dark .slab-face { color: #1c1b19; }
+/* lit: the wall is the app's light itself; the face is the display white, a breath of that colour in it, falling off away from the light */
+.slab-lit { --edge: rgb(var(--name-rgb)); --edge-near: color-mix(in srgb, rgb(var(--name-rgb)) 58%, #fff); --edge-back: color-mix(in srgb, rgb(var(--name-rgb)) 62%, #0b0a09); }
+.slab-lit .slab-face { color: var(--c-ink-display); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  /* (the padding only gives the gradient room for the parts of the caps that overhang the tight line box) */
+  .slab-lit .slab-face { left: -.06em; top: -.1em; padding: .1em .06em; color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(var(--slab-fall), color-mix(in srgb, color-mix(in srgb, var(--c-ink-display) 90%, rgb(var(--name-rgb))) 85%, #0b0a09), color-mix(in srgb, var(--c-ink-display) 97%, rgb(var(--name-rgb))) 78%); }
+}

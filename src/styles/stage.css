@@ -47,10 +47,6 @@
   background: linear-gradient(90deg, transparent, rgba(var(--rgb), .5) 30%, rgba(var(--rgb), .85) 50%, rgba(var(--rgb), .5) 70%, transparent); }
 .stage-contact { position: absolute; left: calc(var(--fx) - var(--ru) * 280); top: calc(var(--fy) - var(--ru) * 8);
   width: calc(var(--ru) * 560); height: calc(var(--ru) * 20); border-radius: 50%; background: #000; filter: blur(calc(var(--ru) * 10)); opacity: .8; pointer-events: none; z-index: 2; will-change: transform; }
-/* the chosen icon in flight from the shelf to the centre phone */
-.stage-flyer { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; z-index: 9; pointer-events: none; opacity: 0; will-change: transform, opacity; border-radius: var(--radius-icon);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .28), 0 0 44px rgba(var(--c, var(--rgb)), .75), 0 22px 40px -10px rgba(0, 0, 0, .7); }
-.stage-flyer img { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .stage-grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .028; pointer-events: none; z-index: 50; }
 
 /* ---------- the fan of phones ---------- */
@@ -126,30 +122,31 @@
 .stage.is-fading .rig { animation: stage-rig-fade .24s ease-out; }
 @keyframes stage-rig-fade { from { opacity: 0; } }
 
-/* ---------- the app's name: one thick slab standing on the floor beside the phones (markup: slabHtml).
-   Its box is the stage down to the floor line and looks from where the phones are looked at from: level with the
-   floor, in front of the fan's centre. The planes behind the face recede toward that point, which is all that draws
-   the slab's flanks; scripts/stage/name tips the whole body about its foot. The line box is exactly the face's
-   ascent above the baseline, so the letters' feet are the bottom edge of the slab. ---------- */
+/* ---------- the app's name: one slab of type standing on the floor beside the phones (markup: slabHtml; drawing: slab.css).
+   Its box is the stage down to the floor line, with the eye level with the floor: scripts/stage/name turns the body
+   about its foot in that perspective. The turn is looked at from straight in front of the name (--name-mid: half its
+   width, in name units), so a leaning name narrows or widens toward its top evenly on both sides (seen from the side
+   it would only slant, like italics); at rest slab.css draws its lit wall toward the middle of the house. The line box is exactly the face's ascent above the baseline, so the letters' feet are the bottom
+   edge of the slab and the line it turns about. ---------- */
 .stage-title { position: absolute; left: 0; top: 0; width: 100%; height: var(--ny); z-index: 2; pointer-events: none; margin: 0;
-  perspective: calc(var(--nu) * 2600); perspective-origin: var(--fx) 100%;
+  perspective: calc(var(--nu) * 2000); perspective-origin: calc(var(--cx) + var(--nu) * var(--name-mid, 262)) 100%;
   font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: 0; line-height: .668; white-space: nowrap; text-transform: uppercase; }
-.slab { --name-rgb: var(--rgb); position: absolute; left: var(--cx); bottom: 0; display: block; font-size: calc(var(--nu) * 191);
-  transform-style: preserve-3d; transform-origin: 50% 100%; will-change: transform; }
-.slab > span { display: block; }
-.slab-line { display: block; }
-.slab-line + .slab-line { margin-top: .097em; }
-.slab-face { position: relative; color: var(--c-ink-display); }
-/* the flanks take the app's light, and less of it the further back they are */
-.slab-side { position: absolute; left: 0; top: 0; transform: translateZ(calc(var(--nu) * var(--k) * -4)); color: rgb(var(--name-rgb));
-  color: color-mix(in srgb, rgb(var(--name-rgb)) calc(60% - var(--k) * 2.8%), #0b0a09); }
-/* the face out of the light: the same letters in the stage's black, a hair in front of it */
-.slab-shade { position: absolute; left: 0; top: 0; transform: translateZ(.5px); color: var(--c-bg); opacity: 0; will-change: opacity; }
-.stage-title.is-mirror { z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .3;
-  -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--u) * 46), transparent calc(var(--u) * 120)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--u) * 46), transparent calc(var(--u) * 120)); }
-/* the floor shows the face and the nearest of the flank; the rest would only cost memory */
-.stage-title.is-mirror .slab-shade, .stage-title.is-mirror .slab-side:nth-child(-n+9) { display: none; }
-/* with reduced motion a new name is a plain cut */
+.stage-title .slab { --slab-vp: calc(50vw - max(20px, (100vw - var(--page-u) * 1248) / 2)); position: absolute; left: var(--cx); bottom: 0; font-size: calc(var(--nu) * 191);
+  transform-origin: 50% 100%; will-change: transform; }
+/* the floor shows a third of a cap of the lit name and lets go of it fast; it never reaches the shelf or the phones */
+.stage-title.is-mirror { z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .4;
+  -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .4) calc(var(--nu) * 14), transparent calc(var(--nu) * 44)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .4) calc(var(--nu) * 14), transparent calc(var(--nu) * 44)); }
+.stage-title.is-mirror .slab-dark { visibility: hidden; }
+/* what the name puts on the floor: the light its lit face sends down in front of it, in the app's colour, and under
+   its feet the short soft shadow of a body standing there. scripts/stage/name fades both with the name's light. */
+.stage-name-pool, .stage-name-contact { --name-rgb: var(--rgb); position: absolute; z-index: 1; pointer-events: none; will-change: opacity; }
+.stage-name-pool { left: calc(var(--cx) - var(--nu) * 90); top: var(--ny); width: calc(var(--nu) * (var(--name-w, 524) + 180)); height: calc(var(--nu) * 104);
+  background: radial-gradient(50% 100% at 50% 0, rgba(var(--name-rgb), .56), rgba(var(--name-rgb), .15) 46%, transparent 74%); }
+.stage-name-pool::before { content: ""; position: absolute; left: 6%; right: 6%; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--name-rgb), .8) 22%, rgba(var(--name-rgb), .8) 78%, transparent); }
+.stage-name-contact { left: calc(var(--cx) - var(--nu) * 6); top: calc(var(--ny) - var(--nu) * 3); width: calc(var(--nu) * (var(--name-w, 524) + 12)); height: calc(var(--nu) * 9);
+  border-radius: 40%; background: #000; filter: blur(calc(var(--nu) * 3.5)); }
+/* with reduced motion a new name is a plain cross-fade */
 .stage-title.is-cut { animation: stage-fade-in .2s linear both; }
 
 /* ---------- copy: sits on top of the name ---------- */
@@ -232,6 +229,7 @@
 .stage-prelude .stage > :not(.stage-floor) { visibility: hidden; }
 .stage.is-intro-waiting .meta-row, .stage.is-intro-waiting .dock-tip, .stage.is-intro-waiting .dock-keys { opacity: 0; }
 .dock-keys { transition: opacity var(--dur-slow) ease; }
+.stage.is-intro-waiting .dock-keys { transition: none; }
 
 /* ---------- under 900px wide the hero stacks: copy, the name, the phones, then the shelf.
    Still one board, drawn 390 wide and as tall as it needs, so the page scrolls through it. Its unit
@@ -247,8 +245,11 @@
     --fy: calc(var(--ny) + var(--u) * 292);
     height: calc(var(--fy) + var(--u) * 150); min-height: 0;
   }
-  /* the name is looked at from just off its right-hand end and from nearer, so every letter still shows a flank */
-  .stage-title { perspective: calc(var(--nu) * 1500); perspective-origin: 104% 100%; }
+  /* stacked, the name runs the width of the screen and is looked at from straight in front, with the phones' light
+     coming up from below it: no wall shows, the face falls off toward its top, and the floor keeps only the foot of it */
+  .stage-title .slab { --slab-k: 0; --slab-fall: 180deg; }
+  .stage-title.is-mirror { -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .3) calc(var(--nu) * 12), transparent calc(var(--nu) * 36)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .3) calc(var(--nu) * 12), transparent calc(var(--nu) * 36)); }
+  .stage-name-pool { left: 0; width: 100%; height: calc(var(--u) * 70); }
   .stage-copy { width: min(calc(var(--u) * 350), calc(100% - var(--cx) * 2)); }
   .meta-tag { font-size: calc(var(--u) * 25); max-width: none; }
   /* the stores side by side, the button to the app's page across the column under them */
@@ -273,7 +274,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-flyer, .phone-splash, .phone-launch { display: none; }
+  .phone-splash, .phone-launch { display: none; }
   .stage-meta.is-in .meta-row { animation: stage-fade-in .2s linear both; animation-delay: 0ms; }
   .stage-meta.is-out { animation: stage-fade-out .12s linear both; animation-delay: 0ms; }
   .stage-copy, .store-badge, .stage .dock-keys button { transition-duration: .01s; }

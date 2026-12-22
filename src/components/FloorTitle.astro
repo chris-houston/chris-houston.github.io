@@ -4,22 +4,28 @@
  * and once flipped under the line as its reflection (`mirror`, hidden from assistive tech).
  * There is one scale: a page's title (Apps, Support, not found) is 96 design pixels; an app's
  * name is fitted to `fit` design pixels as the homepage's stage fits it: caps up to 187 design
- * pixels tall on one line, 128 on two. An app's name is the homepage's slab at rest: copies of it stand behind the
- * face (hidden from assistive tech) and the page's perspective turns them into its flanks; pages.css walks it up once.
+ * pixels tall on one line, 128 on two. A page's title is plain text. An app's name is the homepage's slab at rest
+ * (slabHtml, slab.css): the heading carries the name for assistive tech and the drawing is hidden from it; its
+ * reflection comes with the light it puts on the floor and its contact shadow. pages.css stands it up once on load.
  */
-import { SLAB_PLANES } from '../lib/stage-markup';
-interface Props { lines: readonly string[]; mirror?: boolean; kind?: 'page' | 'app'; fit?: number; id?: string; }
-const { lines, mirror = false, kind = 'page', fit = 540, id } = Astro.props;
-// The server has no font metrics: these are the display face's average advances, in ems.
-const advance = (char: string) => (char === ' ' ? 0.2 : /[I1’'!.,]/.test(char) ? 0.3 : /[MW]/.test(char) ? 0.74 : 0.54);
-const widest = Math.max(...lines.map(line => Array.from(line.toUpperCase()).reduce((sum, char) => sum + advance(char), 0)));
+import '../styles/slab.css';
+import { capAdvance, slabHtml } from '../lib/stage-markup';
+interface Props { lines: readonly string[]; mirror?: boolean; kind?: 'page' | 'app'; fit?: number; id?: string; label?: string; }
+const { lines, mirror = false, kind = 'page', fit = 540, id, label } = Astro.props;
+// The server has no font metrics: capAdvance is the display face's average advances, in ems.
+const widest = Math.max(...lines.map(line => Array.from(line.toUpperCase()).reduce((sum, char) => sum + capAdvance(char), 0)));
 const fitted = kind === 'page' ? 96 : Math.round(Math.min(lines.length === 1 ? 280 : 191, fit / widest));
 // on a phone the column is about 340px wide: a page's title is 60px, an app's name up to 98px
 const narrow = Math.round(Math.min(kind === 'page' ? 60 : fitted * 0.56, 336 / widest));
 const Tag = mirror ? 'div' : 'h1';
-const planes = kind === 'app' && !mirror ? Array.from({ length: SLAB_PLANES }, (_, i) => SLAB_PLANES - i) : [];
+const isApp = kind === 'app';
+const style = `--size:${fitted};--size-narrow:${narrow}` + (isApp ? `;--mid:${Math.round(widest * fitted / 2)};--mid-narrow:${Math.round(widest * narrow / 2)}` : '');
+// how wide the name stands, for what it puts on the floor
+const floorStyle = `--name-w:${Math.round(widest * fitted)}`;
 ---
-<Tag class:list={['floor-title display', `kind-${kind}`, { 'is-mirror': mirror }]} style={`--size:${fitted};--size-narrow:${narrow}`} aria-hidden={mirror ? 'true' : undefined} id={id}>
-  {planes.length > 0 && <b class="ft-sides" aria-hidden="true">{planes.map(k => <i class="slab-side" style={`--k:${k}`}>{lines.map(line => <i>{line}</i>)}</i>)}</b>}
-  {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
-</Tag>
+{isApp && mirror && <><i class="name-pool" style={floorStyle}></i><i class="name-contact" style={floorStyle}></i></>}
+{isApp
+  ? <Tag class:list={['floor-title display kind-app', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} aria-label={mirror ? undefined : label ?? lines.join(' ')} id={id}><span class="slab" aria-hidden="true" set:html={slabHtml(lines)}></span></Tag>
+  : <Tag class:list={['floor-title display kind-page', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} id={id}>
+      {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
+    </Tag>}

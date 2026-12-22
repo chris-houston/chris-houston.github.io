@@ -78,17 +78,31 @@ export function metaHtml(app: App): string {
     (isLlama ? `<div class="meta-row meta-rating" ${row(2)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(3)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
 }
 
-/** How many planes stand behind the face of the name to make its thickness, and how far apart they are (name units). */
-export const SLAB_PLANES = 14, SLAB_STEP = 4;
+/** The display face's average advances, in ems (the server has no font metrics, and the flank needs only the letter's place to within a few hundredths). */
+export const capAdvance = (char: string): number => (char === ' ' ? 0.2 : /[I1’'!.,]/.test(char) ? 0.3 : /[MW]/.test(char) ? 0.74 : 0.54);
+
+/** One copy of the name with every letter in its own element, carrying how far along the line it stands (`--x`, in ems). */
+function letteredLines(lines: readonly string[]): string {
+  return lines.map((line, row) => {
+    let x = 0, out = '';
+    for (const char of Array.from(line)) {
+      const advance = capAdvance(char.toUpperCase());
+      out += char === ' ' ? ' ' : `<i style="--x:${(x + advance / 2).toFixed(2)}">${escapeHtml(char)}</i>`;
+      x += advance;
+    }
+    return `<span class="slab-line" style="--up:${lines.length - 1 - row}">${out}</span>`;
+  }).join('');
+}
 
 /**
- * The name as one thick slab: the face, a stack of copies behind it that the stage's perspective turns into its
- * flanks, and a dark copy over the face that the script fades in when the slab leans out of the light. Every copy
- * is the same plain text; whoever renders this hides it from assistive tech and names the heading itself.
+ * The name as one slab of type standing on the floor, drawn twice: unlit (a dark body whose flank catches a little of
+ * the room) and lit (an off-white face that falls off away from the light, its flank in the app's colour). Each
+ * drawing is two copies of the same letters: the flank, which every letter throws toward the eye's vanishing point,
+ * and the face over it. slab.css draws them; whoever renders this hides it from assistive tech and names the
+ * heading itself.
  */
 export function slabHtml(lines: readonly string[]): string {
-  const text = lines.map(line => `<span class="slab-line">${escapeHtml(line)}</span>`).join('');
-  let sides = '';
-  for (let k = SLAB_PLANES; k >= 1; k--) sides += `<span class="slab-side" style="--k:${k}">${text}</span>`;
-  return `${sides}<span class="slab-face">${text}</span><span class="slab-shade">${text}</span>`;
+  const text = letteredLines(lines);
+  const drawing = (name: string) => `<span class="slab-${name}"><span class="slab-edge">${text}</span><span class="slab-face">${text}</span></span>`;
+  return drawing('dark') + drawing('lit');
 }

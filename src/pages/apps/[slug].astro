@@ -36,7 +36,7 @@ const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category ===
     <div class="wrap set-above">
       <div class="set-light" aria-hidden="true"><i class="set-cone"></i><i class="set-halo"></i></div>
       <div class="app-copy">
-        <FloorTitle lines={lines} kind="app" id="app-title" />
+        <FloorTitle lines={lines} kind="app" id="app-title" label={app.name} />
         <p class="app-tagline">{app.tagline}</p>
         <div class="app-get"><Fragment set:html={storeBadgesHtml(app)} /></div>
         {isLlama && <Fragment set:html={ratingHtml()} />}

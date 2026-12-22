@@ -4,9 +4,11 @@
  * honest screens for: `data-phones` on the stage says which sides are standing), lit in the
  * current app's colour, the app's name standing on the floor and a dock of every app's icon.
  *
- * This renders the complete default state (Daily Llama) as plain HTML, the name included: a thick slab standing on
- * the floor (slabHtml), named for assistive tech by the <h1> that holds it. scripts/stage takes it over to switch apps.
+ * This renders the complete default state (Daily Llama) as plain HTML, the name included: a slab of type standing on
+ * the floor in the phones' light (slabHtml, slab.css), named for assistive tech by the <h1> that holds it, with its
+ * pool of colour and its contact shadow on the floor. scripts/stage takes it over to switch apps.
  */
+import '../../styles/slab.css';
 import '../../styles/stage.css';
 import Phone from './Phone.astro';
 import { apps } from '../../data/apps';
@@ -18,8 +20,9 @@ const nameHtml = slabHtml(titleLines(app));
 const rgb = stage.rgb.join(',');
 // The default name as the script fits it with the shipped display face (font size and block
 // height in name units), so the page is laid out correctly before the script runs or without it.
-const ssrFit = { size: 191, height: 278 };
+const ssrFit = { size: 191, height: 278, width: 524 };
 const nameStyle = `font-size:calc(var(--nu) * ${ssrFit.size});--name-rgb:${rgb}`;
+const floorStyle = `--name-rgb:${rgb};--name-w:${ssrFit.width}`;
 // the phones are painted back to front: left, right, then the centre one on top
 const order = [0, 2, 1] as const;
 ---
@@ -31,7 +34,7 @@ const order = [0, 2, 1] as const;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var root = document.documentElement;
       root.classList.add('stage-prelude');
-      setTimeout(function () { root.classList.remove('stage-prelude'); }, 2500);
+      setTimeout(function () { if (root.classList.contains('stage-prelude')) { root.classList.remove('stage-prelude'); root.classList.add('stage-shown'); } }, 2500);
     } catch (error) { /* the hero is already complete */ }
   })();
 </script>
@@ -46,8 +49,11 @@ const order = [0, 2, 1] as const;
     <div class="light-set b"><i class="light-pool"></i></div>
   </div>
 
-  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror><span class="slab" style={nameStyle} set:html={nameHtml}></span></div>
-  <h1 class="stage-title" aria-label={app.name} data-title><span class="slab" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
+  <i class="stage-name-pool" aria-hidden="true" style={floorStyle}></i>
+  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror style={`--name-mid:${ssrFit.width / 2}`}><span class="slab" style={nameStyle} set:html={nameHtml}></span></div>
+  <h1 class="stage-title" aria-label={app.name} data-title style={`--name-mid:${ssrFit.width / 2}`}><span class="slab" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
+
+  <i class="stage-name-contact" aria-hidden="true" style={floorStyle}></i>
 
   <i class="stage-contact" aria-hidden="true"></i>
 
