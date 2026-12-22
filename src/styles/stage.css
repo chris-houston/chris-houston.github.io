@@ -126,28 +126,31 @@
 .stage.is-fading .rig { animation: stage-rig-fade .24s ease-out; }
 @keyframes stage-rig-fade { from { opacity: 0; } }
 
-/* ---------- the app name as text: stands on the floor behind the phones.
-   This is the server-rendered title; where WebGL runs, the name made of light replaces it. ---------- */
-.stage-title { --cap: .69; --off: .115; --bleed-top: .03; --bleed-bottom: .02; position: absolute; left: var(--cx); top: 0; height: var(--ny); width: calc(var(--nu) * 700); z-index: 2; pointer-events: none; margin: 0;
-  font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: 0; line-height: 1; white-space: nowrap; text-transform: uppercase;
-  font-size: calc(var(--nu) * 191); transition: opacity .45s ease; }
-.stage-title .swap-layer { top: auto; bottom: calc(var(--bleed-bottom) * -1em); }
-.stage-title .swap-line { height: calc((var(--cap) + var(--bleed-top) + var(--bleed-bottom)) * 1em); }
-.stage-title .swap-line + .swap-line { margin-top: .075em; }
-.stage-title .swap-inner { line-height: 1; height: 1em; margin-top: calc(var(--off) * -1em); will-change: filter; }
-.glyph { display: inline-block; will-change: transform; color: var(--c-ink-display);
-  background-image: linear-gradient(180deg, rgba(11, 10, 9, 0) 42%, rgba(11, 10, 9, .24) 92%), linear-gradient(90deg, #f6f3ee 0%, #f6f3ee 22%, var(--title-tint, #76cbf5) 100%);
-  background-size: 100% 100%, calc(var(--line-width, 2.82) * 1em) 100%; background-position: 0 0, calc(var(--x, 0) * -1em) 0; background-repeat: no-repeat;
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.glyph.is-space { width: .22em; }
-.stage-title.is-mirror { z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .34; filter: blur(calc(var(--u) * 1.4));
+/* ---------- the app's name: one thick slab standing on the floor beside the phones (markup: slabHtml).
+   Its box is the stage down to the floor line and looks from where the phones are looked at from: level with the
+   floor, in front of the fan's centre. The planes behind the face recede toward that point, which is all that draws
+   the slab's flanks; scripts/stage/name tips the whole body about its foot. The line box is exactly the face's
+   ascent above the baseline, so the letters' feet are the bottom edge of the slab. ---------- */
+.stage-title { position: absolute; left: 0; top: 0; width: 100%; height: var(--ny); z-index: 2; pointer-events: none; margin: 0;
+  perspective: calc(var(--nu) * 2600); perspective-origin: var(--fx) 100%;
+  font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: 0; line-height: .668; white-space: nowrap; text-transform: uppercase; }
+.slab { --name-rgb: var(--rgb); position: absolute; left: var(--cx); bottom: 0; display: block; font-size: calc(var(--nu) * 191);
+  transform-style: preserve-3d; transform-origin: 50% 100%; will-change: transform; }
+.slab > span { display: block; }
+.slab-line { display: block; }
+.slab-line + .slab-line { margin-top: .097em; }
+.slab-face { position: relative; color: var(--c-ink-display); }
+/* the flanks take the app's light, and less of it the further back they are */
+.slab-side { position: absolute; left: 0; top: 0; transform: translateZ(calc(var(--nu) * var(--k) * -4)); color: rgb(var(--name-rgb));
+  color: color-mix(in srgb, rgb(var(--name-rgb)) calc(60% - var(--k) * 2.8%), #0b0a09); }
+/* the face out of the light: the same letters in the stage's black, a hair in front of it */
+.slab-shade { position: absolute; left: 0; top: 0; transform: translateZ(.5px); color: var(--c-bg); opacity: 0; will-change: opacity; }
+.stage-title.is-mirror { z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .3;
   -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--u) * 46), transparent calc(var(--u) * 120)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--u) * 46), transparent calc(var(--u) * 120)); }
-
-/* ---------- the name, made of light ---------- */
-.light-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .45s ease; }
-.stage.is-lit .light-canvas { opacity: 1; }
-.stage.is-lit .stage-title { opacity: 0; }
-.stage.is-lit .stage-title.is-mirror { visibility: hidden; }
+/* the floor shows the face and the nearest of the flank; the rest would only cost memory */
+.stage-title.is-mirror .slab-shade, .stage-title.is-mirror .slab-side:nth-child(-n+9) { display: none; }
+/* with reduced motion a new name is a plain cut */
+.stage-title.is-cut { animation: stage-fade-in .2s linear both; }
 
 /* ---------- copy: sits on top of the name ---------- */
 /* its column ends short of the left phone (372 phone units from the fan's centre), so a long tagline wraps rather than running under it */
@@ -225,28 +228,10 @@
 /* a finger swipes or taps the icons: the two arrow buttons are for a pointer */
 @media (pointer: coarse) { .dock-keys { display: none; } }
 
-/* ---------- masked text swaps ---------- */
-.swap-layer { position: absolute; left: 0; top: 0; display: block; }
-.swap-layer.is-out { pointer-events: none; }
-.swap-line { display: block; overflow: hidden; }
-.swap-inner { display: block; will-change: transform; }
-/* the text name comes up out of the floor letter by letter, leaning, and settles */
-.stage-title .swap-layer.is-in .glyph { animation: glyph-in .78s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 26ms + var(--l, 0) * 70ms + var(--delay, 190ms)); }
-.stage-title .swap-layer.is-in .swap-inner { animation: title-focus .5s ease-out both; animation-delay: var(--delay, 190ms); }
-.stage-title .swap-layer.is-out .glyph { animation: glyph-out .22s var(--ease-in) both; animation-delay: calc(var(--i, 0) * 9ms); }
-@keyframes glyph-in { from { transform: translateY(108%) skewX(-14deg) scaleY(1.12); } 55% { transform: translateY(-1.5%) skewX(1.5deg); } to { transform: none; } }
-@keyframes glyph-out { to { transform: translateY(108%); } }
-@keyframes title-focus { from { filter: blur(calc(var(--u) * 7)); } to { filter: blur(0); } }
-
 /* ---------- load sequence (these classes are only ever set by scripts) ---------- */
 .stage-prelude .stage > :not(.stage-floor) { visibility: hidden; }
-.stage.is-intro-waiting .stage-title .glyph { transform: translateY(108%); }
 .stage.is-intro-waiting .meta-row, .stage.is-intro-waiting .dock-tip, .stage.is-intro-waiting .dock-keys { opacity: 0; }
 .dock-keys { transition: opacity var(--dur-slow) ease; }
-
-/* ---------- performance overlay (?perf) ---------- */
-.light-perf { position: fixed; left: 10px; bottom: 10px; z-index: 90; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, .78); border: 1px solid rgba(255, 255, 255, .18);
-  font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d9f7d0; white-space: pre; pointer-events: none; }
 
 /* ---------- under 900px wide the hero stacks: copy, the name, the phones, then the shelf.
    Still one board, drawn 390 wide and as tall as it needs, so the page scrolls through it. Its unit
@@ -262,6 +247,8 @@
     --fy: calc(var(--ny) + var(--u) * 292);
     height: calc(var(--fy) + var(--u) * 150); min-height: 0;
   }
+  /* the name is looked at from just off its right-hand end and from nearer, so every letter still shows a flank */
+  .stage-title { perspective: calc(var(--nu) * 1500); perspective-origin: 104% 100%; }
   .stage-copy { width: min(calc(var(--u) * 350), calc(100% - var(--cx) * 2)); }
   .meta-tag { font-size: calc(var(--u) * 25); max-width: none; }
   /* the stores side by side, the button to the app's page across the column under them */
@@ -287,9 +274,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stage-flyer, .phone-splash, .phone-launch { display: none; }
-  .stage-title .swap-layer.is-in .glyph, .stage-meta.is-in .meta-row { animation: stage-fade-in .2s linear both; animation-delay: 0ms; }
-  .stage-title .swap-layer.is-out .glyph, .stage-meta.is-out { animation: stage-fade-out .12s linear both; animation-delay: 0ms; }
-  .stage-title .swap-layer.is-in .swap-inner { animation: none; }
+  .stage-meta.is-in .meta-row { animation: stage-fade-in .2s linear both; animation-delay: 0ms; }
+  .stage-meta.is-out { animation: stage-fade-out .12s linear both; animation-delay: 0ms; }
   .stage-copy, .store-badge, .stage .dock-keys button { transition-duration: .01s; }
   @keyframes stage-fade-in { from { opacity: 0; } }
   @keyframes stage-fade-out { to { opacity: 0; } }

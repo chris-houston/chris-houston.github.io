@@ -4,23 +4,22 @@
  * honest screens for: `data-phones` on the stage says which sides are standing), lit in the
  * current app's colour, the app's name standing on the floor and a dock of every app's icon.
  *
- * This renders the complete default state (Daily Llama) as plain HTML. scripts/stage takes it
- * over to switch apps, and scripts/light draws the name as points of light where WebGL runs;
- * the <h1> below stays in the document either way.
+ * This renders the complete default state (Daily Llama) as plain HTML, the name included: a thick slab standing on
+ * the floor (slabHtml), named for assistive tech by the <h1> that holds it. scripts/stage takes it over to switch apps.
  */
 import '../../styles/stage.css';
 import Phone from './Phone.astro';
 import { apps } from '../../data/apps';
 import { appStage, stageSides } from '../../data/app-stage';
-import { ARROW_LEFT, ARROW_RIGHT, metaHtml, titleFallbackHtml, titleLines } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, metaHtml, slabHtml, titleLines } from '../../lib/stage-markup';
 const app = apps[0];
 const stage = appStage[app.slug];
-const titleHtml = titleFallbackHtml(titleLines(app));
+const nameHtml = slabHtml(titleLines(app));
 const rgb = stage.rgb.join(',');
 // The default name as the script fits it with the shipped display face (font size and block
 // height in name units), so the page is laid out correctly before the script runs or without it.
-const ssrFit = { size: 191, lineWidth: 2.823, height: 278 };
-const titleStyle = `font-size:calc(var(--nu) * ${ssrFit.size});--line-width:${ssrFit.lineWidth};--title-tint:rgb(${stage.rgb.map(v => Math.round(v + (255 - v) * 0.4)).join(',')})`;
+const ssrFit = { size: 191, height: 278 };
+const nameStyle = `font-size:calc(var(--nu) * ${ssrFit.size});--name-rgb:${rgb}`;
 // the phones are painted back to front: left, right, then the centre one on top
 const order = [0, 2, 1] as const;
 ---
@@ -47,8 +46,8 @@ const order = [0, 2, 1] as const;
     <div class="light-set b"><i class="light-pool"></i></div>
   </div>
 
-  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror><span class="swap-layer" style={titleStyle} set:html={titleHtml}></span></div>
-  <h1 class="stage-title" aria-label={app.name} data-title><span class="swap-layer" aria-hidden="true" style={titleStyle} set:html={titleHtml}></span></h1>
+  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror><span class="slab" style={nameStyle} set:html={nameHtml}></span></div>
+  <h1 class="stage-title" aria-label={app.name} data-title><span class="slab" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
 
   <i class="stage-contact" aria-hidden="true"></i>
 

@@ -78,19 +78,17 @@ export function metaHtml(app: App): string {
     (isLlama ? `<div class="meta-row meta-rating" ${row(2)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(3)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
 }
 
+/** How many planes stand behind the face of the name to make its thickness, and how far apart they are (name units). */
+export const SLAB_PLANES = 14, SLAB_STEP = 4;
+
 /**
- * The name as plain text, one box per letter. The server has no font metrics, so it spaces the
- * gradient with an average advance; the browser replaces this with measured positions.
+ * The name as one thick slab: the face, a stack of copies behind it that the stage's perspective turns into its
+ * flanks, and a dark copy over the face that the script fades in when the slab leans out of the light. Every copy
+ * is the same plain text; whoever renders this hides it from assistive tech and names the heading itself.
  */
-export function titleFallbackHtml(lines: readonly string[]): string {
-  const AVERAGE_ADVANCE = 0.56;
-  return lines.map((line, lineIndex) => {
-    let letter = 0;
-    const glyphs = Array.from(line.toUpperCase()).map((char, position) => {
-      const x = `--x:${(position * AVERAGE_ADVANCE).toFixed(2)}`;
-      if (char === ' ') return `<span class="glyph is-space" style="${x}"> </span>`;
-      return `<span class="glyph" style="--i:${letter++};${x}">${escapeHtml(char)}</span>`;
-    }).join('');
-    return `<span class="swap-line" style="--l:${lineIndex}"><span class="swap-inner">${glyphs}</span></span>`;
-  }).join('');
+export function slabHtml(lines: readonly string[]): string {
+  const text = lines.map(line => `<span class="slab-line">${escapeHtml(line)}</span>`).join('');
+  let sides = '';
+  for (let k = SLAB_PLANES; k >= 1; k--) sides += `<span class="slab-side" style="--k:${k}">${text}</span>`;
+  return `${sides}<span class="slab-face">${text}</span><span class="slab-shade">${text}</span>`;
 }

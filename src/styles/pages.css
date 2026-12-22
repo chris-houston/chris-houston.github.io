@@ -69,6 +69,15 @@
 .app-set .floor-title { font-size: calc(var(--g) * var(--size)); }
 .app-copy { display: flex; flex-direction: column; align-items: flex-start; width: calc(var(--g) * 600); position: relative; z-index: 3; }
 .app-copy .floor-title { order: 9; margin-top: calc(var(--u) * 34); }
+/* the name is the homepage's slab: it is looked at from floor height in front of the phones' light (928 units along the
+   column), and the copies behind its face recede toward that point as its flanks */
+.app-copy { perspective: calc(var(--g) * 2600); perspective-origin: calc(var(--g) * 928) 100%; }
+.app-set .floor-title { transform-style: preserve-3d; transform-origin: calc(var(--g) * 928) 100%; }
+.ft-sides, .ft-sides i { display: block; font: inherit; }
+.ft-sides { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.ft-sides .slab-side { position: absolute; left: 0; top: 0; transform: translateZ(calc(var(--k) * -.021em)); color: rgb(var(--rgb));
+  color: color-mix(in srgb, rgb(var(--rgb)) calc(60% - var(--k) * 2.8%), #0b0a09); }
+.ft-sides .slab-side i + i { margin-top: .105em; }
 .app-tagline { max-width: calc(var(--u) * 520); font-size: calc(var(--u) * 28); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
 .app-get { margin-top: calc(var(--u) * 22); display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 10) calc(var(--u) * 12); }
 .app-copy .rating { margin-top: calc(var(--u) * 16); }
@@ -212,6 +221,19 @@
   .app-phones:not(.is-mirror) { clip-path: inset(-40% -40% 0 -40%); }
   .app-phones:not(.is-mirror) .phone-body, .app-phones:not(.is-mirror) .phone-dim { animation: set-phone-rise .9s var(--ease-out) .12s both; }
   .app-phones.is-mirror { animation: set-mirror-in .7s ease .5s both; }
+  /* the name is walked up from lying on its back, carries a little past upright and rocks back; its reflection opens with it */
+  .app-set h1.floor-title { animation: name-walk-up .95s linear .1s both; }
+  .app-set .floor-title.is-mirror { animation: name-walk-up-re .95s linear .1s both; }
+  @keyframes name-walk-up {
+    from { transform: rotateX(89deg); animation-timing-function: cubic-bezier(.45, 0, .5, 1); }
+    40% { transform: rotateX(-6.5deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+    68% { transform: rotateX(1.6deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+    to { transform: rotateX(0deg); } }
+  @keyframes name-walk-up-re {
+    from { transform: perspective(calc(var(--g) * 2600)) scaleY(-1) rotateX(89deg); animation-timing-function: cubic-bezier(.45, 0, .5, 1); }
+    40% { transform: perspective(calc(var(--g) * 2600)) scaleY(-1) rotateX(-6.5deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+    68% { transform: perspective(calc(var(--g) * 2600)) scaleY(-1) rotateX(1.6deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+    to { transform: perspective(calc(var(--g) * 2600)) scaleY(-1) rotateX(0deg); } }
   .form-done { animation: support-panel-in .28s ease both; }
   @keyframes support-panel-in { from { opacity: 0; } }
   @keyframes set-light-up { from { opacity: 0; } }
@@ -239,6 +261,8 @@
   .app-copy { width: auto; }
   .app-tagline { font-size: 25px; }
   .app-copy .floor-title { margin-top: 30px; }
+  .app-copy { perspective: 900px; perspective-origin: 104% 100%; }
+  .app-set .floor-title { transform-origin: 104% 100%; }
   .app-copy .store-badge { height: 44px; }
   .app-set .floor-title.is-mirror { display: none; }
   .app-phones { --ru: .56px; width: 100%; margin-top: 44px; }

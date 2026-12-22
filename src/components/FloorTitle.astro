@@ -4,8 +4,10 @@
  * and once flipped under the line as its reflection (`mirror`, hidden from assistive tech).
  * There is one scale: a page's title (Apps, Support, not found) is 96 design pixels; an app's
  * name is fitted to `fit` design pixels as the homepage's stage fits it: caps up to 187 design
- * pixels tall on one line, 128 on two.
+ * pixels tall on one line, 128 on two. An app's name is the homepage's slab at rest: copies of it stand behind the
+ * face (hidden from assistive tech) and the page's perspective turns them into its flanks; pages.css walks it up once.
  */
+import { SLAB_PLANES } from '../lib/stage-markup';
 interface Props { lines: readonly string[]; mirror?: boolean; kind?: 'page' | 'app'; fit?: number; id?: string; }
 const { lines, mirror = false, kind = 'page', fit = 540, id } = Astro.props;
 // The server has no font metrics: these are the display face's average advances, in ems.
@@ -15,7 +17,9 @@ const fitted = kind === 'page' ? 96 : Math.round(Math.min(lines.length === 1 ? 2
 // on a phone the column is about 340px wide: a page's title is 60px, an app's name up to 98px
 const narrow = Math.round(Math.min(kind === 'page' ? 60 : fitted * 0.56, 336 / widest));
 const Tag = mirror ? 'div' : 'h1';
+const planes = kind === 'app' && !mirror ? Array.from({ length: SLAB_PLANES }, (_, i) => SLAB_PLANES - i) : [];
 ---
 <Tag class:list={['floor-title display', `kind-${kind}`, { 'is-mirror': mirror }]} style={`--size:${fitted};--size-narrow:${narrow}`} aria-hidden={mirror ? 'true' : undefined} id={id}>
+  {planes.length > 0 && <b class="ft-sides" aria-hidden="true">{planes.map(k => <i class="slab-side" style={`--k:${k}`}>{lines.map(line => <i>{line}</i>)}</i>)}</b>}
   {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
 </Tag>

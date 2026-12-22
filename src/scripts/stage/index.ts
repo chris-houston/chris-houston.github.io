@@ -5,17 +5,15 @@
  * interaction simply moves a target and the scene retargets from wherever it is. The loop runs
  * only while something is moving and sleeps when the hero is off screen.
  *
- * The server has already rendered the default app; this script takes that markup over. The
- * name made of light (scripts/light) is loaded after first paint and is optional: the text
- * title in the markup is what shows until it is ready, and wherever it cannot run.
+ * The server has already rendered the default app; this script takes that markup over, the
+ * name included (./name moves it, ./name-fit sizes it).
  */
 import { apps } from '../../data/apps';
 import { appStage, drawsStatus, stageSides, type Rgb } from '../../data/app-stage';
 import { metaHtml, shotHtml } from '../../lib/stage-markup';
-import type { LightName } from '../light';
-import { forcedTier, initialTier, recallTier, type TierName } from '../light/tiers';
+import { StageName } from './name';
+import { NameFit } from './name-fit';
 import { clamp, lerp, SpringSet } from './spring';
-import { TextTitle } from './text-title';
 
 const COUNT = apps.length;
 const FALLBACK_RGB: Rgb = [200, 200, 200];
@@ -26,8 +24,6 @@ const rgbOf = (index: number): Rgb => appStage[apps[index].slug]?.rgb ?? FALLBAC
 const wrap = (v: number): number => ((v + 1.5) % 3 + 3) % 3 - 1.5;
 const fixed2 = (v: number): string => v.toFixed(2);
 const smooth = (v: number): number => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
-/** Whether the optional pointer-following motion runs at full strength (1) or is held back (0). Follows the light's quality tier. */
-const fxOf = (tier: TierName | null | undefined): number => (tier === 'ultra' || tier === 'high' || tier === 'medium' ? 1 : 0);
 /** Seconds an app icon takes to fly from the shelf to the centre phone. */
 const FLIGHT_TIME = 0.5;
 /** The splash icon's width as a share of the screen's. */
@@ -55,9 +51,6 @@ function initStage(): void {
   let reducedMotion = motionQuery.matches;
   let compact = compactQuery.matches;
   const coarse = window.matchMedia('(pointer: coarse)').matches;
-  let fx = reducedMotion ? 0 : fxOf(forcedTier() ?? recallTier()?.tier ?? initialTier(false));
-  const setFx = (level: number) => { fx = reducedMotion ? 0 : level; stage!.dataset.fx = String(fx); };
-  setFx(fx);
   const lightSets = { a: $$('.light-set.a'), b: $$('.light-set.b') };
   const root = document.documentElement;
 
@@ -134,14 +127,16 @@ function initStage(): void {
   let colourA: number[] = [...rgbOf(0)], colourB: number[] = [...colourA];
   let unit = 1, rigUnit = 1, iconSize = 56, iconPitch = 76, iconBase: number[] = [];
   let scrolled = 0, heroVisible = true;
-  let light: LightName | null = null;
 
-  const textTitle = new TextTitle(apps, [title, titleMirror]);
-  const nameHeight = (index: number): number => {
-    const slug = apps[index].slug;
-    return Math.round((light?.active && light.height(slug)) || textTitle.height(slug));
+  const nameFit = new NameFit(apps, title);
+  let fitSignature = nameFit.fit();
+  const name = new StageName(apps, [title, titleMirror], nameFit);
+  const setNameHeight = () => copy.style.setProperty('--name-height', String(Math.round(nameFit.height(apps[current].slug))));
+  // a name that lands flat shakes the floor: the shelf's icons jump, the nearest first
+  name.onImpact = strength => {
+    if (reducedMotion || intro || strength < 0.5) return;
+    icons.forEach((_, i) => setTimeout(() => { hop[i].velocity += 11 * strength * Math.pow(0.9, i); wake(); }, i * 17));
   };
-  const setNameHeight = () => copy.style.setProperty('--name-height', String(nameHeight(current)));
 
   /* ---------- sizing: the stylesheet lays the board out; these read its units back ---------- */
   function measure(): void {
@@ -267,40 +262,6 @@ function initStage(): void {
 
 
   /* ---------- text swaps ---------- */
-  // first paint and font changes: redraw the current name in place, without motion
-  function placeTitle(): void {
-    const slug = apps[current].slug;
-    for (const box of [title!, titleMirror!]) {
-      const layer = $('.swap-layer:not(.is-out)', box);
-      if (!layer) continue;
-      layer.innerHTML = textTitle.html(slug);
-      textTitle.dress(layer, slug);
-    }
-    setNameHeight();
-  }
-  function swap(box: HTMLElement, html: string, dress?: (layer: HTMLElement) => void): void {
-    $$('.swap-layer.is-out', box).forEach(layer => layer.remove());
-    const outgoing = $$<SwapLayer>('.swap-layer', box);
-    // freeze letters where they are, so a swap mid-animation leaves from the current pose
-    const frozen = outgoing.flatMap(layer => $$('.swap-inner, .glyph', layer).map(el => [el, getComputedStyle(el).transform] as const));
-    frozen.forEach(([el, transform]) => { el.style.transform = transform === 'none' ? '' : transform; });
-    const now = performance.now();
-    let rapid = false;
-    outgoing.forEach(layer => {
-      // a layer that is still arriving is dropped on the spot, so fast stepping never piles text up
-      if (layer.bornAt && now - layer.bornAt < 300) { rapid = true; layer.remove(); return; }
-      layer.classList.remove('is-in'); layer.classList.add('is-out');
-      setTimeout(() => layer.remove(), 420);
-    });
-    const layer: SwapLayer = document.createElement('span');
-    layer.className = 'swap-layer is-in';
-    layer.bornAt = now;
-    layer.setAttribute('aria-hidden', 'true');
-    if (rapid) layer.style.setProperty('--delay', '0ms');
-    dress?.(layer);
-    layer.innerHTML = html;
-    box.appendChild(layer);
-  }
   function swapMeta(index: number): void {
     $$('.stage-meta.is-out', copy!).forEach(el => el.remove());
     const now = performance.now();
@@ -313,16 +274,16 @@ function initStage(): void {
     const meta: SwapLayer = document.createElement('div');
     meta.className = 'stage-meta is-in';
     meta.bornAt = now;
-    // the new copy waits until the old name's light is out (light/index.ts, SWITCH), so the two never overlap
-    meta.style.setProperty('--delay', rapid ? '0ms' : '190ms');
+    // the new copy arrives once the old name is down and the new one is coming upright
+    meta.style.setProperty('--delay', rapid ? '0ms' : '300ms');
     meta.style.setProperty('--meta-rgb', rgbOf(index).join(','));
     meta.innerHTML = metaHtml(apps[index]);
     copy!.appendChild(meta);
   }
-  function updateCopy(): void {
+  function updateCopy(rapid: boolean): void {
     const app = apps[current];
-    const html = textTitle.html(app.slug), dress = (layer: HTMLElement) => textTitle.dress(layer, app.slug);
-    swap(title!, html, dress); swap(titleMirror!, html, dress);
+    name.show(current, reducedMotion ? 'cut' : rapid ? 'rapid' : 'swap');
+    if (reducedMotion) for (const box of [title!, titleMirror!]) { box.classList.remove('is-cut'); void box.offsetWidth; box.classList.add('is-cut'); }
     title!.setAttribute('aria-label', app.name);
     setNameHeight();
     swapMeta(current);
@@ -358,8 +319,7 @@ function initStage(): void {
     lastSelect = now; frameNow = frameId ? frameNow : now;
     current = i;
     updateShelf();
-    updateCopy();
-    light?.set(current, dir);
+    updateCopy(rapid);
     setLight(rgbOf(current));
     swingLight(dir);
     preloadNeighbours();
@@ -392,6 +352,7 @@ function initStage(): void {
     const waiting = swapping && sideFan > 0.55 && Math.round(spin.value) !== Math.round(spinGoal) && Math.abs(spin.velocity) < 0.5;
     spin.target = waiting ? Math.round(spin.value) : spinGoal;
     springs.step(dt);
+    name.step(dt);
     const halfTurn = Math.round(spin.value);
     if (halfTurn !== lastHalfTurn) {
       lastHalfTurn = halfTurn;
@@ -469,7 +430,7 @@ function initStage(): void {
       }
       if (phone.splashValue !== splashValue) { phone.splashValue = splashValue; phone.splash.style.opacity = splashValue; phone.splash.style.display = splashValue === '0' ? 'none' : ''; }   // gone entirely when unused, so its waiting pulse costs nothing
       // the highlight on the glass leans with the light
-      const glareValue = fx >= 1 ? fixed2((tiltX.value * 6 + swing.value * 3) * (1 - a1 * 0.5)) : '0.00';
+      const glareValue = reducedMotion ? '0.00' : fixed2((tiltX.value * 6 + swing.value * 3) * (1 - a1 * 0.5));
       if (phone.glareValue !== glareValue) { phone.glareValue = glareValue; phone.glare.style.transform = `translate3d(${glareValue}%,0,0)`; }
       const side = a < 0.02 ? phone.side : s;
       if (side !== phone.side) { phone.side = side; const from = s < 0 ? '90deg' : '270deg'; phone.dim.style.setProperty('--dim-from', from); phone.mirrorDim.style.setProperty('--dim-from', from); }
@@ -484,7 +445,7 @@ function initStage(): void {
     const mixed = clamp(mix.value, 0, 1), beamOn = clamp(beam.value, 0, 1) * flicker, poolOn = clamp(pool.value, 0, 1) * (0.4 + 0.6 * flicker);
     // the beam is a follow-spot: it leans after the pointer, and on a switch the old colour swings
     // away while the new one swings in. Each set turns about the top of its cone; its pool on the floor slides with it.
-    const follow = (fx >= 1 ? tiltX.value * 3.4 : tiltX.value * 1.2) * (1 - away);
+    const follow = tiltX.value * 3.4 * (1 - away);
     const angleB = follow + swing.value * 15, angleA = follow + (swing.value + swingDir) * 15;
     const reach = 864 * u, radians = Math.PI / 180;
     const aim = (angle: number) => `rotate(${fixed2(angle)}deg)`, slide = (angle: number) => `translate3d(${fixed2(Math.tan(angle * radians) * reach)}px,0,0)`;
@@ -500,6 +461,7 @@ function initStage(): void {
     // the shadow on the floor lies under the phones that are standing: it reaches out only to the sides that have one
     contact!.style.transform = `translate3d(${fixed2(tiltX.value * 10 * u + (hasRight - hasLeft) * 61.5 * ru * sideFan)}px,0,0) scaleX(${lerp(0.56, 0.56 + 0.22 * (hasLeft + hasRight), sideFan).toFixed(3)})`;
 
+    name.render();
     renderDock();
   }
 
@@ -556,10 +518,10 @@ function initStage(): void {
     render();
     if (!heroVisible) { frameId = 0; return; }              // nothing to draw for: resumes in wake()
     // a screen still waiting for its picture does not keep the loop awake: the decode wakes it
-    if (intro || shown !== current || springs.busy || flight || (armed && decoded && !launchHold)) { frameId = requestAnimationFrame(tick); return; }
+    if (intro || shown !== current || springs.busy || name.busy || flight || (armed && decoded && !launchHold)) { frameId = requestAnimationFrame(tick); return; }
     // at rest: settle everything exactly, draw once more, and stop
     frameId = 0;
-    springs.snap();
+    springs.snap(); name.settle();
     spin.set(0); spinGoal = lastHalfTurn = 0;
     phones.forEach(phone => phone.place.set(wrap(phone.place.target)));
     render();
@@ -581,30 +543,36 @@ function initStage(): void {
     armLaunch(current, false);
     phones.forEach(phone => { phone.pop.target = 0; });
     arrival.forEach(spring => spring.set(0));
+    name.lay();
     render();
     wake();
   }
   function revealCopy(animated: boolean): void {
     stage!.classList.remove('is-intro-waiting');
     if (!animated) return;
-    $$('.stage-title .swap-layer').forEach(layer => { layer.classList.add('is-in'); layer.style.setProperty('--delay', '0ms'); });
-    $$('.stage-meta', copy!).forEach(meta => { meta.classList.add('is-in'); meta.style.setProperty('--delay', '260ms'); });
+    $$('.stage-meta', copy!).forEach(meta => { meta.classList.add('is-in'); meta.style.setProperty('--delay', '0ms'); });
   }
   /** The beam strikes like a lamp: on, one soft dip, then steady. */
+  /** Milliseconds into the load sequence: the name starts up, and the copy arrives once it stands. */
+  const NAME_UP_AT = 470, COPY_AT = 1000;
+  let copyShown = false;
   const strike = (t: number): number => (t < 0 ? 0 : t < 80 ? 0.6 : t < 150 ? 0.34 : 1);
-  // the light strikes; the phones come up out of the floor as one dark slab with their reflection; the slab
-  // fans open and each glass wakes with the app's icon; the shelf drops in as a wave; the icons launch into
-  // their screens, centre first; the words and the name arrive with them. Readable inside two seconds.
+  // the light strikes; the phones come up out of the floor as one dark slab with their reflection; the name is
+  // walked up from the floor beside them; the phones fan open and each glass wakes with the app's icon; the shelf
+  // drops in as a wave; the icons launch into their screens, centre first, and the words arrive over the standing
+  // name. Readable inside two seconds.
   function introTimeline(now: number): void {
     const t = now - introStart;
     if (introStep < 1 && t >= 40) { introStep = 1; root.classList.remove('stage-intro-dark'); }
     if (introStep < 2 && t >= 140) { introStep = 2; beam.target = 1; beam.stiffness = 110; }
     flicker += (strike(t - 140) - flicker) * 0.6;
     if (introStep < 3 && t >= 260) { introStep = 3; phones.forEach(phone => { phone.rise.target = 1; }); pool.target = 1; }
+    if (t >= NAME_UP_AT) name.raise(85);
     if (introStep < 4 && t >= 640) { introStep = 4; fanOpen = true; phones.forEach(phone => { phone.lit.target = 1; }); phones[1].pop.target = 1; }
     if (introStep === 4 && t >= 730) { phones[0].pop.target = 1; phones[2].pop.target = 1; }
     arrival.forEach((spring, i) => { if (!spring.target && t >= 620 + i * 38) spring.target = 1; });
-    if (introStep < 5 && t >= 900) { introStep = 5; phones[0].pop.target = 1; phones[2].pop.target = 1; launchHold = false; revealCopy(true); light?.form(); }
+    if (introStep < 5 && t >= 900) { introStep = 5; phones[0].pop.target = 1; phones[2].pop.target = 1; launchHold = false; }
+    if (introStep === 5 && !copyShown && t >= COPY_AT) { copyShown = true; revealCopy(true); }
     if (introStep === 5 && t >= 2300 && !armed) { intro = false; flicker = 1; beam.stiffness = 44; stage!.classList.remove('is-rising'); }
     if (introStep === 5 && t >= 6000) endIntro();     // pictures that never arrive do not hold the page in its opening
   }
@@ -623,9 +591,9 @@ function initStage(): void {
       phone.fan.target = 1; if (phone.fan.value < 0.6) { phone.fan.value = 1; phone.fan.velocity = 0; }
     });
     if (decoded) armed = false;
-    if (introStep < 5) revealCopy(false);
+    if (!copyShown) { copyShown = true; revealCopy(false); }
     introStep = 5;
-    light?.finish();
+    name.finish();
     wake();
   }
 
@@ -704,7 +672,7 @@ function initStage(): void {
 
   motionQuery.addEventListener('change', () => {
     reducedMotion = motionQuery.matches;
-    if (reducedMotion) { endIntro(); cancelFlight(); setFx(0); tiltX.target = 0; tiltY.target = 0; spinGoal = Math.round(spin.value); }
+    if (reducedMotion) { endIntro(); cancelFlight(); tiltX.target = 0; tiltY.target = 0; spinGoal = Math.round(spin.value); }
     wake();
   });
   const relayout = () => { compact = compactQuery.matches; measure(); onScroll(); wake(); if (!frameId) render(); };
@@ -727,29 +695,13 @@ function initStage(): void {
     else if (frameId) { cancelAnimationFrame(frameId); frameId = 0; }
   }, { threshold: 0 }).observe(stage);
 
-  /* ---------- the name made of light: loaded after first paint, never in the way of it ---------- */
-  function loadLight(): void {
-    import('../light').then(({ createLightName }) => {
-      light = createLightName({
-        stage: stage!, title: title!, before: copy!, initialIndex: current,
-        onChange: () => { stage!.classList.toggle('is-lit', !!light?.active); setNameHeight(); },
-        onTier: tier => setFx(fxOf(tier)),
-      });
-      if (!light) return;
-      // catch up with whatever the load sequence has already done
-      if (!intro) light.finish();
-      else if (introStep >= 5) light.form();
-    }).catch(() => { /* the text title is already on screen */ });
-  }
-
   /* ---------- go ---------- */
   measure();
-  let fitSignature = textTitle.fit();
-  placeTitle();
+  setNameHeight();
   paintSets('a', colourA); paintSets('b', colourB);
   const refit = () => {
-    const signature = textTitle.fit();
-    if (signature !== fitSignature) { fitSignature = signature; placeTitle(); }   // redraw only if the font changed its measure
+    const signature = nameFit.fit();
+    if (signature !== fitSignature) { fitSignature = signature; name.refit(); setNameHeight(); }   // resize only if the font changed its measure
     measure(); wake();
   };
   const titleStyle = getComputedStyle(title);
@@ -762,13 +714,7 @@ function initStage(): void {
   stage.dataset.ready = 'true';
 
   const idle = (task: () => void, timeout: number) => ('requestIdleCallback' in window ? window.requestIdleCallback(task, { timeout }) : setTimeout(task, Math.min(timeout, 400)));
-  if (!reducedMotion) requestAnimationFrame(() => setTimeout(loadLight, 0));
   idle(() => preloadNeighbours(navigator.connection?.saveData ? 1 : 2), 1500);
-
-  if (new URLSearchParams(location.search).has('perf')) {
-    // test hook for real-device checks, only with ?perf in the address
-    window.__houstonStage = { select, replay: () => { endIntro(); startIntro(); }, state: () => ({ current, shown, intro, armed, fx, running: !!frameId, scrolled, heroVisible }) };
-  }
 }
 
 initStage();
