@@ -137,7 +137,10 @@
   .has-picker .support .page-set { --floor: 0px; }
   .has-picker .support .set-above { display: block; padding-top: calc(var(--u) * 132); }
   .has-picker .floor-pick { --pi: clamp(42px, calc((100vw - 40px) / 13 * .76), 60px); width: auto; margin: 34px 0 0; }
-  .has-picker .support .set-below { min-height: 78px; }
+  /* under the floor the line that names the chosen app has its room once an app is chosen; until then the floor is
+     only as deep as the icons' reflections (a pointer's name for an icon is set in the air under it) */
+  .has-picker .support .set-below { min-height: 78px; transition: min-height .28s var(--ease-out); }
+  .has-picker .support .page-set:not(:has(.pick-row.has-chosen)) .set-below { min-height: 30px; }
   .floor-pick .pick-row { margin-top: 18px; }
   .floor-pick .pick-item { padding-top: 10px; }
   /* (the line is 44px tall, so its two links are easy to touch) */
@@ -181,6 +184,7 @@
   .floor-pick .pick-item::before { height: calc(var(--pi) * 3.1); }
   .floor-pick .pick-item:focus-visible { outline-offset: -2px; }
   .has-picker .support .set-below { min-height: 72px; }
+  .has-picker .support .page-set:not(:has(.pick-row.has-chosen)) .set-below { min-height: 30px; }
   /* (the row's lower padding hangs under the floor: the line is measured from the floor itself) */
   .floor-pick .pick-line, .floor-pick .pick-line.is-empty { top: calc(100% - var(--over, 54px) + 20px); line-height: 44px; }
   .floor-pick .pick-links a { margin-left: 18px; }
@@ -194,5 +198,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rank-view *, .rank-view *::after { transition: none !important; }
+  .has-picker .support .set-below { transition: none; }
   .floor-pick .pick-item > img, .pick-re, .floor-pick .pick-item::before, .floor-pick .pick-item::after { transition: none; }
 }

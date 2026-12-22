@@ -10,15 +10,20 @@
 .site-footer ul { display: flex; gap: calc(var(--u) * 30); list-style: none; padding: 0; font-weight: 500; }
 .site-footer ul a { display: block; padding: 12px 0 calc(var(--u) * 12); }
 .site-footer p { margin-top: calc(var(--u) * 30); }
-/* narrower than 1100px the footer is touched: its links are 14px and each is 44px tall, the wordmark too */
+/* narrower than 1100px the footer is touched: its links are 14px and each is 44px tall, the wordmark too. Only the
+   wordmark stands on the line there; the links are set under it at the right, on the small print's own baseline
+   (text with descenders cannot stand on a line, and set just over it they floated). */
 @media (max-width: 1099px) {
   .site-footer-inner { font-size: 14px; }
+  .site-footer-floor { position: relative; }
   .site-footer-mark { padding-top: 28px; }
-  .site-footer ul { gap: 12px; margin-right: -8px; }
-  .site-footer ul a { padding: 14px 8px 10px; }
-  .site-footer p { font-size: 13px; }
+  .site-footer ul { position: absolute; right: -8px; top: calc(100% + var(--below) - 13px); gap: 12px; }
+  .site-footer ul a { padding: 12px 8px; line-height: 20px; }
+  .site-footer p { --below: calc(var(--u) * 30); font-size: 13px; line-height: 20px; }
+  .site-footer-floor { --below: calc(var(--u) * 30); }
 }
 @media (max-width: 760px) {
   .site-footer-inner { padding: 28px 0 calc(32px + env(safe-area-inset-bottom, 0px)); }
   .site-footer p { margin-top: 28px; }
+  .site-footer-floor { --below: 28px; }
 }

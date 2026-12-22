@@ -227,29 +227,37 @@
 .empty-body { padding-bottom: var(--space-section); }
 .empty-body p + p { margin-top: var(--space-inner); }
 
-/* ---------- on load, once: the light comes up and the phones rise out of the floor ---------- */
+/* ---------- on load, once, in the homepage's order: in the dark the name is stood up and the phones rise out of the
+   floor with their glass off; then the centre phone's screen comes on, the others after it, the light comes up with
+   them, and it crosses the name from the phones' end. ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  .app-set { --on: .5s; }   /* when the centre phone's glass comes on */
   .set-light, .set-pool { animation: set-light-up 1.1s ease both; }
+  .app-set .set-light, .app-set .set-pool { animation: set-light-up .8s ease calc(var(--on) - .04s) both; }
   .app-phones:not(.is-mirror) { clip-path: inset(-40% -40% 0 -40%); }
-  .app-phones:not(.is-mirror) .phone-body, .app-phones:not(.is-mirror) .phone-dim { animation: set-phone-rise .9s var(--ease-out) .12s both; }
-  .app-phones.is-mirror { animation: set-mirror-in .7s ease .5s both; }
+  .app-phones:not(.is-mirror) .phone-body, .app-phones:not(.is-mirror) .phone-dim { animation: set-phone-rise .8s var(--ease-out) both; }
+  .app-phones .phone-off { animation: set-screen-on .26s ease-out var(--on) backwards; }
+  .app-phones .s0 .phone-off { animation-delay: calc(var(--on) + .06s); }
+  .app-phones .s2 .phone-off { animation-delay: calc(var(--on) + .11s); }
+  .app-phones.is-mirror { animation: set-mirror-in .6s ease calc(var(--on) - .1s) both; }
   /* the name's letters are stood up once from lying on their backs, in the dark, in a run from the end away from the
-     phones toward them; each carries a few degrees past upright and comes back (the homepage's own swing, as an
-     easing), and its reflection opens with it. Then the phones' light crosses the name from their end outward, with
-     a soft edge (a mask that slides off each letter's lit drawing as the edge passes it), and the floor follows. */
-  .app-set .slab i { animation: name-block-up .5s backwards; animation-delay: calc(.16s + var(--x) / var(--w) * .25s);
+     phones toward them; each is looked at from straight in front of itself, carries a few degrees past upright and
+     comes back (the homepage's own swing, as an easing), and its reflection opens with it. Then the phones' light
+     crosses the name from their end outward, with an edge two letters soft (a mask that slides off each letter's lit
+     drawing as the edge passes it: scripts/stage/name has the same one), and the floor follows. */
+  .app-set .slab i { animation: name-block-up .46s backwards; animation-delay: calc(.02s + var(--x) / var(--w) * .2s);
     animation-timing-function: linear(0, .148 5%, .328 10%, .502 15%, .656 20%, .783 25%, .881 30%, .95 35%, .995 40%, 1.021 45%, 1.032 50%, 1.034 55%, 1.03 60%, 1.023 65%, 1.016 70%, 1.01 75%, 1.006 80%, 1.003 85%, 1.001 90%, 1); }
-  .app-set .slab b { animation: name-light linear backwards; animation-duration: calc(2 / (var(--w) + 2) * .32s); animation-delay: calc(.66s + max(0, var(--w) - var(--x) - .4) / (var(--w) + 2) * .32s); }
-  .app-set .slab.is-floor b { animation: name-lit linear backwards; animation-duration: calc(1 / (var(--w) + 2) * .32s); animation-delay: calc(.69s + (max(0, var(--w) - var(--x) - .4) + .7) / (var(--w) + 2) * .32s); }
-  .name-pool { transform-origin: 100% 0; animation: name-pool-in .32s cubic-bezier(.3, 0, .35, 1) .73s both; }
-  .name-contact { animation: name-contact-in .66s linear .16s both; }
-  @keyframes name-block-up { from { transform: translateX(calc((var(--w) / 2 - var(--x)) * 1em)) perspective(var(--slab-eye)) translateX(calc((var(--x) - var(--w) / 2) * 1em)) rotateX(90deg); }
-    to { transform: translateX(calc((var(--w) / 2 - var(--x)) * 1em)) perspective(var(--slab-eye)) translateX(calc((var(--x) - var(--w) / 2) * 1em)) rotateX(0deg); } }
-  @keyframes name-light { from { -webkit-mask: linear-gradient(90deg, transparent 1em, #000 1.75em) 0 0 / 3em 100% no-repeat; mask: linear-gradient(90deg, transparent 1em, #000 1.75em) 0 0 / 3em 100% no-repeat; }
-    to { -webkit-mask: linear-gradient(90deg, transparent 1em, #000 1.75em) -2em 0 / 3em 100% no-repeat; mask: linear-gradient(90deg, transparent 1em, #000 1.75em) -2em 0 / 3em 100% no-repeat; } }
+  .app-set .slab b { animation: name-light linear backwards; animation-duration: calc(2.15 / (var(--w) + 2.15) * .32s); animation-delay: calc(var(--on) + .06s + max(0, var(--w) - var(--x) - .4) / (var(--w) + 2.15) * .32s); }
+  .app-set .slab.is-floor b { animation: name-lit linear backwards; animation-duration: calc(1.1 / (var(--w) + 2.15) * .32s); animation-delay: calc(var(--on) + .09s + (max(0, var(--w) - var(--x) - .4) + .75) / (var(--w) + 2.15) * .32s); }
+  .name-pool { transform-origin: 100% 0; animation: name-pool-in .32s cubic-bezier(.3, 0, .35, 1) calc(var(--on) + .13s) both; }
+  .name-contact { animation: name-contact-in .56s linear .02s both; }
+  @keyframes name-block-up { from { transform: perspective(var(--slab-eye)) rotateX(90deg); } to { transform: perspective(var(--slab-eye)) rotateX(0deg); } }
+  @keyframes name-light { from { -webkit-mask: linear-gradient(90deg, transparent 1em, rgba(0, 0, 0, .04) 1.138em, rgba(0, 0, 0, .16) 1.288em, rgba(0, 0, 0, .34) 1.437em, rgba(0, 0, 0, .54) 1.575em, rgba(0, 0, 0, .72) 1.713em, rgba(0, 0, 0, .87) 1.862em, rgba(0, 0, 0, .96) 2.012em, #000 2.15em) 0 0 / 3.15em 100% no-repeat; mask: linear-gradient(90deg, transparent 1em, rgba(0, 0, 0, .04) 1.138em, rgba(0, 0, 0, .16) 1.288em, rgba(0, 0, 0, .34) 1.437em, rgba(0, 0, 0, .54) 1.575em, rgba(0, 0, 0, .72) 1.713em, rgba(0, 0, 0, .87) 1.862em, rgba(0, 0, 0, .96) 2.012em, #000 2.15em) 0 0 / 3.15em 100% no-repeat; }
+    to { -webkit-mask: linear-gradient(90deg, transparent 1em, rgba(0, 0, 0, .04) 1.138em, rgba(0, 0, 0, .16) 1.288em, rgba(0, 0, 0, .34) 1.437em, rgba(0, 0, 0, .54) 1.575em, rgba(0, 0, 0, .72) 1.713em, rgba(0, 0, 0, .87) 1.862em, rgba(0, 0, 0, .96) 2.012em, #000 2.15em) -2.15em 0 / 3.15em 100% no-repeat; mask: linear-gradient(90deg, transparent 1em, rgba(0, 0, 0, .04) 1.138em, rgba(0, 0, 0, .16) 1.288em, rgba(0, 0, 0, .34) 1.437em, rgba(0, 0, 0, .54) 1.575em, rgba(0, 0, 0, .72) 1.713em, rgba(0, 0, 0, .87) 1.862em, rgba(0, 0, 0, .96) 2.012em, #000 2.15em) -2.15em 0 / 3.15em 100% no-repeat; } }
   @keyframes name-pool-in { from { opacity: 0; transform: scaleX(.5); } }
   @keyframes name-contact-in { from { opacity: 0; transform: scale(.05, 2.4); transform-origin: 0 50%; } 24% { opacity: .12; transform: scale(.12, 2.4); transform-origin: 0 50%; } 68% { opacity: .5; transform: scale(1, 2.2); transform-origin: 0 50%; } 84% { opacity: 1; transform: none; transform-origin: 0 50%; } }
   @keyframes name-lit { from { opacity: 0; } }
+  @keyframes set-screen-on { from { opacity: 1; } }
   .form-done { animation: support-panel-in .28s ease both; }
   @keyframes support-panel-in { from { opacity: 0; } }
   @keyframes set-light-up { from { opacity: 0; } }
@@ -267,8 +275,10 @@
   .app-about .link-row { margin-top: calc(var(--u) * 13); row-gap: 0; }
   .gallery-row { --n: min(var(--count, 3.5), 3.5); }
   .has-picker .support-body { display: block; }
-  .has-form .support-write { padding-top: var(--space-inner); }
+  /* the form is one column no wider than a message reads well in, from the page's left edge; its button is as wide */
+  .has-form .support-write { padding-top: var(--space-inner); max-width: 560px; }
   .support-form { grid-template-columns: minmax(0, 1fr); }
+  .form-send { width: 100%; }
 }
 
 /* ---------- narrow screens: one readable column ---------- */
@@ -282,6 +292,9 @@
   /* an app's name is sized for a 350px column and shrinks with a narrower one */
   .app-set .floor-title { font-size: calc(var(--size-narrow) * min(1px, (100vw - 40px) / 350)); }
   .page-set .floor-title.is-mirror { --fade: 40px; }
+  /* a plain set's pool of light is wider than a phone's screen: there it would lie over the title's reflection as a grey
+     band from edge to edge, so it is narrowed to the title and turned down */
+  .set.is-plain .set-pool { opacity: .1; -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 90%); mask-image: linear-gradient(90deg, #000 30%, transparent 90%); }
   /* one phone alone is the size of the others here and stands in the middle; two stand in the middle as a pair */
   .app-set, .app-set[data-phones="none"] { --shift: 0px; --lx: calc(50% + var(--shift)); }
   .app-set[data-phones="right"] { --shift: -48px; }
@@ -294,7 +307,8 @@
   /* in one column the name is looked at from straight in front: no wall shows, and the face falls off toward its top */
   .app-set .slab { --slab-k: 0; --slab-fall: 180deg; }
   .app-set .slab i { --s0: var(--v0); --s1: var(--v1); }
-  .app-set .slab b { animation: name-lit .3s ease-out .66s backwards; }
+  .app-set .slab i, .app-set .slab b::before { text-shadow: none; }
+  .app-set .slab b { animation: name-lit .3s ease-out calc(var(--on, .5s) + .06s) backwards; }
   /* the name stands in the column here, not on the phones' floor: it puts nothing on that floor */
   .name-pool, .name-contact { display: none; }
   .app-copy .store-badge { height: 44px; }

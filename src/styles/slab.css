@@ -13,29 +13,35 @@
 .slab { --name-rgb: var(--rgb); --slab-k: .0115; --slab-vp: 50vw; position: relative; display: block; white-space: nowrap; }
 .slab-line { display: block; margin-left: calc(var(--ox, 0) * 1em); }   /* each line's ink starts on the slab's left edge, whatever its first letter's side bearing */
 .slab-line + .slab-line { margin-top: .097em; }
-/* a block. Its wall is eight steps of the letter's shape toward the vanishing point, never further apart than a stem is
-   wide, so they read as one surface: the two against the face are its lit corner, the last ones fall into shadow. A
-   letter on an upper line also shows a sliver of its underside, the eye being below it. */
+/* a block. Its wall is twelve steps of the letter's shape toward the vanishing point, each well under a pixel from
+   the last at any size, so a curve or a diagonal is one smooth surface and not a stair: the step against the face is
+   its lit corner, and from there the wall falls evenly into shadow. A letter on an upper line also shows a sliver of
+   its underside, the eye being below it. */
 .slab i { position: relative; display: inline-block; font-style: normal; transform-origin: 50% calc(100% + var(--up, 0) * .765em);
-  --dx: calc((var(--slab-vp) - var(--x) * 1em) * var(--slab-k) / 8); --dy: calc(var(--up, 0) * .765em * var(--slab-k) / 8);
+  --dx: calc((var(--slab-vp) - var(--x) * 1em) * var(--slab-k) / 12); --dy: calc(var(--up, 0) * .765em * var(--slab-k) / 12);
   /* where the light on the face is spent and where it is full, measured in the letter's own box: across the name, from
      its far end to its end by the phones (and, where the name is looked at from straight in front, from its top to the floor) */
   --h0: calc((.06 - var(--l)) * 1em); --h1: calc((.06 - var(--l) + var(--w) * .92) * 1em);
   --v0: calc((.1 - var(--row, 0) * .765) * 1em); --v1: calc((.7 + var(--up, 0) * .765) * 1em);
   --s0: var(--h0); --s1: var(--h1);
   /* unlit: a body a shade above the room's black; its wall takes a trace of the app's colour from the dark glass beside it */
-  --e1: color-mix(in srgb, rgb(var(--name-rgb)) 40%, #12110f); --e2: color-mix(in srgb, rgb(var(--name-rgb)) 30%, #100f0d); --e3: color-mix(in srgb, rgb(var(--name-rgb)) 20%, #0e0d0c);
+  --e1: color-mix(in srgb, rgb(var(--name-rgb)) 36%, #12110f); --e2: color-mix(in srgb, rgb(var(--name-rgb)) 30%, #100f0d); --e3: color-mix(in srgb, rgb(var(--name-rgb)) 16%, #0e0d0c);
   color: #1c1b19; }
-.slab i, .slab b::before { text-shadow: var(--dx) var(--dy) 0 var(--e1), calc(var(--dx) * 2) calc(var(--dy) * 2) 0 var(--e2), calc(var(--dx) * 3) calc(var(--dy) * 3) 0 var(--e2), calc(var(--dx) * 4) calc(var(--dy) * 4) 0 var(--e2),
-  calc(var(--dx) * 5) calc(var(--dy) * 5) 0 color-mix(in srgb, var(--e2), var(--e3) 34%), calc(var(--dx) * 6) calc(var(--dy) * 6) 0 color-mix(in srgb, var(--e2), var(--e3) 67%), calc(var(--dx) * 7) calc(var(--dy) * 7) 0 var(--e3), calc(var(--dx) * 8) calc(var(--dy) * 8) 0 var(--e3); }
-/* lit: the wall is the app's light itself, brightest at the corner it shares with the face; the face is the display
-   white with a breath of that colour in it, falling off away from the light and never to grey */
+.slab i, .slab b::before { text-shadow: var(--dx) var(--dy) 0 var(--e1), calc(var(--dx) * 2) calc(var(--dy) * 2) 0 var(--e2), calc(var(--dx) * 3) calc(var(--dy) * 3) 0 var(--e2), calc(var(--dx) * 4) calc(var(--dy) * 4) 0 color-mix(in srgb, var(--e2), var(--e3) 11%),
+  calc(var(--dx) * 5) calc(var(--dy) * 5) 0 color-mix(in srgb, var(--e2), var(--e3) 22%), calc(var(--dx) * 6) calc(var(--dy) * 6) 0 color-mix(in srgb, var(--e2), var(--e3) 33%), calc(var(--dx) * 7) calc(var(--dy) * 7) 0 color-mix(in srgb, var(--e2), var(--e3) 44%), calc(var(--dx) * 8) calc(var(--dy) * 8) 0 color-mix(in srgb, var(--e2), var(--e3) 56%),
+  calc(var(--dx) * 9) calc(var(--dy) * 9) 0 color-mix(in srgb, var(--e2), var(--e3) 67%), calc(var(--dx) * 10) calc(var(--dy) * 10) 0 color-mix(in srgb, var(--e2), var(--e3) 78%), calc(var(--dx) * 11) calc(var(--dy) * 11) 0 color-mix(in srgb, var(--e2), var(--e3) 89%), calc(var(--dx) * 12) calc(var(--dy) * 12) 0 var(--e3); }
+/* lit: the wall is the app's light itself, a shaded side and never an outline: a touch brighter at the corner it
+   shares with the face, then falling to under half of itself at its back edge. --wall is how much of the colour it
+   keeps (wallKeep in lib/stage-markup: a red or a very light colour keeps less, or beside the white face it reads
+   as a second printing of the letter). Only the wall is drawn here (the letter itself is clear, so no colour can
+   fringe the face's other edges); the face is the display white with a breath of that colour in it, falling off away
+   from the light and never to grey. */
 .slab b { position: absolute; left: -.02em; top: -.1em; padding: .1em .14em .03em .02em; font-weight: inherit; text-shadow: none;   /* (its box takes in the wall and the caps' overhang: the light is let onto it through a mask, see scripts/stage/name) */
   /* the wall takes the light as the face does: all of it by the phones, a good half of it at the far end, and less toward its back edge */
-  --lit: calc((.56 + .44 * var(--x) / var(--w)) * 100%);
+  --lit: calc((.56 + .44 * var(--x) / var(--w)) * var(--wall, 1) * 100%);
   --e0: color-mix(in srgb, rgb(var(--name-rgb)) var(--lit), #0b0a09);
-  --e1: color-mix(in srgb, var(--e0) 66%, #fff); --e2: var(--e0); --e3: color-mix(in srgb, var(--e0) 52%, #0b0a09);
-  color: var(--e0); }
+  --e1: color-mix(in srgb, var(--e0) 86%, #fff); --e2: var(--e0); --e3: color-mix(in srgb, var(--e0) 44%, #0b0a09);
+  color: transparent; }
 .slab.is-unlit b { opacity: 0; }
 .slab b::before, .slab b::after { content: var(--c); display: block; }
 .slab b::after { position: absolute; left: .02em; top: .1em; text-shadow: none; color: var(--c-ink-display); }

@@ -16,7 +16,7 @@ import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
 import { appPosters } from '../../data/app-previews';
 import { appStage, stageSides, stageSlots } from '../../data/app-stage';
 import { shelves } from '../../data/shelves';
-import { ARROW_LEFT, ARROW_RIGHT, nameLayout, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, nameLayout, ratingHtml, storeBadgesHtml, wallKeep } from '../../lib/stage-markup';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
 const { app } = Astro.props;
@@ -36,7 +36,7 @@ const related = sameShelf.length >= 2 ? sameShelf : others;
 const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category === app.category)!.more : 'More apps';
 ---
 <SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`}>
-  <section class="set app-set" data-phones={stageSides(stage)} style={`--rgb:${stage.rgb.join(',')};--name-w:${Math.round(name.width)}`} aria-labelledby="app-title">
+  <section class="set app-set" data-phones={stageSides(stage)} style={`--rgb:${stage.rgb.join(',')};--name-w:${Math.round(name.width)};--wall:${wallKeep(stage.rgb)}`} aria-labelledby="app-title">
     <div class="wrap set-above">
       <div class="set-light" aria-hidden="true"><i class="set-cone"></i><i class="set-halo"></i></div>
       <div class="app-copy">

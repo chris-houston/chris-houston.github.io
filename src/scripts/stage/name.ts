@@ -21,7 +21,7 @@
  */
 import type { App } from '../../data/apps';
 import { appStage } from '../../data/app-stage';
-import { NAME_PITCH, nameLetters, nameRise, slabHtml, type NameLetter } from '../../lib/stage-markup';
+import { NAME_PITCH, nameLetters, nameRise, slabHtml, wallKeep, type NameLetter } from '../../lib/stage-markup';
 import { STACKED } from './modes';
 import type { NameFit } from './name-fit';
 
@@ -31,8 +31,11 @@ type Run = { run: number; turn: number; carry: number };
 const RISE_LOAD: Run = { run: 0.25, turn: 0.5, carry: 3 }, RISE_SWITCH: Run = { run: 0.1, turn: 0.24, carry: 2.4 }, FALL: Run = { run: 0.06, turn: 0.115, carry: 0 };
 /** Seconds the phones' light takes to cross the name, on load and on a switch; and to leave it. */
 const WASH_LOAD = 0.32, WASH_SWITCH = 0.24, DOUSE = 0.11;
-/** The light's edge is this soft, and a block's mask slides this far to bring it across (ems; the widest block's box is under one). */
-const EDGE = 0.75, TRAVEL = 2;
+/** The light's edge is this soft (ems: about two letters, so no letter is ever cut in two by it), and a block's mask
+    slides this far to bring it across (the widest block's box is under one em: a clear em, the edge, a solid em). */
+const EDGE = 1.15, TRAVEL = 1 + EDGE;
+/** The edge is not a ramp but an S: light arriving has no line where it starts or where it is all there (a mask along `deg`). */
+const washMask = (deg: number): string => `linear-gradient(${deg}deg, transparent 1em, ${[[0.12, 0.04], [0.25, 0.16], [0.38, 0.34], [0.5, 0.54], [0.62, 0.72], [0.75, 0.87], [0.88, 0.96]].map(([at, alpha]) => `rgba(0, 0, 0, ${alpha}) ${(1 + EDGE * at).toFixed(3)}em`).join(', ')}, #000 ${1 + EDGE}em)`;
 /** The eye's distance from the name while a block turns, in name units (the stage's 1440-wide board). */
 const EYE = 1300;
 
@@ -105,10 +108,11 @@ export class StageName {
     this.dress();
   }
   private dress(): void {
-    const slug = this.apps[this.index].slug, rgb = (appStage[slug]?.rgb ?? [200, 200, 200]).join(',');
+    const slug = this.apps[this.index].slug, colour = appStage[slug]?.rgb ?? [200, 200, 200], rgb = colour.join(',');
     for (const el of this.slabs) {
       el.style.fontSize = `calc(var(--nu) * ${this.fit.size(slug)})`;
       el.style.setProperty('--name-rgb', rgb);
+      el.style.setProperty('--wall', String(wallKeep(colour)));
     }
     for (const el of this.floor) {
       el.style.setProperty('--name-rgb', rgb);
@@ -185,22 +189,24 @@ export class StageName {
   }
   /** Where a block is in a run that goes `along` the name, 0 first to 1 last. */
   private place(i: number, along: number): number { return along > 0 ? this.letters[i].u : 1 - this.letters[i].u; }
-  /** A block turned to `angle`, as seen from in front of the middle of the name (the block turns about its own middle's foot). */
-  private pose(i: number, angle: number, eye: number, mid: number): string {
-    const dx = +(mid - this.letters[i].x).toFixed(3);
-    return `translateX(${dx}em) perspective(${eye}em) translateX(${-dx}em) rotateX(${(-angle).toFixed(2)}deg)`;
-  }
+  /**
+   * A block turned to `angle` about the line the name stands on (its transform's origin is its own foot on that line,
+   * slab.css). Each block is looked at from straight in front of itself: its top goes away or comes forward evenly, both
+   * sides alike, so it reads as a slab tilting on its foot. (Looked at from one point in front of the middle of the
+   * name, the blocks at its ends lean toward that point as they tilt, and a flat letter leaning reads as an italic.)
+   */
+  private pose(angle: number, eye: number): string { return `perspective(${eye}em) rotateX(${(-angle).toFixed(2)}deg)`; }
   /** Sets every block moving: `curve` gives a block's angle for its own progress 0 to 1. */
   private move(fill: FillMode, curve: (i: number, p: number) => number): void {
     const old = this.moves; this.moves = [];
-    const slug = this.apps[this.index].slug, size = this.fit.size(slug), eye = +(EYE / size).toFixed(2), mid = this.fit.width(slug) / size / 2;
+    const eye = +(EYE / this.fit.size(this.apps[this.index].slug)).toFixed(2);
     const STEPS = 20;
     this.letters.forEach((_, i) => {
       const begin = this.begins[i] / this.total, span = this.spans[i] / this.total;
       const frames: Keyframe[] = [];
-      if (begin > 0.0005) frames.push({ offset: 0, transform: this.pose(i, curve(i, 0), eye, mid) });
-      for (let k = 0; k <= STEPS; k++) frames.push({ offset: Math.min(1, begin + span * k / STEPS), transform: this.pose(i, curve(i, k / STEPS), eye, mid) });
-      if (begin + span < 0.9995) frames.push({ offset: 1, transform: this.pose(i, curve(i, 1), eye, mid) });
+      if (begin > 0.0005) frames.push({ offset: 0, transform: this.pose(curve(i, 0), eye) });
+      for (let k = 0; k <= STEPS; k++) frames.push({ offset: Math.min(1, begin + span * k / STEPS), transform: this.pose(curve(i, k / STEPS), eye) });
+      if (begin + span < 0.9995) frames.push({ offset: 1, transform: this.pose(curve(i, 1), eye) });
       for (const blocks of this.blocks) if (blocks[i]) this.moves.push(blocks[i].animate(frames, { duration: this.total * 1000, fill }));
     });
     for (const animation of old) animation.cancel();
@@ -251,7 +257,7 @@ export class StageName {
     const lines = this.fit.lines(this.apps[this.index]), slug = this.apps[this.index].slug;
     // how far the edge has to go, in ems: across the name (or up it), and then off the last block
     const span = up ? nameRise(lines.length) : this.fit.width(slug) / this.fit.size(slug), speed = (span + TRAVEL) / wash;
-    const image = `linear-gradient(${up ? 180 : 90}deg, transparent 1em, #000 ${1 + EDGE}em)`, size = up ? `100% ${TRAVEL + 1}em` : `${TRAVEL + 1}em 100%`;
+    const image = washMask(up ? 180 : 90), size = up ? `100% ${TRAVEL + 1}em` : `${TRAVEL + 1}em 100%`;
     const from = '0 0', to = up ? `0 ${-TRAVEL}em` : `${-TRAVEL}em 0`;
     const frames: Keyframe[] = [0, 1].map(end => {
       const position = end ? to : from;

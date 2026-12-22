@@ -9,9 +9,9 @@ import { appStage, dailyLlamaRating, drawsStatus, stageSides, type StageScreen }
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, char => ESCAPES[char]);
 
-/** The big name's lines: an app's own breaks (app-stage.ts; `narrow`: those for the hero narrower than 1100px), or its last word on a line of its own. */
-export function titleLines(app: App, narrow = false): string[] {
-  const entry = appStage[app.slug], custom = (narrow && entry?.linesNarrow) || entry?.lines;
+/** The big name's lines: an app's own breaks (app-stage.ts; `narrow`: those for the hero narrower than 1100px; `stacked`: those for the hero in one column), or its last word on a line of its own. */
+export function titleLines(app: App, narrow = false, stacked = false): string[] {
+  const entry = appStage[app.slug], custom = (stacked && entry?.linesStacked) || (narrow && entry?.linesNarrow) || entry?.lines;
   if (custom) return [...custom];
   const words = app.name.split(' ');
   if (words.length <= 2) return words;
@@ -117,6 +117,17 @@ export function metaHtml(app: App): string {
   return `<p class="meta-row meta-tag" ${row(0)}>${escapeHtml(app.tagline)}</p>` +
     `<div class="meta-row meta-cta" ${row(1)}>${storeBadgesHtml(app)}<a class="btn is-ghost" href="/apps/${app.slug}/" aria-label="View app: ${escapeHtml(app.name)}">View app${ARROW_RIGHT}</a></div>` +
     (isLlama ? `<div class="meta-row meta-rating" ${row(2)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(3)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
+}
+
+/**
+ * How much of an app's colour the lit wall of its name keeps (slab.css, `--wall`), so that every app's wall reads as the
+ * shaded side of a block. Beside the warm white face a red at full strength reads as a second printing of the letter,
+ * out of register, and a very light colour (a yellow) as no side at all: those are taken down; the rest keep theirs.
+ */
+export function wallKeep(rgb: readonly number[]): number {
+  const [r, g, b] = rgb, luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (r > g * 1.7 && r > b * 1.25) return 0.72;   // reds and hot pinks
+  return luminance > 0.6 ? 0.84 : 1;
 }
 
 /** The display face's kerning between the pairs of caps the names have, in ems (measured from the shipped font, as GLYPHS). */

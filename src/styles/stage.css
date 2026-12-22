@@ -239,7 +239,9 @@
 /* ---------- narrower than 1100px the hero is composed for the screen it is on, in one of two ways (scripts/stage and
    scripts/stage/modes.ts ask the same questions). Both share a dock that is touched: icons never under 44px, in a row
    that scrolls sideways when it does not fit; and Daily Llama's rating and notice are the hero's last lines, under the
-   dock, in room every app has, so nothing above them is kept empty for the other twelve. ---------- */
+   dock. The hero is that much taller while Daily Llama is on stage (.has-fine, kept by scripts/stage) and ends at the
+   dock for the other twelve, so nothing is kept empty for them and nothing above the dock moves: only the page under
+   the hero does. ---------- */
 @media (max-width: 1099px) {
   .stage { --cx: var(--page-edge); --safe-b: env(safe-area-inset-bottom, 0px); --dock-gap: max(10px, calc(var(--u) * 14)); }
   /* (.stage-title keeps the name's unit where the script can read it) */
@@ -247,7 +249,7 @@
   .dock-shelf { left: 0; right: 0; bottom: calc(var(--dock-i) * -.6); transform: none; gap: var(--dock-gap); padding: calc(var(--dock-i) * .5) var(--cx) calc(var(--dock-i) * .6);
     overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--cx);
     /* a row that runs off the screen fades out there rather than stopping mid-icon */
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 28px), transparent); }
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - var(--cx)), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - var(--cx)), transparent); }   /* (within the row's own padding: a row that fits loses nothing to it) */
   .dock-shelf::-webkit-scrollbar { display: none; }
   /* a row that fits stands in the middle (auto margins, so one that does not fit still starts at its first icon) */
   .dock-icon { width: var(--dock-i); height: var(--dock-i); scroll-snap-align: center; }
@@ -284,7 +286,7 @@
     --fx: 50vw;
     --col: calc(100vw - var(--cx) * 2);
     --cy: calc(var(--header-h) + var(--u) * 16);
-    --copy-h: calc(var(--cu) * 171);
+    --copy-h: calc(var(--cu) * 83 + max(44px, var(--u) * 44) * 2);   /* (two rows of the line, and two rows of buttons that are never under 44px) */
     --dock-i: max(44px, calc(var(--u) * 52));
     --dock-zone: calc(var(--dock-i) + var(--u) * 50 + var(--safe-b));
     --gap-a: calc(var(--u) * 22);
@@ -301,21 +303,27 @@
     --dock-y: calc(var(--fy) + var(--u) * 22);
     --fine-y: calc(var(--fy) + var(--dock-zone) + 8px);
     --fine-h: 76px;
-    height: calc(var(--fy) + var(--dock-zone) + var(--fine-h)); min-height: 0;
+    height: calc(var(--fy) + var(--dock-zone)); min-height: 0;
   }
+  .stage.has-fine { height: calc(var(--fy) + var(--dock-zone) + var(--fine-h)); }
   @supports (height: 100svh) { .stage { --vh: 100svh; } }
   /* stacked, the name runs the width of the screen and is looked at from straight in front, with the phones' light
-     coming up from below it: no wall shows, the face falls off toward its top, and the floor keeps only the foot of it */
+     coming up from below it: no wall shows and the face falls off toward its top. There is one floor here, the phones':
+     the name stands over them on no line of its own, with no reflection and no pool of light (the phones stand where
+     they would lie); under its feet is only the soft shadow of a body. */
   .stage-title .slab { --slab-k: 0; --slab-fall: 180deg; }
   .stage-title .slab i { --s0: var(--v0); --s1: var(--v1); }
-  .stage-title.is-mirror { -webkit-mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .16) calc(var(--nu) * 16), transparent calc(var(--nu) * 40)); mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .16) calc(var(--nu) * 16), transparent calc(var(--nu) * 40)); }
-  .stage-name-pool { left: 0; width: 100%; height: calc(var(--u) * 70); }
+  .stage-title .slab i, .stage-title .slab b::before { text-shadow: none; }
+  .stage-title.is-mirror { display: none; }
+  .stage-name-pool { display: none; }
   .stage-copy { width: var(--col); }
   /* every app's line is set in two rows here (the column is narrow enough that the shortest one breaks, and the rows
      are balanced), so the buttons under it are in the same place for all of them */
   .meta-tag { font-size: calc(var(--cu) * 25); max-width: 10.6em; min-height: 2.28em; }
-  /* the stores side by side, the button to the app's page across the column under them */
+  /* the buttons are one block the width of the column, in two rows, the same for every app: the stores share the first
+     (one store has it to itself) and the button to the app's page is the second, as tall as they are */
   .meta-cta { margin-top: calc(var(--cu) * 16); gap: calc(var(--cu) * 10); max-width: calc(var(--cu) * 350); }
+  .meta-cta .store-badge { flex: 1 1 0; justify-content: center; }
   .meta-cta .btn { flex: 1 1 100%; }
   .store-badge-text span { font-size: calc(var(--u) * 16); }
 }
@@ -327,14 +335,16 @@
     --cu: min(clamp(1.2px, calc(100vw / 640), 1.5px), var(--u));
     --cy: calc(var(--header-h) + var(--cu) * 22);
     --copy-h: calc(var(--cu) * 91);
-    --dock-i: clamp(52px, calc((100vw - 40px - 12 * 16px) / 13), 64px);
-    --dock-gap: 16px;
+    /* all thirteen icons stand in the row wherever they fit at a size that can be touched (from about 730px wide) */
+    --dock-gap: clamp(10px, 1.4vw, 16px);
+    --dock-i: clamp(44px, calc((100vw - var(--cx) * 2 - 12 * var(--dock-gap) - 1px) / 13), 64px);
     --name-block: min(calc(var(--col) * .31), calc(var(--flex) * .34));
     --ph: min(calc(var(--col) * .74), calc(var(--flex) - var(--name-block)), max(calc(var(--flex) - var(--name-block) - var(--fine-h)), calc(var(--col) * .62)));
     --fine-h: 60px;
   }
   .meta-tag { max-width: none; min-height: 1.14em; white-space: nowrap; }
   .meta-cta { margin-top: calc(var(--cu) * 18); max-width: none; }
+  .meta-cta .store-badge { flex: none; }
   .meta-cta .btn { flex: none; }
   .meta-rating, .meta-fine { max-width: none; }
 }
@@ -354,10 +364,11 @@
     --nu: max(var(--u), .42px);
     --dock-y: calc(var(--fy) + (var(--dock-zone) - var(--safe-b) - var(--dock-i)) * .42);
     --fine-y: calc(100vh + 10px);
-    --fine-h: 62px;
-    height: calc(100vh + var(--fine-h)); min-height: 0;
+    --fine-h: 62px; --side-h: 100vh;
+    height: var(--side-h); min-height: 0;
   }
-  @supports (height: 100dvh) { .stage { --fy: calc(100dvh - var(--dock-zone)); --fine-y: calc(100dvh + 10px); height: calc(100dvh + var(--fine-h)); } }
+  @supports (height: 100dvh) { .stage { --side-h: 100dvh; --fy: calc(100dvh - var(--dock-zone)); --fine-y: calc(100dvh + 10px); } }
+  .stage.has-fine { height: calc(var(--side-h) + var(--fine-h)); }
   .meta-tag { font-size: max(20px, calc(var(--cu) * 28)); white-space: nowrap; }
   .meta-cta { margin-top: max(14px, calc(var(--cu) * 22)); flex-wrap: nowrap; }
   .meta-fine { top: calc(var(--fine-y) - var(--cy) + 24px); white-space: nowrap; }

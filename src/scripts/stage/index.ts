@@ -315,6 +315,8 @@ function initStage(): void {
       if (i === current) icon.setAttribute('aria-current', 'true'); else icon.removeAttribute('aria-current');
     });
     indicator.target = current;
+    // Daily Llama's rating and notice are the hero's last lines: it is taller by them while that app is on stage (stage.css)
+    stage!.classList.toggle('has-fine', apps[current].slug === 'daily-llama');
     syncTip();
     if (compact) {
       const icon = icons[current];

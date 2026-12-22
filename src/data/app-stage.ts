@@ -44,6 +44,8 @@ export type AppStage = {
   lines?: readonly string[];
   /** The breaks where the name has a narrow column of its own (the hero narrower than 1100px), when they differ. */
   linesNarrow?: readonly string[];
+  /** The breaks where the hero is one column (stacked), when they differ again: there a name has a block two lines tall to itself. */
+  linesStacked?: readonly string[];
   /** [left, centre, right]. Every app has the centre screen; a side it has no honest screen for is `null`. */
   screens: readonly [StageScreen | null, StageScreen, StageScreen | null];
 };
@@ -104,7 +106,7 @@ export const appStage: Record<string, AppStage> = {
   },
   // one line: on two, "Em" stands alone with a hole beside it
   'stack-em': {
-    rgb: [96, 120, 255], lines: ['Stack Em'],
+    rgb: [96, 120, 255], lines: ['Stack Em'], linesStacked: ['Stack', 'Em'],
     screens: [
       screen('stack-em', 1, 'A short tower', 'own'),
       screen('stack-em', 2, 'Start screen', 'own'),

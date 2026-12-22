@@ -14,7 +14,8 @@ if (page && 'IntersectionObserver' in window && !window.matchMedia('(prefers-red
       entry.target.classList.add('is-shown');
       observer.unobserve(entry.target);
     }
-  }, { rootMargin: '0px 0px -8% 0px' });
+  // (narrower than 1100px the first shelf's name shows at the foot of the first screen, under the hero's dock: it is revealed there)
+  }, { rootMargin: window.matchMedia('(max-width: 1099px)').matches ? '0px' : '0px 0px -8% 0px' });
   page.classList.add('is-live');
   for (const el of page.querySelectorAll('[data-reveal]')) observer.observe(el);
 }
