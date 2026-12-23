@@ -1,0 +1,208 @@
+/* The support page. Without JavaScript, or with no form endpoint, it is .support-plain: the title on its floor, the
+   address, then every app as a row (icon, name, email link, policies). With both (html.has-picker, then .has-form
+   once the script runs) it is .big: every app's icon tiled into one giant app icon that stands on the floor, and
+   beside it the headline and the form, which ends clear of the floor line. */
+
+/* ---------- the plain page ---------- */
+.big { display: none; }
+.has-picker .big { display: block; }
+.has-picker .support-plain { display: none; }
+.support-body { padding-bottom: var(--space-section); }
+.support-general { max-width: calc(var(--u) * 640); font-size: max(17px, calc(var(--u) * 21)); line-height: 1.45; }
+.support-general p + p { margin-top: calc(var(--u) * 12); }
+.support-address { -webkit-user-select: all; user-select: all; }
+.support-apps { margin-top: var(--space-inner); }
+.support-apps li { display: flex; align-items: center; gap: calc(var(--u) * 28); padding: calc(var(--u) * 15) 0; border-top: 1px solid var(--c-line); }
+.support-apps li:last-child { border-bottom: 1px solid var(--c-line); }
+.panel-main { flex: 1; display: flex; align-items: center; gap: calc(var(--u) * 18); }
+.panel-main img { width: calc(var(--u) * 40); height: calc(var(--u) * 40); border-radius: var(--radius-icon); flex: none; }
+.panel-name { flex: 1; font-size: inherit; font-weight: 600; }
+.panel-links { display: flex; gap: calc(var(--u) * 28); width: calc(var(--u) * 290); }
+
+/* ---------- the big icon's page ----------
+   --app-rgb is the chosen app's light, on the floor and in the air; --name-rgb colours the last line of its name (the title `Support` is all in it, so it is ink). --step is the one distance between the column's parts: headline, line, fields, button.
+   The last of them stays --space-inner clear of the floor line. The floor is a part of the grid, so that in one column it can lie between icon and form. */
+.big { --app-rgb: 150, 156, 168; --name-rgb: 248, 246, 242; --head: calc(var(--u) * 100); --gap: calc(var(--u) * 76); --floor-h: calc(var(--u) * 172); --step: calc(var(--u) * 24); position: relative; isolation: isolate; padding-top: calc(var(--header-h) + var(--u) * 48); }
+.big-grid { display: grid; column-gap: var(--gap); grid-template-columns: minmax(0, 612fr) minmax(0, 560fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon head" "icon row" "icon form" "floor floor"; }
+.big-glow { position: absolute; z-index: -1; left: 50%; top: var(--header-h); width: calc(var(--u) * 1300); height: calc(var(--u) * 660); margin-left: calc(var(--u) * -970); pointer-events: none; opacity: 0; transition: opacity .5s ease;
+  background: radial-gradient(closest-side, rgba(var(--app-rgb), .36), transparent); }
+.big.is-chosen .big-glow, .big.is-chosen .big-floor::after { opacity: 1; }
+
+/* the icon. Every tile is cropped a little inside its artwork, so that no icon's own edge shows. */
+.big-icon { grid-area: icon; align-self: end; position: relative; width: 100%; aspect-ratio: 1; border-radius: var(--radius-icon); overflow: hidden; isolation: isolate; }
+.big-tile { position: absolute; display: block; padding: 0; border: 0; background: rgba(var(--rgb), .25); overflow: hidden; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.big-icon img { position: absolute; left: -6%; top: -6%; width: 112%; max-width: none; height: 112%; object-fit: cover; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.big-tile::after { content: ""; position: absolute; inset: 0; background: var(--c-bg); opacity: 0; transition: opacity .16s ease; }
+.is-pointed .big-tile:not(.is-hot)::after, .is-filled:not(.is-emptying) .big-tile::after { opacity: .58; }
+.big-tile:focus-visible { outline-width: 3px; outline-offset: -4px; z-index: 1; }
+.big-name { position: absolute; z-index: 2; left: 5%; right: 5%; bottom: 5%; padding: 7px 2px; border-radius: 8px; background: var(--c-bg); font-size: max(12.5px, calc(var(--u) * 14)); line-height: 1.08; font-weight: 600; opacity: 0; transform: translateY(6px); transition: opacity .16s ease, transform .16s ease; }
+.is-name-top .big-name { bottom: auto; top: 5%; }
+.is-hot .big-name { opacity: 1; transform: none; }
+/* the chosen app's icon, growing out of its tile until it is the whole shape */
+.big-full { position: absolute; z-index: 3; inset: 0; overflow: hidden; visibility: hidden; transform-origin: 0 0; }
+.is-filled .big-full { visibility: visible; }
+/* nothing is shown until the script has the pictures: then the icon arrives (or the address's app is there) */
+.big:not(.is-ready) .big-tile, .big:not(.is-ready) .big-letters { opacity: 0; }
+/* the arrival (scripts/burst.ts): the tiles leave the shape's outline, but come up only from behind the floor line. The
+   icon itself takes a press meanwhile. Daily Llama is in front of those that burst from behind it. */
+.is-arriving .big-icon { overflow: visible; border-radius: 0; clip-path: inset(-60% -60% 0); }
+.is-arriving .big-tile { pointer-events: none; will-change: transform, opacity; }
+.is-arriving .big-tile[data-app="daily-llama"] { z-index: 1; }
+
+/* (one column: the page went back to its top for the move) */
+.big-moving .site-header { background-color: var(--c-bg); transition: none; }
+
+/* the floor: across the whole window, with the icon's reflection in it */
+.big-floor { grid-area: floor; position: relative; height: var(--floor-h); }
+.big-floor::before, .big-floor::after { content: ""; position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; margin-left: -50vw; pointer-events: none; }
+.big-floor::before { border-top: 1px solid var(--c-line-strong); background: linear-gradient(#1b1a18, transparent); }
+.big-floor::after { border-top: 1px solid rgba(var(--app-rgb), .7); background: linear-gradient(rgba(var(--app-rgb), .24), transparent); opacity: 0; transition: opacity .5s ease; }
+.big-mirror { position: absolute; z-index: 1; left: 0; top: 1px; width: calc((100% - var(--gap)) * 612 / 1172); height: 82%; overflow: hidden; opacity: .34; pointer-events: none; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.big-mirror .big-icon { transform: scaleY(-1); }
+
+/* The headline: the page's title, the app under the pointer (unlit), or the chosen app, in the homepage's lettering
+   (flat-name.css). It is as tall as --head allows and as wide as its column allows (--wide and --tall are the drawing's
+   size in design pixels, 100 of them to an em), and always stands on the same line. */
+.big-head { grid-area: head; container-type: inline-size; height: var(--head); margin-bottom: var(--step); display: flex; align-items: flex-end; }
+.big-letters { display: block; perspective: 900px; }
+.big-line { display: block; font-size: min(var(--head) * 100 / var(--tall), 100cqi * 100 / var(--wide)); }
+.big-block { display: none; }
+.big-letters.is-unlit .flat-letter { fill: #a9a6a1; }
+
+/* one line between the headline and the form: what to do, or the chosen app's links and the way back */
+.big-row { grid-area: row; position: relative; height: max(42px, calc(var(--u) * 42)); margin-bottom: var(--step); }
+.big-hint, .big-chosen { position: absolute; inset: 0; display: flex; align-items: center; transition: opacity .2s ease; }
+.big-hint { font-size: max(17px, calc(var(--u) * 21)); line-height: 1.3; transition-delay: .3s; }
+.big-chosen { white-space: nowrap; gap: calc(var(--u) * 20); font-size: max(15px, calc(var(--u) * 16)); opacity: 0; visibility: hidden; }
+.big-chosen .btn { --btn-h: max(42px, calc(var(--u) * 42)); --btn-pad: calc(var(--u) * 16); --btn-text: max(15px, calc(var(--u) * 15)); --btn-radius: 10px; }
+.big-links { display: flex; gap: inherit; }
+.is-chosen .big-hint { opacity: 0; visibility: hidden; transition-delay: 0s; }
+.is-sending .big-chosen .btn { opacity: .5; cursor: default; }
+.is-sending .big-tile { cursor: default; }
+.is-chosen .big-chosen { opacity: 1; visibility: visible; transition-delay: .18s; }
+
+/* ---------- the form ----------
+   Every field is a label (bold, with a grey hint beside it) over a lit surface with a hairline edge. The message takes
+   what height the icon beside it leaves. Whatever the page scrolls into view (a field with a mistake, the notice, the
+   confirmation) stops clear of the header: scroll-padding-top is its height and these margins are the air under it. */
+.support-write { grid-area: form; padding-bottom: var(--space-inner); visibility: hidden; }
+.has-form .support-write { visibility: visible; }
+.support-form { display: flex; flex-direction: column; height: 100%; gap: var(--step); }
+.form-trap { display: none; }
+.field { position: relative; }
+.field-message { flex: 1; display: flex; flex-direction: column; }
+.field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--step); }
+.field > input, .field > textarea { scroll-margin-top: 44px; }
+.form-notice, .form-done-title { scroll-margin-top: 16px; }
+.field > label { display: block; font-size: max(15px, calc(var(--u) * 15.5)); line-height: 1.3; font-weight: 600; }
+.field-hint { margin-left: .3em; font-weight: 400; color: var(--c-ink-grey); }
+.field > input, .field > textarea { display: block; width: 100%; margin: calc(var(--u) * 8) 0 0; padding: 12px 16px; border: 1px solid rgba(255, 255, 255, .3); border-radius: var(--radius-md); background: var(--c-bg-raised); color: var(--c-ink); caret-color: rgb(var(--c, var(--ink-rgb)));
+  font: inherit; font-size: max(17px, calc(var(--u) * 17.5)); line-height: 1.5; -webkit-appearance: none; appearance: none; outline: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+.field > textarea { flex: 1 0 auto; height: 0; min-height: 78px; resize: none; }
+.field ::placeholder { color: var(--c-ink-grey); opacity: 1; }
+.field > input:hover, .field > textarea:hover { border-color: rgba(255, 255, 255, .42); }
+/* focus: the edge turns to ink; the ring is for the keyboard */
+.field > input:focus, .field > textarea:focus { --edge: var(--c-ink); border-color: var(--edge); box-shadow: 0 0 0 1px var(--edge); background: #1a1917; }
+.by-keys .field > input:focus, .by-keys .field > textarea:focus { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
+.field [aria-invalid="true"], .field [aria-invalid="true"]:hover { border-color: var(--c-alert); }
+.field [aria-invalid="true"]:focus { --edge: var(--c-alert); }
+.field > input:-webkit-autofill { -webkit-text-fill-color: var(--c-ink); caret-color: var(--c-ink); box-shadow: 0 0 0 100px var(--c-bg-raised) inset; }
+.field-error, .field-count { margin-top: calc(var(--u) * 8); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; }
+.field-error { color: var(--c-alert); }
+.field-count { position: absolute; right: 0; top: 0; margin: 0; color: var(--c-ink-grey); font-variant-numeric: tabular-nums; }
+/* a send that failed: said above the button, with the way out in the sentence */
+.form-notice.is-on { margin-bottom: var(--step); padding-left: calc(var(--u) * 16); border-left: 2px solid var(--c-alert); }
+.form-act { display: flex; flex-wrap: wrap; align-items: center; gap: 16px var(--step); }
+.form-send { --btn-h: max(54px, calc(var(--u) * 54)); --btn-pad: 28px; --btn-text: max(17px, calc(var(--u) * 17.5)); min-width: calc(var(--u) * 216); }
+.form-or { font-size: max(15px, calc(var(--u) * 15.5)); }
+.form-or a { display: inline-block; padding: 11px 0; margin: -11px 0; }   /* (44px tall to a finger) */
+/* sent: the confirmation takes the form's place. The icon and the headline still say what the message was about. */
+.is-sent .big-row { display: none; }
+.form-done-title { width: fit-content; margin: calc(var(--u) * 20) 0 0; font-size: max(44px, calc(var(--u) * 72)); line-height: .92; border-radius: 4px; }
+.form-done-title:focus { outline: 0; }
+.form-done-email { overflow-wrap: anywhere; }
+.form-done-text { margin-top: calc(var(--u) * 20); font-size: max(19px, calc(var(--u) * 23)); line-height: 1.42; letter-spacing: -.014em; }
+.form-again { --btn-h: max(48px, calc(var(--u) * 48)); --btn-text: max(16px, calc(var(--u) * 16)); margin-top: calc(var(--u) * 32); }
+@media (prefers-reduced-motion: no-preference) {
+  .form-done { animation: support-panel-in .28s ease both; }
+  @keyframes support-panel-in { from { opacity: 0; } }
+}
+
+@media (max-width: 1099px) {
+  .big { --gap: 44px; --head: 80px; --step: 16px; --space-inner: 24px; }
+  /* (less room beside a smaller icon: the button and the address stay on one line, and a mistake's note takes its line from the message) */
+  .form-send { --btn-pad: 20px; min-width: 0; }
+  .form-act { column-gap: 14px; }
+  .field > textarea { min-height: 50px; }
+}
+
+/* ---------- one column (scripts/big-icon.ts has the same width): the headline, the icon on its floor, then the form.
+   With an app chosen the icon is small, its name stands beside it on the same floor as a block of lines, and the form
+   comes up under it. ---------- */
+/* a small window on its side (a phone turned): still two columns, the icon as tall as the screen leaves under the header */
+@media (min-width: 641px) and (max-width: 990px) and (orientation: landscape) {
+  .big { --gap: 28px; --head: 50px; --step: 14px; --floor-h: 64px; padding-top: calc(var(--header-h) + 18px); }
+  .big-grid { --side: min(44vw, calc(100vh - var(--header-h) - 44px)); grid-template-columns: var(--side) minmax(0, 1fr); }
+  .big-icon { align-self: start; }
+  .big-hint { font-size: 16px; }
+  .big-row { height: 44px; margin-bottom: 8px; }
+  .big-chosen { gap: 14px; font-size: 15px; }
+  .big-chosen .btn { --btn-h: 44px; }
+  .big-chosen .text-link { padding: 11px 0; }
+  .big-name { display: none; }
+  .big-mirror { width: var(--side); }
+  .field > textarea { min-height: 104px; }
+  .form-act { row-gap: 8px; }
+}
+@media (min-width: 641px) and (max-width: 760px) and (orientation: landscape) {
+  .field-pair { grid-template-columns: minmax(0, 1fr); }
+  .big-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 990px) and (orientation: portrait), (max-width: 640px) {
+  .big { --head: 66px; --floor-h: 64px; --small: 170px; --step: 22px; padding-top: calc(var(--header-h) + 28px); padding-bottom: 24px; }
+  .big-grid { max-width: 460px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "row" "icon" "floor" "form"; }
+  .big-head { margin-bottom: 14px; }
+  .big-row { height: 30px; margin-bottom: 14px; }
+  /* (the reflection ends clear of what follows it) */
+  .big-floor { margin-bottom: var(--step); }
+  .support-write { padding-bottom: 0; }
+  .big-hint { font-size: 17px; }
+  .big-mirror { width: 100%; height: 56px; }
+  .big-name { display: none; }
+  .big-glow { width: 900px; margin-left: -450px; height: 560px; }
+  .big.is-chosen .big-grid { column-gap: 16px; grid-template-columns: var(--small) minmax(0, 1fr); grid-template-areas: "icon head" "floor floor" "row row" "form form"; }
+  .is-chosen .big-mirror .big-icon { width: var(--small); }
+  .is-chosen .big-head { height: auto; margin: 0; align-items: flex-end; }
+  .is-chosen .big-line { display: none; }
+  /* (as wide as its column, or a little less tall than the icon beside it) */
+  .is-chosen .big-block { display: block; font-size: min(100cqi * 100 / var(--wide), (var(--small) - 12px) * 100 / var(--tall)); }
+  .is-chosen .big-row { height: 44px; margin-bottom: var(--step); }
+  /* (the two swap places as the page changes shape, so they do not cross-fade) */
+  .big-hint, .big-chosen { transition: none; }
+  .big-chosen { gap: 14px; }
+  .big-chosen .btn { --btn-h: 44px; --btn-pad: 12px; }
+  .big-chosen .text-link { padding: 11px 0; }
+  .field-pair { grid-template-columns: minmax(0, 1fr); }
+  .field > input, .field > textarea { margin-top: 8px; }
+  .field > textarea { min-height: 148px; }
+  .form-send { width: 100%; }
+  .form-or { width: 100%; text-align: center; overflow-wrap: anywhere; }
+}
+/* (the links' second words stay in their names) */
+@media (max-width: 400px) {
+  .big-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 380px) {
+  .big { --small: 136px; }
+  .big-hint { font-size: min(17px, calc((100vw - 40px) / 19.2)); }
+}
+@media (max-width: 760px) {
+  .support-apps li { flex-wrap: wrap; gap: 6px 14px; }
+  .panel-main { flex: 1 1 100%; flex-wrap: wrap; gap: 4px 14px; }
+  .panel-email { flex-basis: 100%; padding-left: 54px; }
+  .panel-links { width: auto; padding-left: 54px; gap: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .big *, .big *::before, .big *::after { transition: none; }
+}

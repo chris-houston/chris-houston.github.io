@@ -1,0 +1,26 @@
+---
+/**
+ * The homepage under the hero, in the order of src/data/apps.ts: the apps after the one the hero opens with each have a
+ * stage of their own (Scene), the copy on one side and then the other, and the rest stand together in one row.
+ */
+import '../../styles/shelves.css';
+import Scene from '../Scene.astro';
+import ShelfItem from '../ShelfItem.astro';
+import { apps } from '../../data/apps';
+/** Which store posters each of them shows (left, centre, right); without any it is the app's screens in drawn phones. */
+const scenes: { slug: string; posters?: readonly [number, number, number] }[] = [
+  { slug: 'idle-hobo' },
+  { slug: 'idle-harvest', posters: [1, 0, 3] },
+  { slug: 'woof' },
+];
+const rest = apps.slice(1).filter(app => !scenes.some(scene => scene.slug === app.slug));
+---
+<div id="apps">
+  {scenes.map((scene, index) => <Scene {...scene} flip={index % 2 === 0} />)}
+</div>
+<section class="home-section more-apps" aria-labelledby="more-apps" data-reveal>
+  <h2 class="shelf-title display" id="more-apps">More apps</h2>
+  <ul class="more-row">
+    {rest.map((app, index) => <li style={`--k:${index}`}><ShelfItem app={app} /></li>)}
+  </ul>
+</section>

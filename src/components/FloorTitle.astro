@@ -1,0 +1,13 @@
+---
+/**
+ * A page's title (Support, not found) standing on a floor line: plain text, 96 design pixels, 60px in one column.
+ * Rendered twice by a set: once as the page's <h1>, and once flipped under the line as its reflection (`mirror`, hidden
+ * from assistive tech).
+ */
+interface Props { lines: readonly string[]; mirror?: boolean; id?: string; }
+const { lines, mirror = false, id } = Astro.props;
+const Tag = mirror ? 'div' : 'h1';
+---
+<Tag class:list={['floor-title display', { 'is-mirror': mirror }]} style="--size:96;--size-narrow:60" aria-hidden={mirror ? 'true' : undefined} id={id}>
+  {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
+</Tag>

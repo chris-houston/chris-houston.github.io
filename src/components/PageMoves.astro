@@ -1,0 +1,69 @@
+---
+/**
+ * Going from one page to another, where the browser can animate it (cross-document view transitions; every other
+ * browser simply loads the page). The header stays where it is and the page fades (styles/page-moves.css). When an
+ * app's page is opened from one of its icons, or left for a page that shows one, the icon travels between the two.
+ * It has to run before the page is first drawn, so it is inline in the <head>.
+ */
+---
+<script is:inline>
+  (function () {
+    if (!('onpagereveal' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var KEY = 'moving-icon', pressed = null;
+    /* Safari's pictures of a page have no depth: phones that stand at an angle go flat for as long as pages move */
+    var flat = /^Apple/.test(navigator.vendor);
+    /* (where the browser keeps nothing for a page, no icon travels) */
+    function keep(slug) { try { if (slug) sessionStorage.setItem(KEY, slug); else sessionStorage.removeItem(KEY); return true; } catch (error) { return false; } }
+    function kept() { try { return sessionStorage.getItem(KEY); } catch (error) { return null; } }
+    addEventListener('click', function (event) { pressed = event.target.closest ? event.target.closest('a') : null; }, true);
+    function slugOf(url) { var found = /^\/apps\/([^/]+)\/$/.exec(new URL(url).pathname); return found && found[1]; }
+    /* the app whose icon travels: the one being opened, or else the one being left */
+    function mover(activation) { return activation && activation.from && activation.entry ? slugOf(activation.entry.url) || slugOf(activation.from.url) : null; }
+    /* its icon: in the link that was pressed, beside it, or the first one on the screen (never a reflection) */
+    function iconOf(slug, link) {
+      var query = '[data-app-icon="' + slug + '"]', beside = link && link.closest('section');
+      var all = [].concat(link ? Array.from(link.querySelectorAll(query)) : [], beside ? Array.from(beside.querySelectorAll(query)) : [], Array.from(document.querySelectorAll(query)));
+      return all.find(function (icon) {
+        var box = icon.getBoundingClientRect();
+        return box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth && !icon.closest('.is-mirror, .scene-floor');
+      });
+    }
+    function lift(icon, transition) {
+      icon.style.viewTransitionName = 'app-icon';
+      transition.finished.catch(function () {}).then(function () { icon.style.viewTransitionName = ''; });
+    }
+    /* (a page that was scrolled has the header as a band: it goes with that page) */
+    function band(set) { try { var was = sessionStorage.getItem('moving-band'); if (set) sessionStorage.setItem('moving-band', '1'); else sessionStorage.removeItem('moving-band'); return was; } catch (error) { return null; } }
+    addEventListener('pageswap', function (event) {
+      keep(null);
+      band(event.viewTransition && scrollY > 8);
+      var slug = event.viewTransition && mover(event.activation), icon = slug && iconOf(slug, pressed);
+      pressed = null;
+      if (icon && keep(slug)) lift(icon, event.viewTransition);
+    });
+    addEventListener('pagereveal', function (event) {
+      var slug = kept();
+      keep(null);
+      var banded = band(false);
+      if (!event.viewTransition) return;
+      var root = document.documentElement, icon = slug && slug === mover(window.navigation && navigation.activation) && !root.classList.contains('stage-prelude') && iconOf(slug);
+      root.classList.add('has-moved');
+      if (banded) root.classList.add('has-moved-band');
+      if (window.navigation && navigation.activation && navigation.activation.navigationType === 'traverse') root.classList.add('has-come-back');
+      if (icon) {
+        root.classList.add('has-moved-icon');
+        /* from the homepage the app is already on a lit stage, and it stays lit */
+        if (new URL(navigation.activation.from.url).pathname === '/') root.classList.add('has-moved-stage');
+        /* (between the two the stage is the same picture, and must not dip as one page fades into the other) */
+        if (root.classList.contains('has-moved-stage') || location.pathname === '/') root.classList.add('is-same-stage');
+        lift(icon, event.viewTransition);
+      }
+      if (!flat) return;
+      /* so there the homepage is simply there (from an app's page it is the same stage), and so is an app's page opened from it */
+      if (location.pathname === '/' || root.classList.contains('is-same-stage')) { event.viewTransition.ready.catch(function () {}); event.viewTransition.skipTransition(); return; }
+      /* and on any other page the stage waits in the dark, and comes on once the move is over */
+      root.classList.add('has-moved-flat', 'is-moving-flat');
+      event.viewTransition.finished.catch(function () {}).then(function () { root.classList.remove('is-moving-flat'); });
+    });
+  })();
+</script>

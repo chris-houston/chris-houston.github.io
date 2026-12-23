@@ -1,0 +1,109 @@
+---
+/**
+ * The homepage hero: a dark stage with an app's phones fanned on a reflective floor (three, or as many as the app has
+ * honest screens for: `data-phones` on the stage says which sides are standing), lit in the
+ * current app's colour, the app's name standing on the floor and a dock of every app's icon.
+ *
+ * This renders the complete default state (Daily Llama) as plain HTML, the name included: the app's icon at the height
+ * of the text and the name in flat lettering beside it (lockupHtml, flat-name.css), named by plain text in the
+ * <h1> that holds them, with a pool of colour and a contact shadow on the floor. scripts/stage takes it over to switch apps.
+ */
+import '../../styles/flat-name.css';
+import '../../styles/stage.css';
+import Phone from './Phone.astro';
+import { apps } from '../../data/apps';
+import { appStage, stageSides } from '../../data/app-stage';
+import { ARROW_LEFT, ARROW_RIGHT, metaHtml } from '../../lib/stage-markup';
+import { dockIcon } from '../../lib/pictures';
+import { lockupHtml, lockupWidth, shapeOf } from '../../lib/flat-name';
+const app = apps[0];
+const stage = appStage[app.slug];
+const shape = shapeOf(app.slug);
+const nameHtml = lockupHtml(app.slug, app.icon);
+const rgb = stage.rgb.join(',');
+// (--name-w and --name-h size the name to its column in the stacked hero until the script has measured the stage)
+const nameStyle = `--name-rgb:${rgb};--name-w:${lockupWidth(shape)};--name-h:${shape.height}`;
+const floorStyle = `--name-rgb:${rgb};--name-w:${Math.round(lockupWidth(shape))}`;
+// the phones are painted back to front: left, right, then the centre one on top
+const order = [0, 2, 1] as const;
+---
+<script is:inline>
+  /* Before first paint: where the load sequence will run, hold the stage dark so the finished hero never
+     flashes ahead of it. scripts/stage lifts this as it starts; the timer lifts it if that script never arrives. */
+  (function () {
+    try {
+      var root = document.documentElement, from = document.referrer && new URL(document.referrer), seen = null;
+      /* (come home from an app's page, that app is on stage, standing; and the opening is for the first time in a visit) */
+      try { seen = sessionStorage.getItem('opening-seen'); sessionStorage.setItem('opening-seen', '1'); } catch (error) { /* it plays again */ }
+      var app = from && from.origin === location.origin && (/^\/apps\/([^/]+)\/$/.exec(from.pathname) || [])[1];
+      if (app || (seen && from && from.origin === location.origin)) root.dataset.returnTo = app || '';
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      /* (the page as it is written has the first app on stage: nothing to wait for) */
+      var kept = (history.state && history.state.app) || root.dataset.returnTo;
+      if (kept === 'daily-llama' || kept === '') return;
+      root.classList.add('stage-prelude');
+      setTimeout(function () { if (root.classList.contains('stage-prelude')) { root.classList.remove('stage-prelude'); root.classList.add('stage-shown'); } }, 1200);
+    } catch (error) { /* the hero is already complete */ }
+  })();
+</script>
+<section class="stage has-fine" id="stage" data-stage data-phones={stageSides(stage)} style={`--rgb:${rgb}`} aria-label="Featured app">
+  <div class="stage-lights" aria-hidden="true">
+    <div class="light-set a"><i class="light-cone"></i><i class="light-halo"></i></div>
+    <div class="light-set b"><i class="light-cone"></i><i class="light-halo"></i></div>
+  </div>
+  <div class="stage-washes" aria-hidden="true">
+    <div class="light-set a"><i class="light-wash"></i></div>
+    <div class="light-set b"><i class="light-wash"></i></div>
+  </div>
+  <div class="stage-floor" aria-hidden="true"></div>
+  <div class="stage-pools" aria-hidden="true">
+    <div class="light-set a"><i class="light-pool"></i></div>
+    <div class="light-set b"><i class="light-pool"></i></div>
+  </div>
+
+  <i class="stage-name-pool" aria-hidden="true" style={floorStyle}></i>
+  <i class="stage-name-flash" aria-hidden="true" style="display:none"></i>
+  <i class="stage-name-wave" aria-hidden="true" style="display:none"></i>
+  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror><span class="lockup" style={nameStyle} set:html={nameHtml}></span></div>
+  <h1 class="stage-title" data-title><span class="sr-only" data-title-text>{app.name}</span><span class="lockup" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
+
+  <i class="stage-name-contact" aria-hidden="true" style={floorStyle}></i>
+
+  <i class="stage-contact" aria-hidden="true"></i>
+
+  <div class="rig" data-rig>
+    <div class="rig-world">
+      {order.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}${slot === 1 ? '' : ' is-side'}`} position={slot} depth drawn loading={slot === 1 ? 'first' : undefined} />)}
+    </div>
+  </div>
+
+  <p class="sr-only" role="status" data-said></p>
+  <div class="stage-copy" data-copy>
+    <div class="stage-meta" style={`--meta-rgb:${rgb}`} set:html={metaHtml(app)}></div>
+  </div>
+
+  <!-- the phones are one link to the app's page -->
+  <a class="rig-link" href={`/apps/${app.slug}/`} aria-label={`View app: ${app.name}`} data-rig-link draggable="false"></a>
+
+  <nav class="dock" aria-label="Apps">
+    <div class="dock-shelf" data-shelf>
+      <i class="dock-spot" aria-hidden="true"></i>
+      {apps.map((item, index) => (
+        <a class:list={['dock-icon', { 'is-current': index === 0 }]} href={`/apps/${item.slug}/`} data-index={index} style={`--c:${appStage[item.slug].rgb.join(',')}`} aria-label={item.name} aria-current={index === 0 ? 'true' : undefined} draggable="false">
+          <span class="dock-icon-art"><img src={dockIcon(item.icon)} alt="" width="56" height="56" draggable="false" /></span>
+          <span class="dock-icon-reflection" aria-hidden="true"><img src={dockIcon(item.icon)} alt="" width="56" height="56" draggable="false" loading="lazy" /></span>
+        </a>
+      ))}
+      <div class="dock-tip" aria-hidden="true"></div>
+    </div>
+    <div class="dock-keys" data-keys hidden>
+      <button type="button" data-step="-1" aria-label="Previous app"><Fragment set:html={ARROW_LEFT} /></button>
+      <button type="button" data-step="1" aria-label="Next app"><Fragment set:html={ARROW_RIGHT} /></button>
+    </div>
+  </nav>
+
+  <svg class="stage-grain" aria-hidden="true"><filter id="stage-grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#stage-grain)"/></svg>
+</section>
+<script>
+  import '../../scripts/stage';
+</script>

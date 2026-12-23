@@ -1,0 +1,17 @@
+---
+/** The site footer: the same on every page. The wordmark stands on the footer's line, without a reflection, and does not move. */
+import '../styles/site-footer.css';
+import Standing from './Standing.astro';
+---
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-floor">
+      <a class="site-footer-mark" href="/" aria-label="Houston Apps, home"><Standing text="Houston Apps" mirror={false} /></a>
+      <ul>
+        <li><a class="text-link" href="/apps/">Apps</a></li>
+        <li><a class="text-link" href="/support/">Support</a></li>
+      </ul>
+    </div>
+    <p>© {new Date().getFullYear()} Chris Houston</p>
+  </div>
+</footer>

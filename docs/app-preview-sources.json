@@ -1,411 +1,848 @@
 {
-  "checked_date": "2026-10-22",
+  "checked_date": "2026-12-21",
   "notes": [
-    "Official App Store and Google Play promotional screenshots, resized to WebP without changing their content.",
-    "Store previews may include marketing artwork and older example app content."
+    "Official App Store and Google Play screenshots as published on each app’s store page, resized to 1000px wide WebP (quality 82) without changing their content.",
+    "Most are store posters (a picture of a phone on a coloured background, often with a caption), not raw screen captures. Some show older example content.",
+    "The homepage and the app pages show app screens in a drawn phone. Those pictures are in public/images/app-stage/ (see \"derived\"); src/data/app-stage.ts lists them. They hold only pixels of the store originals: nothing is blurred, cloned or painted in, and the one fill is a single flat colour, listed per picture. The store posters are the only material there is, so a screen is taken from a poster wherever that can be done honestly: laid flat where the phone is pictured at an angle, and ended at a boundary of its own (between two cards or rows) above anything the poster lays over it or where the poster cuts it off. Three apps still show two phones instead of three. A few posters are also shown whole, on the app pages of Idle Hobo, Idle Harvest and Elementals Alchemy and further down the homepage; a poster whose screen is already in a phone on the page is not shown again.",
+    "Daily Llama’s store page has ten screenshots; eight are used here (two collages of tilted phones are left out).",
+    "Smaller copies for phones and ordinary screens stand beside the pictures: -360 and -480 of the drawn phones' screens (scripts/build-stage-screens.py) and -360, -540 and -720 of the posters shown whole (scripts/build-image-sizes.py)."
   ],
   "assets": [
     {
       "slug": "daily-llama",
       "provider": "App Store",
-      "store_url": "https://apps.apple.com/us/app/daily-llama/id1445977851",
-      "note": "Reuses the four existing official previews. Original image URLs are recorded in docs/asset-sources.json."
+      "label": "Item shop",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6b/c5/eb/6bc5eb41-a052-6c17-821f-a5d710c9925b/c8afb5b6-ae53-4c5f-813f-1d5117ab5d0f_Item_Shop.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/daily-llama/preview-1.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "daily-llama",
+      "provider": "App Store",
+      "label": "Item details",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/4a/90/fa/4a90fae0-7f12-8f60-7be4-abf8088cf007/7945d7f2-0e7e-4f54-a920-ccaf0a6284a1_Item_Details.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/daily-llama/preview-2.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "daily-llama",
+      "provider": "App Store",
+      "label": "Weapon stats",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/71/69/71/716971c4-ea38-6eee-69cd-2b626794f170/9702228f-ce80-40c0-861c-d51278fd59f9_Weapon_Stats.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/daily-llama/preview-3.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "daily-llama",
+      "provider": "App Store",
+      "label": "Battle pass",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/13/97/23/13972356-6ad1-de35-6f18-13001da8874e/495300c0-16a3-4cef-a34e-e7fe506089c1_Battle_Pass.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/daily-llama/preview-4.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "daily-llama",
+      "provider": "App Store",
+      "label": "Challenges",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f4/37/f4/f437f4dd-5e21-f697-cc03-9b0156d173ea/2d28f76c-dfec-40ab-af0a-3db4b6226556_Challenges.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/daily-llama/preview-5.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "daily-llama",
+      "provider": "App Store",
+      "label": "Player stats",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a8/29/4a/a8294af7-e533-def6-2f69-400340949b98/73fa481a-fc63-4267-93bf-ccc6d03e8ca9_Stats.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/daily-llama/preview-6.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "daily-llama",
+      "provider": "App Store",
+      "label": "Map",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f6/5e/2b/f65e2b0c-7390-dd9c-65af-9c7c44e678c7/6b86c15a-64eb-48b2-bc7b-dd6ec934d385_Map.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/daily-llama/preview-7.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "daily-llama",
+      "provider": "App Store",
+      "label": "Cosmetics",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3a/63/29/3a632902-be11-a2f4-897c-37f69a8ce040/75b53b00-9bd9-4f02-a990-15eb80fabc50_All_Costmetics.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/daily-llama/preview-8.webp",
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "unblock-me-colors",
       "provider": "App Store",
-      "label": "Sliding puzzles",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/91/a3/ca/91a3caf4-c652-2a46-cda4-daf01edd7489/1__U00282_U0029.jpg/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/91/a3/ca/91a3caf4-c652-2a46-cda4-daf01edd7489/1__U00282_U0029.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/unblock-me-colors/id6762630544?uo=4",
+      "label": "Title artwork",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/91/a3/ca/91a3caf4-c652-2a46-cda4-daf01edd7489/1__U00282_U0029.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/unblock-me-colors/preview-1.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "unblock-me-colors",
       "provider": "App Store",
-      "label": "Learn the moves",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/20/40/3d/20403d1b-d6da-d7a9-bf4e-3900a48082a1/2__U00284_U0029.jpg/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/20/40/3d/20403d1b-d6da-d7a9-bf4e-3900a48082a1/2__U00284_U0029.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/unblock-me-colors/id6762630544?uo=4",
+      "label": "Level 1",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/20/40/3d/20403d1b-d6da-d7a9-bf4e-3900a48082a1/2__U00284_U0029.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/unblock-me-colors/preview-2.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "unblock-me-colors",
       "provider": "App Store",
-      "label": "Tougher challenges",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/78/be/f6/78bef6a4-8ad5-fb4f-f0e0-2480e0215bd1/3__U00284_U0029.jpg/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/78/be/f6/78bef6a4-8ad5-fb4f-f0e0-2480e0215bd1/3__U00284_U0029.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/unblock-me-colors/id6762630544?uo=4",
+      "label": "Level 2993",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/78/be/f6/78bef6a4-8ad5-fb4f-f0e0-2480e0215bd1/3__U00284_U0029.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/unblock-me-colors/preview-3.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
+    },
+    {
+      "slug": "unblock-me-colors",
+      "provider": "App Store",
+      "label": "Daily level",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/40/84/7d/40847de3-374e-f112-7ad5-89b8d4b0901c/4.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
+      "local_path": "public/images/app-previews/unblock-me-colors/preview-4.webp",
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "gel-glide",
       "provider": "App Store",
-      "label": "Swipe, slide, solve",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/75/f8/39/75f83978-9806-edaf-574e-3809854855ec/1.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/75/f8/39/75f83978-9806-edaf-574e-3809854855ec/1.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/gel-glide/id6762057714?uo=4",
+      "label": "Level 2",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/75/f8/39/75f83978-9806-edaf-574e-3809854855ec/1.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/gel-glide/preview-1.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "gel-glide",
       "provider": "App Store",
-      "label": "Explore the levels",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0f/fc/21/0ffc2134-18a9-ce1c-1cae-3a3c926d1156/2.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0f/fc/21/0ffc2134-18a9-ce1c-1cae-3a3c926d1156/2.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/gel-glide/id6762057714?uo=4",
+      "label": "Level 301",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/0f/fc/21/0ffc2134-18a9-ce1c-1cae-3a3c926d1156/2.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/gel-glide/preview-2.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "gel-glide",
       "provider": "App Store",
-      "label": "Daily puzzles",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f5/90/e0/f590e088-617e-0822-319f-140f21630f59/3.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f5/90/e0/f590e088-617e-0822-319f-140f21630f59/3.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/gel-glide/id6762057714?uo=4",
+      "label": "Daily puzzle",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f5/90/e0/f590e088-617e-0822-319f-140f21630f59/3.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/gel-glide/preview-3.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "idle-harvest",
       "provider": "App Store",
-      "label": "Welcome to the farm",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b4/94/e8/b494e8c1-da48-dbb5-a8cc-c7f580591128/1.jpg/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b4/94/e8/b494e8c1-da48-dbb5-a8cc-c7f580591128/1.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/idle-harvest-farm-empire/id6760675821?uo=4",
+      "label": "Title artwork",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b4/94/e8/b494e8c1-da48-dbb5-a8cc-c7f580591128/1.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/idle-harvest/preview-1.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "idle-harvest",
       "provider": "App Store",
-      "label": "Grow your harvest",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/2b/8a/20/2b8a20c6-5394-b6c4-aabe-0e7993b3abe7/2__U00281_U0029.jpg/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/2b/8a/20/2b8a20c6-5394-b6c4-aabe-0e7993b3abe7/2__U00281_U0029.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/idle-harvest-farm-empire/id6760675821?uo=4",
+      "label": "Producers",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/2b/8a/20/2b8a20c6-5394-b6c4-aabe-0e7993b3abe7/2__U00281_U0029.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/idle-harvest/preview-2.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "idle-harvest",
       "provider": "App Store",
-      "label": "Upgrade your farm",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b1/38/0a/b1380afb-6e35-ba05-6030-7ef8cdb352b2/3__U00282_U0029.jpg/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b1/38/0a/b1380afb-6e35-ba05-6030-7ef8cdb352b2/3__U00282_U0029.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/idle-harvest-farm-empire/id6760675821?uo=4",
+      "label": "Upgrades",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b1/38/0a/b1380afb-6e35-ba05-6030-7ef8cdb352b2/3__U00282_U0029.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/idle-harvest/preview-3.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
+    },
+    {
+      "slug": "idle-harvest",
+      "provider": "App Store",
+      "label": "Daily spin",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a7/45/b5/a745b54d-c8a2-2daf-b9c8-73dc43428fbd/4.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2688,
+      "local_path": "public/images/app-previews/idle-harvest/preview-4.webp",
+      "width": 1000,
+      "height": 2164
+    },
+    {
+      "slug": "idle-harvest",
+      "provider": "App Store",
+      "label": "Achievements",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/82/86/c5/8286c542-a650-d911-950e-8ae8d4682bc8/5.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2688,
+      "local_path": "public/images/app-previews/idle-harvest/preview-5.webp",
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "idle-hobo",
       "provider": "App Store",
-      "label": "Street legend",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d9/ea/3b/d9ea3b57-8b53-20f3-6aad-be09653f3508/Intro.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d9/ea/3b/d9ea3b57-8b53-20f3-6aad-be09653f3508/Intro.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/idle-hobo-street-legend/id6778127503?uo=4",
+      "label": "Title artwork",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/d9/ea/3b/d9ea3b57-8b53-20f3-6aad-be09653f3508/Intro.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/idle-hobo/preview-1.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "idle-hobo",
       "provider": "App Store",
-      "label": "Build your character",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/d3/8d/2d/d38d2de8-bbd7-c4c6-1aea-a465a6ffc5ca/Home.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/d3/8d/2d/d38d2de8-bbd7-c4c6-1aea-a465a6ffc5ca/Home.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/idle-hobo-street-legend/id6778127503?uo=4",
+      "label": "Home",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/d3/8d/2d/d38d2de8-bbd7-c4c6-1aea-a465a6ffc5ca/Home.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/idle-hobo/preview-2.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "idle-hobo",
       "provider": "App Store",
-      "label": "Battle your rivals",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/74/62/2f/74622fcc-7476-1a79-b2a3-09af1ea558cb/Battle.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/74/62/2f/74622fcc-7476-1a79-b2a3-09af1ea558cb/Battle.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/idle-hobo-street-legend/id6778127503?uo=4",
+      "label": "Battle matchup",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/74/62/2f/74622fcc-7476-1a79-b2a3-09af1ea558cb/Battle.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/idle-hobo/preview-3.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
+    },
+    {
+      "slug": "idle-hobo",
+      "provider": "App Store",
+      "label": "Inventory",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5d/98/b3/5d98b3b0-2a83-4fb4-5046-bb053c97623c/Items.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
+      "local_path": "public/images/app-previews/idle-hobo/preview-4.webp",
+      "width": 1000,
+      "height": 2164
+    },
+    {
+      "slug": "idle-hobo",
+      "provider": "App Store",
+      "label": "Jobs",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0d/ae/3a/0dae3aaf-4084-e5f9-90e8-f09230c7ba14/Jobs.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
+      "local_path": "public/images/app-previews/idle-hobo/preview-5.webp",
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "grade-pal",
       "provider": "App Store",
-      "label": "Your courses",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple118/v4/66/8d/9c/668d9cd2-bd3f-4daf-341e-2080af6d122f/mzl.jxatrbvg.png/392x696bb.png",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple118/v4/66/8d/9c/668d9cd2-bd3f-4daf-341e-2080af6d122f/mzl.jxatrbvg.png/640x1280bb.png",
-      "store_url": "https://apps.apple.com/us/app/grade-pal-1-grade-tracker/id1442410668?uo=4",
+      "label": "Courses",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple118/v4/66/8d/9c/668d9cd2-bd3f-4daf-341e-2080af6d122f/mzl.jxatrbvg.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/grade-pal/preview-1.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "grade-pal",
       "provider": "App Store",
       "label": "Grade calculator",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple128/v4/5d/a4/24/5da42473-890f-d807-166a-5791eb41e441/mzl.okvcwpwg.png/392x696bb.png",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple128/v4/5d/a4/24/5da42473-890f-d807-166a-5791eb41e441/mzl.okvcwpwg.png/640x1280bb.png",
-      "store_url": "https://apps.apple.com/us/app/grade-pal-1-grade-tracker/id1442410668?uo=4",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple128/v4/5d/a4/24/5da42473-890f-d807-166a-5791eb41e441/mzl.okvcwpwg.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/grade-pal/preview-2.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "grade-pal",
       "provider": "App Store",
-      "label": "Custom courses",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple128/v4/17/33/4a/17334ab0-31f1-d209-f432-b2d0dd882bff/mzl.qacfmsue.png/392x696bb.png",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple128/v4/17/33/4a/17334ab0-31f1-d209-f432-b2d0dd882bff/mzl.qacfmsue.png/640x1280bb.png",
-      "store_url": "https://apps.apple.com/us/app/grade-pal-1-grade-tracker/id1442410668?uo=4",
+      "label": "New course",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple128/v4/17/33/4a/17334ab0-31f1-d209-f432-b2d0dd882bff/mzl.qacfmsue.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/grade-pal/preview-3.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "grade-pal",
+      "provider": "App Store",
+      "label": "One course",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple118/v4/58/8b/62/588b625e-cbe3-5129-7d06-8834de8eadbc/mzl.exxvjjws.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/grade-pal/preview-4.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "grade-pal",
+      "provider": "App Store",
+      "label": "Add a grade",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple128/v4/61/4b/ea/614bea93-3481-068a-1ca1-c771a2a3a3c1/mzl.cikyjitn.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/grade-pal/preview-5.webp",
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "elementals-alchemy",
       "provider": "App Store",
-      "label": "A world of elements",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource122/v4/93/65/e5/9365e5e7-fbe2-6a0b-1406-a3e246db0977/7790701d-19b1-4e78-acf6-922e3c241bc0_1.png/392x696bb.png",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource122/v4/93/65/e5/9365e5e7-fbe2-6a0b-1406-a3e246db0977/7790701d-19b1-4e78-acf6-922e3c241bc0_1.png/640x1280bb.png",
-      "store_url": "https://apps.apple.com/us/app/elementals-alchemy/id6478245563?uo=4",
+      "label": "Title artwork",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource122/v4/93/65/e5/9365e5e7-fbe2-6a0b-1406-a3e246db0977/7790701d-19b1-4e78-acf6-922e3c241bc0_1.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/elementals-alchemy/preview-1.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "elementals-alchemy",
       "provider": "App Store",
-      "label": "Merge elements",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource112/v4/b2/01/93/b20193b7-9061-4c57-144b-b73e8da4a212/c41f0263-2d54-4fa8-8989-54ca1dd0d8c3_2.png/392x696bb.png",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource112/v4/b2/01/93/b20193b7-9061-4c57-144b-b73e8da4a212/c41f0263-2d54-4fa8-8989-54ca1dd0d8c3_2.png/640x1280bb.png",
-      "store_url": "https://apps.apple.com/us/app/elementals-alchemy/id6478245563?uo=4",
+      "label": "Merging",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource112/v4/b2/01/93/b20193b7-9061-4c57-144b-b73e8da4a212/c41f0263-2d54-4fa8-8989-54ca1dd0d8c3_2.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/elementals-alchemy/preview-2.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "elementals-alchemy",
       "provider": "App Store",
-      "label": "New discoveries",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource122/v4/b8/fa/36/b8fa3623-9145-10d6-ca44-212fcee23426/efb1a87a-d488-4698-b673-11038466e4db_3.png/392x696bb.png",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource122/v4/b8/fa/36/b8fa3623-9145-10d6-ca44-212fcee23426/efb1a87a-d488-4698-b673-11038466e4db_3.png/640x1280bb.png",
-      "store_url": "https://apps.apple.com/us/app/elementals-alchemy/id6478245563?uo=4",
+      "label": "A new element",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource122/v4/b8/fa/36/b8fa3623-9145-10d6-ca44-212fcee23426/efb1a87a-d488-4698-b673-11038466e4db_3.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/elementals-alchemy/preview-3.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "elementals-alchemy",
+      "provider": "App Store",
+      "label": "Categories",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource112/v4/66/97/2e/66972e3c-9cb4-6474-078b-a7147c8bec18/daad7384-0b05-456a-81a8-252257cdc4b9_4.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/elementals-alchemy/preview-4.webp",
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "stack-em",
       "provider": "App Store",
-      "label": "Build your tower",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/70/f2/37/70f23793-fbb5-65bb-0346-2470def88ef5/1.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/70/f2/37/70f23793-fbb5-65bb-0346-2470def88ef5/1.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/stack-em-tower/id6761726968?uo=4",
+      "label": "Start screen",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/70/f2/37/70f23793-fbb5-65bb-0346-2470def88ef5/1.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/stack-em/preview-1.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "stack-em",
       "provider": "App Store",
-      "label": "Find your balance",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/79/c8/c3/79c8c32a-2367-8a57-c40a-a4231f8ac49d/2.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/79/c8/c3/79c8c32a-2367-8a57-c40a-a4231f8ac49d/2.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/stack-em-tower/id6761726968?uo=4",
+      "label": "A short tower",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/79/c8/c3/79c8c32a-2367-8a57-c40a-a4231f8ac49d/2.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/stack-em/preview-2.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "stack-em",
       "provider": "App Store",
-      "label": "Reach new heights",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/70/6c/84/706c84f8-1651-d551-597c-9f191000b08c/3.png/320x480bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/70/6c/84/706c84f8-1651-d551-597c-9f191000b08c/3.png/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/stack-em-tower/id6761726968?uo=4",
+      "label": "A tall tower",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/70/6c/84/706c84f8-1651-d551-597c-9f191000b08c/3.png/1290x2796bb.png",
+      "source_width": 1242,
+      "source_height": 2688,
       "local_path": "public/images/app-previews/stack-em/preview-3.webp",
-      "width": 591,
-      "height": 1280
+      "width": 1000,
+      "height": 2164
     },
     {
       "slug": "woof",
       "provider": "Google Play",
-      "label": "The dog community",
-      "source_url": "https://play-lh.googleusercontent.com/sv3DX8HQ17FcYhv4mK_ItqGUJ7ArDkaPCRiRK3wReXQW4kPS-bHmSbEmCPaVYVFsCjew2WL8-TvibZVDHUu51g=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/sv3DX8HQ17FcYhv4mK_ItqGUJ7ArDkaPCRiRK3wReXQW4kPS-bHmSbEmCPaVYVFsCjew2WL8-TvibZVDHUu51g=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.woof&hl=en_US",
+      "label": "Home feed",
+      "source_url": "https://play-lh.googleusercontent.com/sv3DX8HQ17FcYhv4mK_ItqGUJ7ArDkaPCRiRK3wReXQW4kPS-bHmSbEmCPaVYVFsCjew2WL8-TvibZVDHUu51g=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/woof/preview-1.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "woof",
       "provider": "Google Play",
-      "label": "Explore more dogs",
-      "source_url": "https://play-lh.googleusercontent.com/2K3lVq21cWVbh9L6e0CPG0uNMo3wA7DQjFcGJcpCUPSRtsvPqqs2Z-Ux6jONtgTQGEgqFmtm6jUDYc0hl1iG=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/2K3lVq21cWVbh9L6e0CPG0uNMo3wA7DQjFcGJcpCUPSRtsvPqqs2Z-Ux6jONtgTQGEgqFmtm6jUDYc0hl1iG=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.woof&hl=en_US",
+      "label": "Explore",
+      "source_url": "https://play-lh.googleusercontent.com/2K3lVq21cWVbh9L6e0CPG0uNMo3wA7DQjFcGJcpCUPSRtsvPqqs2Z-Ux6jONtgTQGEgqFmtm6jUDYc0hl1iG=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/woof/preview-2.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "woof",
       "provider": "Google Play",
-      "label": "Find your favorites",
-      "source_url": "https://play-lh.googleusercontent.com/CNC5fXdBopGm6OVeY2xPDqPRKnKB_KK2HP7BB_Jq_n-hQz7LOfC6UVpDxdW92cLUIDdUSto-yr2pyFf3GHojim8=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/CNC5fXdBopGm6OVeY2xPDqPRKnKB_KK2HP7BB_Jq_n-hQz7LOfC6UVpDxdW92cLUIDdUSto-yr2pyFf3GHojim8=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.woof&hl=en_US",
+      "label": "Dog categories",
+      "source_url": "https://play-lh.googleusercontent.com/CNC5fXdBopGm6OVeY2xPDqPRKnKB_KK2HP7BB_Jq_n-hQz7LOfC6UVpDxdW92cLUIDdUSto-yr2pyFf3GHojim8=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/woof/preview-3.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "north-pole",
       "provider": "Google Play",
-      "label": "Christmas planning",
-      "source_url": "https://play-lh.googleusercontent.com/fBBJBuAAnjj5ziKTwo7f0yIZjz6KQNmxmR3YMCPtix7EgKE5f2_nFpG_vPxObzVitjt-ukzwfOOTHSqAkbnhLA=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/fBBJBuAAnjj5ziKTwo7f0yIZjz6KQNmxmR3YMCPtix7EgKE5f2_nFpG_vPxObzVitjt-ukzwfOOTHSqAkbnhLA=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.northpole&hl=en_US",
+      "label": "Welcome screen",
+      "source_url": "https://play-lh.googleusercontent.com/fBBJBuAAnjj5ziKTwo7f0yIZjz6KQNmxmR3YMCPtix7EgKE5f2_nFpG_vPxObzVitjt-ukzwfOOTHSqAkbnhLA=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/north-pole/preview-1.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "north-pole",
       "provider": "Google Play",
-      "label": "Everyone on your list",
-      "source_url": "https://play-lh.googleusercontent.com/-4knwXCno6XpASVsNOsOCifzv8gkrNg0Xu2jgkXu29AFdXljNTy0IrfkF1UpA8SCh9XTxjTqvlaj4Yz3c9WLMbI=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/-4knwXCno6XpASVsNOsOCifzv8gkrNg0Xu2jgkXu29AFdXljNTy0IrfkF1UpA8SCh9XTxjTqvlaj4Yz3c9WLMbI=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.northpole&hl=en_US",
+      "label": "Everyone on the list",
+      "source_url": "https://play-lh.googleusercontent.com/-4knwXCno6XpASVsNOsOCifzv8gkrNg0Xu2jgkXu29AFdXljNTy0IrfkF1UpA8SCh9XTxjTqvlaj4Yz3c9WLMbI=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/north-pole/preview-2.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "north-pole",
       "provider": "Google Play",
-      "label": "Gift budgets",
-      "source_url": "https://play-lh.googleusercontent.com/q4L-i1aQDZDjSVpyVgrex_WPcnSHuPWRc8Szf81xmqzqvN6SDmSb5lrzzy9fW5olKh-C4-2wjJ1yQ1xDN72hzw=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/q4L-i1aQDZDjSVpyVgrex_WPcnSHuPWRc8Szf81xmqzqvN6SDmSb5lrzzy9fW5olKh-C4-2wjJ1yQ1xDN72hzw=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.northpole&hl=en_US",
+      "label": "One person",
+      "source_url": "https://play-lh.googleusercontent.com/q4L-i1aQDZDjSVpyVgrex_WPcnSHuPWRc8Szf81xmqzqvN6SDmSb5lrzzy9fW5olKh-C4-2wjJ1yQ1xDN72hzw=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/north-pole/preview-3.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "jokes",
       "provider": "Google Play",
-      "label": "A daily laugh",
-      "source_url": "https://play-lh.googleusercontent.com/MqiSSxnYh1D8TJOTrsCgXRKbw9ZWCXwaVoJAR7-DN6rdPH5E_PPWnTvyEAta0zpln07NMTSsGS0CE9Mt64ABUA=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/MqiSSxnYh1D8TJOTrsCgXRKbw9ZWCXwaVoJAR7-DN6rdPH5E_PPWnTvyEAta0zpln07NMTSsGS0CE9Mt64ABUA=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.jokes&hl=en_US",
+      "label": "Home",
+      "source_url": "https://play-lh.googleusercontent.com/MqiSSxnYh1D8TJOTrsCgXRKbw9ZWCXwaVoJAR7-DN6rdPH5E_PPWnTvyEAta0zpln07NMTSsGS0CE9Mt64ABUA=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/jokes/preview-1.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "jokes",
       "provider": "Google Play",
-      "label": "Joke categories",
-      "source_url": "https://play-lh.googleusercontent.com/gYGKVsubbaYUO4iqQfE_EfmepEMVVIA3G21ue-ogTmV-0b3wMhN9wy6v_KQu8nCr2bi0YoDY4nvqnCRCAIu3kw=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/gYGKVsubbaYUO4iqQfE_EfmepEMVVIA3G21ue-ogTmV-0b3wMhN9wy6v_KQu8nCr2bi0YoDY4nvqnCRCAIu3kw=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.jokes&hl=en_US",
+      "label": "Categories",
+      "source_url": "https://play-lh.googleusercontent.com/gYGKVsubbaYUO4iqQfE_EfmepEMVVIA3G21ue-ogTmV-0b3wMhN9wy6v_KQu8nCr2bi0YoDY4nvqnCRCAIu3kw=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/jokes/preview-2.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "jokes",
       "provider": "Google Play",
-      "label": "Your favorites",
-      "source_url": "https://play-lh.googleusercontent.com/VmszNqxhD71m_8W7gEx7FV99Bp_-g4zeRoUR3IJoYJwNd5bim0NbehoAkgF2oEIBo7X-0Yddtc8Y9yknx5aGwg=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/VmszNqxhD71m_8W7gEx7FV99Bp_-g4zeRoUR3IJoYJwNd5bim0NbehoAkgF2oEIBo7X-0Yddtc8Y9yknx5aGwg=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.jokes&hl=en_US",
+      "label": "A joke",
+      "source_url": "https://play-lh.googleusercontent.com/VmszNqxhD71m_8W7gEx7FV99Bp_-g4zeRoUR3IJoYJwNd5bim0NbehoAkgF2oEIBo7X-0Yddtc8Y9yknx5aGwg=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/jokes/preview-3.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "52-card-workout",
       "provider": "Google Play",
-      "label": "Your workouts",
-      "source_url": "https://play-lh.googleusercontent.com/PNWdUOZLXA5GlCicZMgZMViE2hlFvJpVWd_PWFk71SYe1zMqwmQ9uyYrJZdR37a_g8OP9vOVQNfXthoiIZPEUQw=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/PNWdUOZLXA5GlCicZMgZMViE2hlFvJpVWd_PWFk71SYe1zMqwmQ9uyYrJZdR37a_g8OP9vOVQNfXthoiIZPEUQw=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.cardworkout&hl=en_US",
+      "label": "Home",
+      "source_url": "https://play-lh.googleusercontent.com/PNWdUOZLXA5GlCicZMgZMViE2hlFvJpVWd_PWFk71SYe1zMqwmQ9uyYrJZdR37a_g8OP9vOVQNfXthoiIZPEUQw=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/52-card-workout/preview-1.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "52-card-workout",
       "provider": "Google Play",
       "label": "A workout in progress",
-      "source_url": "https://play-lh.googleusercontent.com/PMLttbXkv2H_qWnqY3XVlNi1ELB1krFlk5-mQVqfxFT78K1XXlmUH8Y6jpMbCklpeNdebJMytZXr_YXCsRYBYQ=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/PMLttbXkv2H_qWnqY3XVlNi1ELB1krFlk5-mQVqfxFT78K1XXlmUH8Y6jpMbCklpeNdebJMytZXr_YXCsRYBYQ=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.cardworkout&hl=en_US",
+      "source_url": "https://play-lh.googleusercontent.com/PMLttbXkv2H_qWnqY3XVlNi1ELB1krFlk5-mQVqfxFT78K1XXlmUH8Y6jpMbCklpeNdebJMytZXr_YXCsRYBYQ=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/52-card-workout/preview-2.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "52-card-workout",
       "provider": "Google Play",
       "label": "Workout history",
-      "source_url": "https://play-lh.googleusercontent.com/vD6XA67KwNI0qix5vr1Z0gjKW5Fl7nNGw8p6ncEgp-fQnvAiiz4Tntqv9vwyYR7FDuaI4CZ7g5K7FIxf97Eshw=w526-h296",
-      "download_url": "https://play-lh.googleusercontent.com/vD6XA67KwNI0qix5vr1Z0gjKW5Fl7nNGw8p6ncEgp-fQnvAiiz4Tntqv9vwyYR7FDuaI4CZ7g5K7FIxf97Eshw=w720",
-      "store_url": "https://play.google.com/store/apps/details?id=com.chrishouston.cardworkout&hl=en_US",
+      "source_url": "https://play-lh.googleusercontent.com/vD6XA67KwNI0qix5vr1Z0gjKW5Fl7nNGw8p6ncEgp-fQnvAiiz4Tntqv9vwyYR7FDuaI4CZ7g5K7FIxf97Eshw=w1440",
+      "source_width": 1080,
+      "source_height": 1920,
       "local_path": "public/images/app-previews/52-card-workout/preview-3.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "i-dont-care",
       "provider": "App Store",
-      "label": "Dinner decisions",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/53/a7/e6/53a7e6f0-4903-002c-fbe3-05387ec7e92d/pr_source.jpg/392x696bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/53/a7/e6/53a7e6f0-4903-002c-fbe3-05387ec7e92d/pr_source.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/i-dont-care-restaurant-wheel/id1493874407?uo=4",
+      "label": "Launch screen",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/53/a7/e6/53a7e6f0-4903-002c-fbe3-05387ec7e92d/pr_source.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/i-dont-care/preview-1.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "i-dont-care",
       "provider": "App Store",
-      "label": "Find nearby restaurants",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/7b/ae/78/7bae787a-4106-39d4-623e-46c2d0f5eb8d/pr_source.jpg/392x696bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/7b/ae/78/7bae787a-4106-39d4-623e-46c2d0f5eb8d/pr_source.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/i-dont-care-restaurant-wheel/id1493874407?uo=4",
+      "label": "Places near you",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/7b/ae/78/7bae787a-4106-39d4-623e-46c2d0f5eb8d/pr_source.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/i-dont-care/preview-2.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
     },
     {
       "slug": "i-dont-care",
       "provider": "App Store",
-      "label": "Spin the wheel",
-      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/40/f8/ab/40f8ab16-137e-10b9-f529-421b8a4e3c4a/pr_source.jpg/392x696bb.jpg",
-      "download_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/40/f8/ab/40f8ab16-137e-10b9-f529-421b8a4e3c4a/pr_source.jpg/640x1280bb.jpg",
-      "store_url": "https://apps.apple.com/us/app/i-dont-care-restaurant-wheel/id1493874407?uo=4",
+      "label": "The wheel",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple123/v4/40/f8/ab/40f8ab16-137e-10b9-f529-421b8a4e3c4a/pr_source.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2208,
       "local_path": "public/images/app-previews/i-dont-care/preview-3.webp",
-      "width": 640,
-      "height": 1138
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "i-dont-care",
+      "provider": "App Store",
+      "label": "The pick",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple113/v4/d6/b5/36/d6b53618-bda8-11a0-30e7-0d5a05447514/pr_source.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/i-dont-care/preview-4.webp",
+      "width": 1000,
+      "height": 1778
+    },
+    {
+      "slug": "i-dont-care",
+      "provider": "App Store",
+      "label": "Dark mode",
+      "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple113/v4/d3/f3/fd/d3f3fd42-5d70-da0c-1e65-90a0664ddcfb/pr_source.jpg/1290x2796bb.jpg",
+      "source_width": 1242,
+      "source_height": 2208,
+      "local_path": "public/images/app-previews/i-dont-care/preview-5.webp",
+      "width": 1000,
+      "height": 1778
+    }
+  ],
+  "derived": [
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-1.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-6 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-2.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-1 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-3.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-7 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "unblock-me-colors",
+      "local_path": "public/images/app-stage/unblock-me-colors/screen-1.webp",
+      "derived_from": "the full-size store original of unblock-me-colors/preview-2 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas (the bottom 3 to 4% is off the canvas). Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
+    },
+    {
+      "slug": "unblock-me-colors",
+      "local_path": "public/images/app-stage/unblock-me-colors/screen-2.webp",
+      "derived_from": "the full-size store original of unblock-me-colors/preview-3 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas (the bottom 3 to 4% is off the canvas). Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
+    },
+    {
+      "slug": "unblock-me-colors",
+      "local_path": "public/images/app-stage/unblock-me-colors/screen-3.webp",
+      "derived_from": "the full-size store original of unblock-me-colors/preview-4 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas (the bottom 3 to 4% is off the canvas). Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
+    },
+    {
+      "slug": "gel-glide",
+      "local_path": "public/images/app-stage/gel-glide/screen-2.webp",
+      "derived_from": "the full-size store original of gel-glide/preview-2 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster shows the phone at an angle: the screen is laid flat by its four corners (fitted to the glass edges and to the grid of blocks). The poster’s star and drop lie over the bottom of the screen, so the picture ends under the board and the last 14% is one flat colour, the background’s at that edge (the real background is a soft gradient there). Used only inside the drawn phones."
+    },
+    {
+      "slug": "gel-glide",
+      "local_path": "public/images/app-stage/gel-glide/screen-3.webp",
+      "derived_from": "the full-size store original of gel-glide/preview-3 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster shows the phone at an angle: the screen is laid flat by its four corners (fitted to the glass edges and to the grid of blocks). The poster’s star lies over the bottom corner of the screen, so the picture ends under the board and the last 10% is one flat colour, the background’s at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "idle-harvest",
+      "local_path": "public/images/app-stage/idle-harvest/screen-1.webp",
+      "derived_from": "the full-size store original of idle-harvest/preview-2 (its source_url is under assets)",
+      "note": "A full-screen picture of the game as the store shows it, full-bleed, scaled to cover a 600 x 1308 canvas (a sliver off each side). The store’s caption bubble and mascot are part of the picture and are left as they are; nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "idle-harvest",
+      "local_path": "public/images/app-stage/idle-harvest/screen-2.webp",
+      "derived_from": "the full-size store original of idle-harvest/preview-1 (its source_url is under assets)",
+      "note": "The store’s title artwork, full-bleed, scaled to cover a 600 x 1308 canvas (a sliver off each side). Shown because none of this app’s posters shows a screen whole and unobstructed; it is labelled as title artwork, not as a screen. Used only inside the drawn phones."
+    },
+    {
+      "slug": "idle-harvest",
+      "local_path": "public/images/app-stage/idle-harvest/screen-3.webp",
+      "derived_from": "the full-size store original of idle-harvest/preview-4 (its source_url is under assets)",
+      "note": "A full-screen picture of the game as the store shows it, full-bleed, scaled to cover a 600 x 1308 canvas (a sliver off each side). The store’s caption bubble and mascot are part of the picture and are left as they are; nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "idle-hobo",
+      "local_path": "public/images/app-stage/idle-hobo/screen-1.webp",
+      "derived_from": "the full-size store original of idle-hobo/preview-5 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster’s mascot stands over the lower part of the screen and is kept as the store shows it. Used only inside the drawn phones."
+    },
+    {
+      "slug": "idle-hobo",
+      "local_path": "public/images/app-stage/idle-hobo/screen-2.webp",
+      "derived_from": "the full-size store original of idle-hobo/preview-1 (its source_url is under assets)",
+      "note": "The store’s title artwork, full-bleed, scaled to cover a 600 x 1308 canvas (a sliver off each side). Shown because none of this app’s posters shows a screen whole and unobstructed; it is labelled as title artwork, not as a screen. Used only inside the drawn phones."
+    },
+    {
+      "slug": "idle-hobo",
+      "local_path": "public/images/app-stage/idle-hobo/screen-3.webp",
+      "derived_from": "the full-size store original of idle-hobo/preview-2 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster’s dog, bags and money stand over the lower part of the screen and are kept as the store shows them. Used only inside the drawn phones."
+    },
+    {
+      "slug": "grade-pal",
+      "local_path": "public/images/app-stage/grade-pal/screen-1.webp",
+      "derived_from": "the full-size store original of grade-pal/preview-4 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off: the screen is shown to the end of the third grade in the list, and the remaining 27.5% is the page’s one flat colour. Used only inside the drawn phones."
+    },
+    {
+      "slug": "grade-pal",
+      "local_path": "public/images/app-stage/grade-pal/screen-2.webp",
+      "derived_from": "the full-size store original of grade-pal/preview-1 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off through the third course: the screen ends in the gap under the second, and the remaining 34% is the page’s one flat colour. Used only inside the drawn phones."
+    },
+    {
+      "slug": "grade-pal",
+      "local_path": "public/images/app-stage/grade-pal/screen-3.webp",
+      "derived_from": "the full-size store original of grade-pal/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off through the third question: the screen ends under the second, and the remaining 33% is the page’s one flat colour. Used only inside the drawn phones."
+    },
+    {
+      "slug": "elementals-alchemy",
+      "local_path": "public/images/app-stage/elementals-alchemy/screen-2.webp",
+      "derived_from": "the full-size store original of elementals-alchemy/preview-1 (its source_url is under assets)",
+      "note": "The store’s title artwork, full-bleed, scaled to cover a 600 x 1308 canvas (the middle 82% of its width). Shown because none of this app’s posters shows a screen whole and unobstructed; it is labelled as title artwork, not as a screen. Used only inside the drawn phones."
+    },
+    {
+      "slug": "elementals-alchemy",
+      "local_path": "public/images/app-stage/elementals-alchemy/screen-3.webp",
+      "derived_from": "the full-size store original of elementals-alchemy/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster’s trees stand over the bottom of the screen, so it ends under the last element and the remaining 8.5% is the background’s one flat colour at that edge. The two large bubbles at the sides are the poster’s and are left as they are. Used only inside the drawn phones."
+    },
+    {
+      "slug": "stack-em",
+      "local_path": "public/images/app-stage/stack-em/screen-1.webp",
+      "derived_from": "the full-size store original of stack-em/preview-2 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
+    },
+    {
+      "slug": "stack-em",
+      "local_path": "public/images/app-stage/stack-em/screen-2.webp",
+      "derived_from": "the full-size store original of stack-em/preview-1 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
+    },
+    {
+      "slug": "stack-em",
+      "local_path": "public/images/app-stage/stack-em/screen-3.webp",
+      "derived_from": "the full-size store original of stack-em/preview-3 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
+    },
+    {
+      "slug": "woof",
+      "local_path": "public/images/app-stage/woof/screen-1.webp",
+      "derived_from": "the full-size store original of woof/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "woof",
+      "local_path": "public/images/app-stage/woof/screen-2.webp",
+      "derived_from": "the full-size store original of woof/preview-1 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "woof",
+      "local_path": "public/images/app-stage/woof/screen-3.webp",
+      "derived_from": "the full-size store original of woof/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "north-pole",
+      "local_path": "public/images/app-stage/north-pole/screen-1.webp",
+      "derived_from": "the full-size store original of north-pole/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "north-pole",
+      "local_path": "public/images/app-stage/north-pole/screen-2.webp",
+      "derived_from": "the full-size store original of north-pole/preview-1 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "north-pole",
+      "local_path": "public/images/app-stage/north-pole/screen-3.webp",
+      "derived_from": "the full-size store original of north-pole/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "jokes",
+      "local_path": "public/images/app-stage/jokes/screen-2.webp",
+      "derived_from": "the full-size store original of jokes/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The status zone and the 4% under the screen are white, as the pictured Android phone’s own status and navigation bars are. Used only inside the drawn phones."
+    },
+    {
+      "slug": "jokes",
+      "local_path": "public/images/app-stage/jokes/screen-3.webp",
+      "derived_from": "the full-size store original of jokes/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The status zone and the 3.5% under the screen are white, as the pictured Android phone’s own status and navigation bars are. Used only inside the drawn phones."
+    },
+    {
+      "slug": "52-card-workout",
+      "local_path": "public/images/app-stage/52-card-workout/screen-1.webp",
+      "derived_from": "the full-size store original of 52-card-workout/preview-1 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "52-card-workout",
+      "local_path": "public/images/app-stage/52-card-workout/screen-2.webp",
+      "derived_from": "the full-size store original of 52-card-workout/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "52-card-workout",
+      "local_path": "public/images/app-stage/52-card-workout/screen-3.webp",
+      "derived_from": "the full-size store original of 52-card-workout/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
+    },
+    {
+      "slug": "i-dont-care",
+      "local_path": "public/images/app-stage/i-dont-care/screen-1.webp",
+      "derived_from": "the full-size store original of i-dont-care/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off and the app’s own floating button lies over the sixth place: the list ends under the fifth, and the remaining 20% is the list’s white. Used only inside the drawn phones."
+    },
+    {
+      "slug": "i-dont-care",
+      "local_path": "public/images/app-stage/i-dont-care/screen-2.webp",
+      "derived_from": "the full-size store original of i-dont-care/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off through the foot of the wheel’s stand: the screen is shown to the poster’s edge and the remaining 11.5% is the background’s white (without its faint pattern). Used only inside the drawn phones."
+    },
+    {
+      "slug": "i-dont-care",
+      "local_path": "public/images/app-stage/i-dont-care/screen-3.webp",
+      "derived_from": "the full-size store original of i-dont-care/preview-4 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off: the screen is shown to the poster’s edge and the remaining 11.5% is the background’s one flat colour at that edge (without its faint pattern). Used only inside the drawn phones."
+    },
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-4.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-5.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "grade-pal",
+      "local_path": "public/images/app-stage/grade-pal/screen-4.webp",
+      "derived_from": "the full-size store original of grade-pal/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off: under the part it shows, the rest is the page’s one flat colour. Used only inside the drawn phones."
+    },
+    {
+      "slug": "grade-pal",
+      "local_path": "public/images/app-stage/grade-pal/screen-5.webp",
+      "derived_from": "the full-size store original of grade-pal/preview-5 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off: under the part it shows, the rest is the page’s one flat colour. Used only inside the drawn phones."
     }
   ]
 }

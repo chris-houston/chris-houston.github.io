@@ -1,43 +1,112 @@
 ---
+/**
+ * One app, alone on the homepage's stage (styles/stage.css): the same name, copy, phones, floor and light, each where the
+ * homepage has it at every size, so coming from there nothing moves. It has no dock and is drawn at rest, and arrives once
+ * (styles/app-page.css). Under the floor is its second part, on a floor of its own lit in its colour: what it is in a sentence
+ * or two with help and the policies (About.astro), and beside that one or two pictures (data/app-gallery.ts). Last is the
+ * next app in the order of src/data/apps.ts, coming up out of the floor: the whole band is the link to it.
+ */
+import '../../styles/flat-name.css';
+import '../../styles/stage.css';
+import '../../styles/show.css';
+import '../../styles/app-page.css';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import StoreLinks from '../../components/StoreLinks.astro';
-import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
-import CollectionCard from '../../components/CollectionCard.astro';
-import Arrow from '../../components/Arrow.astro';
-import AppRating from '../../components/AppRating.astro';
-import { apps, type App } from '../../data/apps';
-import { appColors } from '../../data/app-themes';
-import '../../styles/collection.css';
-import '../../styles/app-detail.css';
+import About from '../../components/About.astro';
+import Phone from '../../components/home/Phone.astro';
+import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
+import { galleryOf } from '../../data/app-gallery';
+import { appStage, stageSides, stageSlots } from '../../data/app-stage';
+import { posterSet } from '../../lib/pictures';
+import { ARROW_RIGHT, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
+import { lockupHtml, lockupWidth, shapeOf } from '../../lib/flat-name';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
 const { app } = Astro.props;
+const stage = appStage[app.slug], shape = shapeOf(app.slug), rgb = stage.rgb.join(',');
+const slots = stageSlots(stage);
+const nameHtml = lockupHtml(app.slug, app.icon);
+const gallery = galleryOf(app.slug);
+const pictures = 'phones' in gallery ? gallery.phones.length : gallery.posters.length;
 const isLlama = app.slug === 'daily-llama';
-const platforms = [app.stores.ios && 'iOS', app.stores.android && 'Android'].filter(Boolean).join(' + ');
-const related = apps.filter(other => other.slug !== app.slug && other.category === app.category).slice(0, 3);
+const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[next.slug], nextRgb = nextStage.rgb.join(',');
 ---
-<SiteLayout title={`${app.name} — Houston Apps`} description={app.description}>
-  <div class="app-detail" style={`--detail-color:${appColors[app.slug]}`}>
-    <div class="detail-stage">
-      <section class="detail-hero container" aria-labelledby="app-title">
-        <a class="detail-back" href="/apps/"><Arrow /> All apps</a>
-        <div class="detail-hero-grid">
-          <div class="detail-intro">
-            <div class="detail-identity"><img src={app.icon} width="128" height="128" alt="" fetchpriority="high" /><div><p class="eyebrow">{app.category} <span aria-hidden="true">/</span> {platforms}</p><h1 id="app-title">{app.name}</h1></div></div>
-            <p class="detail-tagline">{isLlama ? 'Your Fortnite companion.' : app.tagline}</p>
-            <p class="detail-description">{app.description}</p>
-            {isLlama && <AppRating />}
-          </div>
-          <aside class="detail-download" aria-label={`Download ${app.name}`}>
-            <h2>Get the app.</h2><p>Available for {platforms}.</p><StoreLinks app={app} />
-            <a class="detail-support-link" href={`/support/?app=${app.slug}`}>App support <Arrow diagonal /></a>
-          </aside>
-        </div>
-      </section>
-      <ScreenshotGallery app={app} />
-    </div>
-    {app.features.length > 0 && <section class="detail-features container" aria-labelledby="features-heading"><div><p class="eyebrow">The essentials</p><h2 id="features-heading">What you<br /> can do.</h2></div><ol>{app.features.map((feature, index) => <li><span aria-hidden="true">{String(index + 1).padStart(2,'0')}</span><h3>{feature}</h3></li>)}</ol></section>}
-    <section class="detail-help container" aria-label="App support and policies"><div><h2>Need a hand?</h2><a href={`/support/?app=${app.slug}`}>Get support for {app.name} <Arrow diagonal /></a></div><div class="detail-policies">{app.privacy && <a href={app.privacy}>Privacy policy <Arrow diagonal /></a>}{app.terms && <a href={app.terms}>Terms of service <Arrow diagonal /></a>}</div></section>
-    {related.length > 0 && <section class="detail-related container" aria-labelledby="related-heading"><div class="detail-section-heading"><h2 id="related-heading">More to explore.</h2><a href="/apps/">All apps <Arrow diagonal /></a></div><div class="detail-related-grid">{related.map((other, index) => <CollectionCard app={other} index={index + 2} />)}</div></section>}
+<SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`} share={app.slug} shareAlt={`${app.name}, beside its screens`}>
+  <section class="stage app-set" data-phones={stageSides(stage)} style={`--rgb:${rgb};--name-rgb:${rgb};--name-w:${Math.round(lockupWidth(shape))};--name-h:${shape.height}`} aria-labelledby="app-title">
+    <div class="stage-lights" aria-hidden="true"><div class="light-set"><i class="light-cone"></i><i class="light-halo"></i></div></div>
+    <div class="stage-washes" aria-hidden="true"><div class="light-set"><i class="light-wash"></i></div></div>
+    <div class="stage-floor" aria-hidden="true"></div>
+    <div class="stage-pools" aria-hidden="true"><div class="light-set"><i class="light-pool"></i></div></div>
+
+    <i class="stage-name-pool" aria-hidden="true"></i>
+    <div class="stage-title is-mirror" aria-hidden="true"><span class="lockup" set:html={nameHtml} /></div>
+    <h1 class="stage-title" id="app-title"><span class="sr-only">{app.name}</span><span class="lockup" aria-hidden="true" set:html={nameHtml} /></h1>
+    <i class="stage-name-contact" aria-hidden="true"></i>
+
+    <i class="stage-contact" aria-hidden="true"></i>
+    <div class="rig is-mirror" aria-hidden="true"><div class="rig-world">
+      {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}`} decorative drawn />)}
+    </div></div>
+    <div class="rig"><div class="rig-world">
+      {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}`} depth drawn loading={slot === 1 ? 'first' : undefined} />)}
+    </div></div>
+
+    <div class="stage-copy"><div class="stage-meta">
+      <p class="meta-tag">{app.tagline}</p>
+      <div class="meta-cta" set:html={storeBadgesHtml(app)} />
+      {isLlama && <div class="meta-rating" set:html={ratingHtml()} />}
+    </div></div>
+  </section>
+
+
+  <div class="reveals">
+    <section class:list={['show', 'phones' in gallery ? 'is-phones' : 'is-posters', { 'is-sunk': 'sunk' in gallery }]} style={`--rgb:${rgb};--count:${pictures}`} data-reveal data-show>
+      <About class="wrap" app={app} notice={isLlama ? `${DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.` : undefined} />
+      <ul class="show-row" data-show-row data-rise aria-label="Screenshots">
+        {'phones' in gallery
+          ? gallery.phones.map((screen, index) => (
+            <li style={`--k:${index}`}><div class="show-stand">
+              <p class="show-label" aria-hidden="true">{screen.label}</p>
+              <div class="show-phone"><Phone app={app} screen={screen} loading="lazy" /></div>
+              <div class="show-phone show-mirror" aria-hidden="true"><Phone app={app} screen={screen} decorative loading="lazy" /></div>
+            </div></li>
+          ))
+          : gallery.posters.map((poster, index) => (
+            <li style={`--k:${index}`}><div class="show-stand">
+              <img srcset={posterSet(poster.src)} sizes="(max-width: 760px) 240px, 23vw" src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" />
+              <img class="show-mirror" srcset={posterSet(poster.src)} sizes="(max-width: 760px) 240px, 23vw" src={poster.src} width={poster.width} height={poster.height} alt="" loading="lazy" />
+            </div></li>
+          ))}
+      </ul>
+    </section>
+
+    <a class="next" href={`/apps/${next.slug}/`} style={`--rgb:${nextRgb};--name-rgb:${nextRgb};--name-w:${lockupWidth(shapeOf(next.slug))};--name-h:${shapeOf(next.slug).height}`} aria-label={`Next app: ${next.name}. ${next.tagline}`} data-reveal>
+      <span class="wrap next-stand">
+        <span class="next-copy">
+          <span class="next-tag">{next.tagline}<Fragment set:html={ARROW_RIGHT} /></span>
+          <span class="next-name" data-rise><span class="lockup" set:html={lockupHtml(next.slug, next.icon)} /></span>
+        </span>
+        <span class="next-picture"><Phone app={next} screen={nextStage.screens[1]} decorative loading="lazy" /></span>
+      </span>
+      <i class="next-floor" data-floor></i>
+    </a>
   </div>
 </SiteLayout>
+<script>
+  import '../../scripts/reveal';
+  import { copyRoom } from '../../scripts/copy-room';
+  const stage = document.querySelector<HTMLElement>('.app-set'), words = stage?.querySelector<HTMLElement>('.stage-meta');
+  if (stage && words) copyRoom(stage)(words);
+  const show = document.querySelector<HTMLElement>('[data-show]');
+  const row = show?.querySelector<HTMLElement>('[data-show-row]');
+  // the row starts at its first picture (Safari sometimes opens it at the last): it is held there until it is seen or touched
+  if (show && row) {
+    const hold = () => { if (row.scrollLeft) row.scrollLeft = 0; };
+    const release = () => { row.removeEventListener('scroll', hold); seen.disconnect(); };
+    const seen = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { hold(); setTimeout(release, 400); } }, { threshold: .2 });
+    row.addEventListener('scroll', hold);
+    seen.observe(row);
+    for (const type of ['pointerdown', 'wheel', 'keydown', 'focusin']) show.addEventListener(type, release, { once: true, passive: true });
+  }
+  // (on a phone the row scrolls sideways, and then can be reached and scrolled with the keyboard)
+  if (row) new ResizeObserver(() => { if (row.scrollWidth > row.clientWidth + 1) row.tabIndex = 0; else row.removeAttribute('tabindex'); }).observe(row);
+</script>

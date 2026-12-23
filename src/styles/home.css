@@ -1,0 +1,18 @@
+/* The homepage below the hero: same floor, same light, same type (scenes.css, shelves.css).
+   One design pixel = var(--u), taken from the width only so the sections scroll at a steady scale. */
+.home-sections { --u: var(--page-u); position: relative; background: var(--c-bg); font-size: calc(var(--u) * 16); line-height: normal; overflow: clip; }
+.home-section { position: relative; width: min(calc(var(--u) * 1248), calc(100% - var(--page-edge) * 2)); margin: 0 auto; }
+.home-sections ul { list-style: none; padding: 0; margin: 0; }
+.home-sections .shelf-title { margin-bottom: calc(var(--u) * 32); }
+.more-apps { padding: calc(var(--u) * 84) 0 calc(var(--u) * 60); }
+@media (max-width: 760px) {
+  .more-apps { padding: 56px 0 36px; }
+  .home-sections .shelf-title { margin-bottom: 24px; }
+}
+
+/* ---------- each section arrives once as it comes into view, and stays (scripts/reveal.ts) ----------
+   The waiting states sit under .is-live, which only the script sets: without it, and with reduced motion, the
+   sections are complete. A scene's own are in scenes.css. */
+.is-live .more-apps :is(.shelf-title, li) { opacity: 0; transform: translateY(calc(var(--u) * 24)); }
+.is-live .more-apps.is-shown :is(.shelf-title, li) { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease-out); }
+.is-live .more-apps.is-shown li { transition-delay: calc((var(--k, 0) + 1) * 45ms); }

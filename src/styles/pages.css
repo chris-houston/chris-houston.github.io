@@ -1,0 +1,84 @@
+/* The inner pages (all apps, an app, support, not found). Each one is the homepage's stage again:
+   a floor line, things that stand on it and reflect below it, and plain text set beneath it.
+   Nothing sits in a box. One design pixel = var(--u), as on the homepage below its hero; --g is the
+   same pixel without its lower limit, for the few things that must shrink with a narrow window.
+   Text is ink or the one grey (--c-ink-grey); display type is the condensed face, in caps.
+   Space comes in two sizes: --space-section between sections, --space-inner within one. */
+.is-page main { --u: var(--page-u); --g: min(var(--u), calc((100vw - 40px) / 1248)); --rgb: var(--ink-rgb);
+  --space-section: calc(var(--u) * 96); --space-inner: calc(var(--u) * 36);
+  position: relative; overflow: hidden; overflow: clip; background: var(--c-bg); font-size: max(16px, calc(var(--u) * 17)); line-height: 1.55; color: var(--c-ink); }
+.is-page main ul { list-style: none; padding: 0; }
+/* the column: every page's left edge, and the header's */
+.wrap { position: relative; width: min(calc(var(--u) * 1248), calc(100% - var(--page-edge) * 2)); margin-inline: auto; }
+.display { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; letter-spacing: 0; color: var(--c-ink-display); }
+.band { padding-bottom: var(--space-section); }
+.lead { max-width: 34em; font-size: max(19px, calc(var(--u) * 23)); line-height: 1.42; letter-spacing: -.014em; text-wrap: pretty; }
+
+/* ---------- a set: light from above, a floor line, reflections under it ---------- */
+.set { position: relative; isolation: isolate; }
+.set-above { display: flex; align-items: flex-end; min-height: var(--floor); padding-top: calc(var(--u) * 132); }
+.set-below { min-height: calc(var(--u) * 56); }
+/* the floor: a hairline across the whole window and the faint sheen of the surface under it,
+   which ends where the set does and never runs under what follows */
+.set-below::before, .set-below::after { content: ""; position: absolute; left: 50%; top: 0; width: 100vw; margin-left: -50vw; pointer-events: none; z-index: -1; }
+.set-below::before { height: 100%; background: linear-gradient(180deg, var(--c-bg-floor), var(--c-bg) 60%); }
+.set-below::after { height: 1px; background: linear-gradient(90deg, transparent 4%, rgba(255, 255, 255, .1) 28%, rgba(255, 255, 255, .1) 72%, transparent 96%); }
+/* the light: a cone from above onto --lx (measured from the column's left edge), a halo, and a pool on the floor */
+.set-light, .set-pool { position: absolute; left: var(--lx, 50%); pointer-events: none; z-index: -1; }
+.set-light { bottom: 0; width: 0; height: 0; }
+.set-cone { position: absolute; left: calc(var(--u) * -420); bottom: calc(var(--u) * -16); width: calc(var(--u) * 840); height: calc(var(--u) * 880); filter: blur(calc(var(--u) * 64)); opacity: .36; }
+.set-cone::before { content: ""; position: absolute; inset: 0; clip-path: polygon(45% 0, 55% 0, 94% 100%, 6% 100%);
+  background: linear-gradient(180deg, rgba(var(--rgb), .7), rgba(var(--rgb), .22) 50%, rgba(var(--rgb), .36)); }
+.set-halo { position: absolute; left: calc(var(--u) * -900); bottom: calc(var(--u) * -40); width: calc(var(--u) * 1800); height: calc(var(--u) * 900); background:
+  radial-gradient(calc(var(--u) * 430) calc(var(--u) * 300) at 50% calc(100% - var(--u) * 334), rgba(var(--rgb), .42), transparent 75%),
+  radial-gradient(calc(var(--u) * 900) calc(var(--u) * 520) at 50% calc(100% - var(--u) * 284), rgba(var(--rgb), .12), transparent 72%); }
+.set-pool { top: 0; width: calc(var(--u) * 2200); height: calc(var(--u) * 210); margin-left: calc(var(--u) * -1100); background:
+  radial-gradient(calc(var(--u) * 660) calc(var(--u) * 110) at 50% 0, rgba(var(--rgb), .62), transparent 70%),
+  radial-gradient(calc(var(--u) * 1100) calc(var(--u) * 210) at 50% 0, rgba(var(--rgb), .15), transparent 72%); }
+.set-pool::before { content: ""; position: absolute; left: 50%; width: calc(var(--u) * 1040); margin-left: calc(var(--u) * -520); top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--rgb), .5) 30%, rgba(var(--rgb), .85) 50%, rgba(var(--rgb), .5) 70%, transparent); }
+/* a set with no app on it is lit only by the brand's warm white, and barely */
+.set.is-plain .set-pool { opacity: .16; }
+
+/* ---------- display type standing on the floor. The line box is exactly as tall as the face's
+   ascent above the baseline needs, so the letters' feet are the bottom edge of the box. ---------- */
+.floor-title { --size: 96; --fade: calc(var(--u) * 120); margin: 0 0 0 -.022em; font-size: calc(var(--u) * var(--size)); line-height: .668; white-space: nowrap; position: relative; z-index: 2; }
+.floor-title > span { display: block; }
+.floor-title > span + span { margin-top: .105em; }
+.floor-title.is-mirror { position: absolute; left: 0; bottom: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .17; filter: blur(calc(var(--u) * 1.4)); pointer-events: none;
+  -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--fade) * .38), transparent var(--fade)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--fade) * .38), transparent var(--fade)); }
+
+/* ---------- a page's title (Support, not found): one size, one floor. The caps start
+   64 design pixels under the header and the reflection is as short as the room under the line. ---------- */
+.page-set { --floor: calc(var(--u) * 216); --lx: calc(var(--u) * 150); }
+.page-set .floor-title { font-size: min(calc(var(--u) * var(--size)), calc((100vw - var(--page-edge) * 2) / 6)); }
+.page-set .floor-title.is-mirror { --fade: calc(var(--u) * 50); }
+.empty-body .btn { --btn-h: max(48px, calc(var(--u) * 50)); --btn-pad: calc(var(--u) * 24); --btn-text: max(16px, calc(var(--u) * 17)); }
+.page-body { padding-top: var(--space-inner); }
+
+/* ---------- not found: the title, one line and the way back ---------- */
+.empty-body { padding-bottom: var(--space-section); }
+.empty-body p + p { margin-top: var(--space-inner); }
+.empty-body .more-row { margin-top: calc(var(--u) * 72); }
+
+/* ---------- between a phone and a desktop: whatever is touched is at least 44px ---------- */
+@media (max-width: 1099px) {
+  .set-cone { display: none; }
+}
+
+/* ---------- narrow screens: one readable column ---------- */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
+  .is-page main { --u: 1px; --g: 1px; --space-section: 64px; --space-inner: 28px; }
+  .set-above { padding-top: calc(var(--header-h) + 40px); min-height: 0; }
+  .set-below { min-height: 44px; }
+  .floor-title { font-size: calc(var(--size-narrow) * 1px); }
+  /* (the longest title, NOTHING HERE, is 5.9 of its ems wide: on the narrowest screens it is as large as fits) */
+  .page-set .floor-title { font-size: min(calc(var(--size-narrow) * 1px), calc((100vw - 40px) / 6)); }
+  .page-set .floor-title.is-mirror { --fade: 40px; }
+  /* a plain set's pool of light is wider than a phone's screen: there it would lie over the title's reflection as a grey
+     band from edge to edge, so it is narrowed to the title and turned down */
+  .set.is-plain .set-pool { opacity: .1; -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 90%); mask-image: linear-gradient(90deg, #000 30%, transparent 90%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+}

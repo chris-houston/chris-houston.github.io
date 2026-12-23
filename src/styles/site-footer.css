@@ -1,0 +1,29 @@
+/* The site footer: the same on every page. Its line is a floor: the wordmark stands on it,
+   the links sit above it at the right, and the small print is beneath. */
+.site-footer { --u: clamp(.86px, calc(100vw / 1440), 1.3px); position: relative; background: var(--c-bg); }
+.site-footer-inner { width: min(calc(var(--u) * 1248), calc(100% - var(--page-edge) * 2)); margin: 0 auto; padding: calc(var(--u) * 56) 0 calc(var(--u) * 40 + env(safe-area-inset-bottom, 0px));
+  font-size: max(13px, calc(var(--u) * 14)); line-height: 1.4; color: var(--c-ink-grey); }
+.site-footer-floor { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--c-line-strong); }
+.site-footer-mark { display: block; padding-top: 12px; font-size: max(21px, calc(var(--u) * 23)); letter-spacing: .035em; color: var(--c-ink); }
+.site-footer-mark:focus-visible { outline: 0; }
+.site-footer-mark:focus-visible .standing { outline: 2px solid var(--c-ink); outline-offset: calc(var(--focus-gap) + 2px); }
+.site-footer ul { display: flex; gap: calc(var(--u) * 30); list-style: none; padding: 0; font-weight: 500; }
+.site-footer ul a { display: block; padding: 12px 0 calc(var(--u) * 12); }
+.site-footer p { margin-top: calc(var(--u) * 30); }
+/* narrower than 1100px the footer is touched: its links are 14px and each is 44px tall, the wordmark too. Only the
+   wordmark stands on the line there; the links are set under it at the right, on the small print's own baseline
+   (text with descenders cannot stand on a line, and set just over it they floated). */
+@media (max-width: 1099px) {
+  .site-footer-inner { font-size: 14px; }
+  .site-footer-floor { position: relative; }
+  .site-footer-mark { padding-top: 28px; }
+  .site-footer ul { position: absolute; right: -8px; top: calc(100% + var(--below) - 13px); gap: 12px; }
+  .site-footer ul a { padding: 12px 8px; line-height: 20px; }
+  .site-footer p { --below: calc(var(--u) * 30); font-size: 13px; line-height: 20px; }
+  .site-footer-floor { --below: calc(var(--u) * 30); }
+}
+@media (max-width: 760px) {
+  .site-footer-inner { padding: 28px 0 calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .site-footer p { margin-top: 28px; }
+  .site-footer-floor { --below: 28px; }
+}

@@ -1,0 +1,48 @@
+/* Apps standing on a line (components/ShelfItem.astro): each icon has a short reflection under it, then its name and
+   tagline. The same in the homepage's last row (.more-row) and on /apps/ (apps.css). The page it is on sets the design
+   pixel (--u); the list sets the icon's size (--icon) and how deep its reflection is (--dip). */
+.shelf-title { margin: 0; font-size: max(30px, calc(var(--u) * 40)); line-height: .92; font-weight: var(--display-weight); }
+.shelf-item { position: relative; display: block; border-radius: calc(var(--u) * 10); -webkit-tap-highlight-color: transparent; }
+.shelf-item-art { position: relative; z-index: 1; display: block; width: var(--icon); height: var(--icon); border-radius: var(--radius-icon); overflow: hidden; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transform-origin: 50% 100%; transition: transform .2s var(--ease-out); }
+.shelf-item img { display: block; width: var(--icon); height: var(--icon); max-width: none; }
+.shelf-item:active .shelf-item-art { transform: scale(.97); }
+.shelf-item-reflection { position: absolute; left: 0; top: calc(var(--icon) + 1px); width: var(--icon); height: var(--dip); border-radius: calc(var(--icon) * .23) calc(var(--icon) * .23) 0 0; overflow: hidden; opacity: .34; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent); }
+.shelf-item-reflection img { transform: scaleY(-1); }
+.shelf-item-name { position: relative; display: block; margin-top: calc(var(--dip) + var(--u) * 8); font-size: max(15px, calc(var(--u) * 16)); line-height: 1.2; font-weight: 600; letter-spacing: -.018em; color: var(--c-ink); }
+.shelf-item-tagline { position: relative; display: block; margin-top: calc(var(--u) * 4); font-size: max(14px, calc(var(--u) * 14)); line-height: 1.32; color: var(--c-ink-grey); text-wrap: balance; }
+/* the app's own light on the line: faint, and full under a pointer or the keyboard */
+.shelf-item-light { position: absolute; left: calc(var(--icon) * -.4); top: var(--icon); width: calc(var(--icon) * 1.8); height: calc(var(--icon) * .34); opacity: .26; pointer-events: none; transition: opacity .3s ease;
+  background: radial-gradient(50% 100% at 50% 0, rgb(var(--c)), rgba(var(--c), .72) 30%, rgba(var(--c), .22) 66%, rgba(var(--c), 0)); }
+@media (hover: hover) { .shelf-item:hover > .shelf-item-light { opacity: 1; } }
+.shelf-item:is(:focus-visible, :active) > .shelf-item-light { opacity: 1; }
+.shelf-item-drawn { display: none; }
+/* (the text may be wider than the icon: the keyboard's ring is around the icon) */
+.shelf-item:focus-visible { outline: none; }
+.shelf-item:focus-visible .shelf-item-art { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
+
+/* ---------- the homepage's last row: nine apps on one line, their names under them ---------- */
+.more-row { --gap: calc(var(--u) * 36); --icon: calc((min(var(--u) * 1248, 100vw - var(--page-edge) * 2) - var(--gap) * 8) / 9); --dip: calc(var(--icon) * .23); position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--gap); }
+.more-row::before { content: ""; position: absolute; left: 0; right: 0; top: var(--icon); height: 1px; background: var(--c-line); }
+.more-row .shelf-item-tagline { display: none; }
+/* narrower: three by three; between a phone and a desktop each app's words are beside its icon */
+@media (max-width: 1099px) {
+  .more-row { --gap: 24px; --icon: 76px; --dip: 0px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px var(--gap); }
+  .more-row::before, .more-row :is(.shelf-item-reflection, .shelf-item-light) { display: none; }
+  .more-row .shelf-item { display: grid; grid-template-columns: var(--icon) minmax(0, 1fr); column-gap: 14px; align-content: center; }
+  .more-row .shelf-item-art { grid-row: 1 / 3; }
+  .more-row .shelf-item-name { margin: 0; align-self: end; }
+  .more-row .shelf-item-tagline { display: block; }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
+  .more-row { --gap: 20px; --icon: calc((100vw - var(--page-edge) * 2 - var(--gap) * 2) / 3); --dip: calc(var(--icon) * .2); gap: 24px var(--gap); }
+  .more-row .shelf-item { display: block; }
+  .more-row .shelf-item-reflection { display: block; }
+  .more-row .shelf-item-name { margin-top: calc(var(--dip) + 4px); font-size: 14px; }
+  .more-row .shelf-item-tagline { display: none; }
+}
+/* (a phone on its side has no room for three rows of words beside an icon) */
+@media (max-width: 760px) and (orientation: landscape) { .more-row .shelf-item-tagline { display: none; } .more-row .shelf-item-name { align-self: center; grid-row: 1 / 3; } }
+@media (prefers-reduced-motion: reduce) {
+  .shelf-item-art, .shelf-item-light { transition: none; }
+}

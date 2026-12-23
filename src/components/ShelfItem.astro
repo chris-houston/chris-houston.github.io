@@ -1,0 +1,25 @@
+---
+/**
+ * One app standing on a line: its icon with a short reflection under it, its name and its tagline, all one link to its
+ * page (styles/shelves.css; whoever lists them gives --icon, the icon's size). The platforms are not shown: they are in
+ * the link's accessible name. `large` is for an icon drawn larger than about 220px; it also carries the app's name in the
+ * homepage's lettering, which apps.css shows on a phone in place of the plain one.
+ */
+import type { App } from '../data/apps';
+import { appStage } from '../data/app-stage';
+import { nameShapes } from '../data/name-shapes';
+import { flatNameHtml } from '../lib/flat-name';
+import { platformText } from '../lib/stage-markup';
+interface Props { app: App; large?: boolean; eager?: boolean; }
+const { app, large = false, eager = false } = Astro.props;
+const picture = { src: large ? `/images/app-icons/${app.slug}.webp` : app.icon, width: large ? 1024 : 448, height: large ? 1024 : 448, loading: eager ? undefined : 'lazy' as const };
+---
+<a class="shelf-item" data-app={app.slug} href={`/apps/${app.slug}/`} style={`--c:${appStage[app.slug].rgb.join(',')}`}>
+  <span class="shelf-item-art" data-app-icon={app.slug}><img {...picture} alt="" draggable="false" /></span>
+  <i class="shelf-item-light" aria-hidden="true"></i>
+  <span class="shelf-item-reflection" aria-hidden="true"><img {...picture} alt="" draggable="false" /></span>
+  <span class="shelf-item-name">{app.name}</span>
+  {large && <span class="shelf-item-drawn" aria-hidden="true" style={`--name-rgb:${appStage[app.slug].rgb.join(',')};--wide:${nameShapes[app.slug].width}`} set:html={flatNameHtml(nameShapes[app.slug])} />}
+  <span class="shelf-item-tagline">{app.tagline}</span>
+  <span class="sr-only">. For {platformText(app)}</span>
+</a>
