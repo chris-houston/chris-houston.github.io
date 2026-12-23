@@ -62,7 +62,7 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
   }
 }
 assert(await exists(join(dist, 'sitemap.xml')), 'Missing sitemap');
-assert(await exists(join(dist, 'images/social-preview.png')), 'Missing social sharing image');
+for (const page of ['home', ...apps.map(app => app.slug)]) assert(await exists(join(dist, 'images/share', `${page}.jpg`)), `Missing link-preview image: ${page}`);
 for (const font of ['archivo-condensed-black-latin.woff2', 'instrument-sans-latin.woff2']) {
   assert(await exists(join(dist, 'fonts', font)), `Missing self-hosted font: ${font}`);
 }

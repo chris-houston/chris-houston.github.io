@@ -1,19 +1,26 @@
 ---
-import '../../styles/scenes.css';
+/**
+ * The homepage under the hero, in the order of src/data/apps.ts: the apps after the one the hero opens with each have a
+ * stage of their own (Scene), the copy on one side and then the other, and the rest stand together in one row.
+ */
 import '../../styles/shelves.css';
 import Scene from '../Scene.astro';
+import ShelfItem from '../ShelfItem.astro';
 import { apps } from '../../data/apps';
-import { appStage } from '../../data/app-stage';
-const scenes = [['idle-hobo',[4,0,1]],['idle-harvest',[1,0,3]],['woof',[1,0,2]]] as const;
-const rest = apps.slice(4);
+/** Which store posters each of them shows: left, centre, right. */
+const scenes: { slug: string; posters?: readonly [number, number, number] }[] = [
+  { slug: 'idle-hobo', posters: [4, 0, 1] },
+  { slug: 'idle-harvest', posters: [1, 0, 3] },
+  { slug: 'woof' },
+];
+const rest = apps.slice(1).filter(app => !scenes.some(scene => scene.slug === app.slug));
 ---
-{scenes.map(([slug, posters], k) => <Scene slug={slug} posters={posters} flip={k % 2 === 0} />)}
-<section class="home-section rest" id="apps" aria-label="More apps">
-  <h2 class="app-shelf-title display">More apps</h2>
-  <ul class="rest-row">
-    {rest.map(app => <li><a class="shelf-item" href={`/apps/${app.slug}/`} style={`--c:${appStage[app.slug].rgb.join(',')}`}>
-      <span class="shelf-item-art"><img src={app.icon} alt="" width="448" height="448" /></span>
-      <span class="shelf-item-reflection" aria-hidden="true"><img src={app.icon} alt="" width="448" height="448" /></span>
-      <span class="shelf-item-name">{app.name}</span></a></li>)}
+<div id="apps">
+  {scenes.map((scene, index) => <Scene {...scene} flip={index % 2 === 0} />)}
+</div>
+<section class="home-section more-apps" aria-labelledby="more-apps" data-reveal>
+  <h2 class="shelf-title display" id="more-apps">More apps</h2>
+  <ul class="more-row">
+    {rest.map((app, index) => <li style={`--k:${index}`}><ShelfItem app={app} /></li>)}
   </ul>
 </section>

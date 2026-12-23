@@ -27,7 +27,7 @@
 .stage img { -webkit-user-drag: none; user-select: none; max-width: none; }
 
 /* ---------- light ---------- */
-.stage-lights, .stage-pools, .light-set { position: absolute; inset: 0; pointer-events: none; }
+.stage-lights, .stage-washes, .stage-pools, .light-set { position: absolute; inset: 0; pointer-events: none; }
 .stage-lights { will-change: opacity, transform; transform-origin: 50% 0; }
 /* the light follows the phones along the floor (scripts/stage slides each set), so a set is wider than the stage by
    --lw either side and never shows an edge; --lfx is the fan's centre measured in it */
@@ -35,12 +35,15 @@
   will-change: opacity, transform; transform-origin: var(--lfx) calc(var(--fy) - var(--u) * 864); }   /* each beam turns about the top of its cone */
 .light-set.b { opacity: 0; }
 .light-cone { position: absolute; left: calc(var(--lfx) - var(--u) * 420); top: calc(var(--fy) - var(--u) * 864);
-  width: calc(var(--u) * 840); height: calc(var(--u) * 880); filter: blur(calc(var(--u) * 38)); opacity: .5; }
+  width: calc(var(--u) * 840); height: calc(var(--u) * 880); filter: blur(calc(var(--u) * 60)); opacity: .42; }
 .light-cone::before { content: ""; position: absolute; inset: 0; clip-path: polygon(45% 0, 55% 0, 94% 100%, 6% 100%);
   background: linear-gradient(180deg, rgba(var(--rgb), .7), rgba(var(--rgb), .22) 50%, rgba(var(--rgb), .36)); }
 .light-halo { position: absolute; inset: 0; background:
   radial-gradient(calc(var(--u) * 430) calc(var(--u) * 300) at var(--lfx) calc(var(--fy) - var(--u) * 294), rgba(var(--rgb), .42), transparent 75%),
   radial-gradient(calc(var(--u) * 900) calc(var(--u) * 520) at var(--lfx) calc(var(--fy) - var(--u) * 244), rgba(var(--rgb), .12), transparent 72%); }
+/* the air of the whole stage in the app's colour, over the light and down to the floor line */
+.stage-washes { bottom: auto; height: var(--fy); overflow: hidden; will-change: opacity; }
+.light-wash { position: absolute; inset: 0; background: radial-gradient(calc(var(--u) * 1350) calc(var(--u) * 820) at var(--lfx) 88%, rgba(var(--rgb), .34), rgba(var(--rgb), .13) 52%, transparent); }
 .stage-floor { position: absolute; left: 0; right: 0; top: var(--fy); bottom: 0; background: linear-gradient(180deg, var(--c-bg-floor), var(--c-bg) 60%); }
 .stage-floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px;
   background: linear-gradient(90deg, transparent 6%, rgba(255, 255, 255, .07) 30%, rgba(255, 255, 255, .07) 70%, transparent 94%); }
@@ -109,6 +112,14 @@
 .phone-screen.has-own-status .phone-island { display: none; }
 .phone-island::after { content: ""; position: absolute; right: 13%; top: 50%; width: 11%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #1d2740, #06070b 60%); }
 .phone-glare { position: absolute; inset: 0 -12%; will-change: transform; background: linear-gradient(112deg, rgba(255, 255, 255, .13) 9%, rgba(255, 255, 255, .03) 30%, transparent 39%), linear-gradient(0deg, rgba(0, 0, 0, .10), transparent 30%); }
+/* an Android phone: squarer corners and a camera in the glass instead of the island. The stage changes one kind for the
+   other while the screens are dark, and its corners take their new shape over a moment */
+.phone.is-android { --r: calc(var(--w) * .108); }
+.is-android .phone-island { top: 2.75%; width: 6.6%; height: auto; aspect-ratio: 1; margin-left: -3.3%; }
+.is-android .phone-island::after { right: 27%; width: 46%; }
+.is-android .shot-home { left: 34%; right: 34%; height: .5%; }
+.shot-status .is-roboto { font-family: Roboto, "Instrument Sans", sans-serif; }
+.stage[data-ready] :is(.phone-edge, .phone-back, .phone-body, .phone-bezel, .phone-screen, .phone-dim) { transition: border-radius .3s ease; }
 /* shadow: plain black over the whole face multiplies the screen down like unlit glass,
    heavier toward the outer edge, with a faint spill of stage light on the inner rim */
 .phone-dim { position: absolute; inset: 0; border-radius: var(--r); opacity: 0; will-change: opacity;
@@ -116,9 +127,9 @@
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5); }
 .phone-dim::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
   background: linear-gradient(var(--dim-from, 90deg), transparent 86%, rgba(var(--rgb), .22) 100%); }
-/* a side phone stands half in the centre one's shadow: enough to put it behind, not so much that a white screen goes grey */
-.phone.p0 .phone-dim { --dim-from: 90deg; opacity: .5; }
-.phone.p2 .phone-dim { --dim-from: 270deg; opacity: .5; }
+/* a side phone stands a little in the centre one's shadow: enough to put it behind, not so much that a white screen goes grey */
+.phone.p0 .phone-dim { --dim-from: 90deg; opacity: .3; }
+.phone.p2 .phone-dim { --dim-from: 270deg; opacity: .3; }
 .phone-button { position: absolute; width: calc(var(--w) * .012); border-radius: 2px; background: linear-gradient(90deg, #2b2927, #8a8782); left: calc(var(--w) * -.009); transform: translateZ(calc(var(--d) / -2)); }
 .phone-button.is-right { left: auto; right: calc(var(--w) * -.009); background: linear-gradient(270deg, #2b2927, #8a8782); }
 /* the side walls are edge-on planes; once the page has scrolled, 3D sorting can drop the faces
@@ -177,7 +188,7 @@
 .rating b { font-size: calc(var(--u) * 19); line-height: 1; font-weight: 700; letter-spacing: -.02em; color: var(--c-ink); }
 .rating span:last-child { margin-left: calc(var(--u) * 3); }
 .meta-rating { margin-top: calc(var(--u) * 16); }
-.meta-fine { margin-top: calc(var(--u) * 8); max-width: calc(var(--u) * 430); font-size: max(13px, calc(var(--u) * 13)); line-height: 1.45; color: var(--c-ink-muted); }
+.meta-fine { margin-top: calc(var(--u) * 8); max-width: calc(var(--u) * 430); font-size: max(13px, calc(var(--u) * 13)); line-height: 1.45; color: var(--c-ink-grey); }
 .stars { display: inline-block; position: relative; width: calc(var(--u) * 86); height: calc(var(--u) * 16); }
 .stars i { position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17.2 16'%3E%3Cpath fill='%23fff' d='M8 .8l2.2 4.6 5 .7-3.6 3.5.9 5L8 12.2l-4.5 2.4.9-5L.8 6.1l5-.7z'/%3E%3C/svg%3E") 0 0 / calc(var(--u) * 17.2) calc(var(--u) * 16) repeat-x; }
 .stars i:first-child { opacity: .22; }
@@ -232,7 +243,8 @@
 @media (pointer: coarse) { .dock-keys { display: none; } }
 
 /* ---------- load sequence (these classes are only ever set by scripts) ---------- */
-.stage-prelude .stage > :not(.stage-floor) { visibility: hidden; }
+/* (the floor and the header's own line are there from the first frame, and what is under the hero waits with it) */
+.stage-prelude .stage > :not(.stage-floor), .stage-prelude .home-sections { visibility: hidden; }
 .stage.is-intro-waiting .meta-row, .stage.is-intro-waiting .dock-tip, .stage.is-intro-waiting .dock-keys { opacity: 0; }
 .dock-keys { transition: opacity var(--dur-slow) ease; }
 .stage.is-intro-waiting .dock-keys { transition: none; }
@@ -289,8 +301,14 @@
   /* the notice is small type under the dock: it comes in whole, as a fade, never unmasked a row at a time */
   .stage-meta.is-in .meta-fine { animation-name: meta-fine-in; animation-duration: .5s; animation-timing-function: ease; }
   @keyframes meta-fine-in { from { opacity: 0; } }
-  /* the phones are swiped sideways to change the app (scripts/stage); up and down is still the page's */
-  .rig-link { touch-action: pan-y; }
+  /* the stage is swiped sideways to change the app (scripts/stage); up and down is still the page's */
+  .stage { touch-action: pan-y; }
+  .dock-shelf { touch-action: pan-x pan-y; }
+  /* a phone's own bar stands over the page's top edge: the light has let go before it, so no line shows between them */
+  .stage::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--header-h) * 1.5); background: linear-gradient(var(--c-bg), rgba(11, 10, 9, 0)); pointer-events: none; }
+  /* what costs a phone the most for the least: the beam's wide blur (it is wider than the screen), the grain over the whole stage and the blur on the moving reflection */
+  .stage-grain, .stage .light-cone { display: none; }
+  .rig.is-mirror { filter: none; }
 }
 
 /* ---------- upright (a phone, a tablet held upright): the hero stacks. Copy, the name, the phones on their floor, the
@@ -309,10 +327,9 @@
     --cu: var(--u);
     --fx: 50vw;
     --col: calc(100vw - var(--cx) * 2);
-    --cy: calc(var(--header-h) + var(--u) * 16);
-    --bu: min(var(--u), calc(var(--col) / 414));          /* the store badges' unit: two of them and the button to the app's page are one row */
-    --bh: calc(var(--bu) * 44);
-    --copy-h: calc(var(--cu) * 73 + var(--bh) + 30px);   /* (two rows of the line, one row of buttons, and the row Daily Llama's rating has under them) */
+    --cy: calc(var(--header-h) + var(--u) * 24);
+    --bu: min(var(--u), calc(var(--col) / 300)); --bh: max(44px, calc(var(--bu) * 44));   /* the store badges' unit: two of them are one row */
+    --copy-h: calc(var(--cu) * 81 + var(--bh) * 2);      /* (two rows of the line and two of buttons) */
     --dock-i: clamp(44px, calc(var(--u) * 46), 52px);
     --dock-gap: max(6px, calc(var(--u) * 7));
     --dock-up: calc(var(--dock-i) * .2);                 /* (the selected icon is that much taller than the row) */
@@ -321,9 +338,9 @@
     --shelf-up: calc(var(--dock-up) + var(--band) * .5); --shelf-down: calc(var(--dock-i) * .5 + 14px);
     --gap-a: calc(var(--u) * 18);
     --gap-b: calc(var(--u) * 24);
-    /* the two arrows stand at the right end of the dock, as the desktop's do: smaller to look at than to touch (their
-       places to touch are 44px and meet between them), and about five and a half icons are on the screen beside them */
-    --keys-s: 36px; --keys-gap: 6px;
+    /* the two arrows stand at the right end of the dock, as the desktop's do, at a size to touch, and about five icons
+       are on the screen beside them */
+    --keys-s: 44px; --keys-gap: 6px;
     --keys-y: calc((var(--dock-i) - var(--keys-s)) / 2);
     --keys-in: calc(var(--cx) + var(--keys-s) * 2 + var(--keys-gap) + 6px);
     /* under the dock: the page's gutter (--tail, with the reflections in it), or Daily Llama's notice and the gutter under it */
@@ -356,8 +373,6 @@
   }
   .stage.has-fine { height: max(var(--vh), calc(var(--fine-top) + var(--fine-h))); }
   .stage .dock-keys button { border-radius: calc(var(--keys-s) * .3); }
-  .stage .dock-keys button::after { content: ""; position: absolute; inset: calc((var(--keys-s) - 44px) / 2) calc(var(--keys-gap) / -2) calc((var(--keys-s) - 44px) / 2) calc(var(--keys-s) + var(--keys-gap) / 2 - 44px); }
-  .stage .dock-keys button:last-child::after { inset: calc((var(--keys-s) - 44px) / 2) calc(var(--keys-s) + var(--keys-gap) / 2 - 44px) calc((var(--keys-s) - 44px) / 2) calc(var(--keys-gap) / -2); }
   /* the icons' reflections let go inside their own room under the row */
   .dock-icon-reflection { -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .75), transparent var(--dock-re)); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .75), transparent var(--dock-re)); }
   /* (the row ends short of the arrows, and always softly: the selected icon's light is never cut there) */
@@ -385,34 +400,21 @@
   /* every app's line is set in two rows here (the column is narrow enough that the shortest one breaks, and the rows
      are balanced), so the buttons under it are in the same place for all of them */
   .meta-tag { font-size: calc(var(--cu) * 25); max-width: 10.6em; min-height: 2.28em; }
-  /* the buttons, the same for every app: the stores and the button to the app's page on one row, all as tall, and
-     under them the row Daily Llama's rating stands in */
-  .meta-cta { margin-top: calc(var(--cu) * 16); display: flex; flex-wrap: nowrap; gap: calc(var(--cu) * 8); }
-  .meta-cta .btn { --btn-pad: 0; --btn-text: max(13px, calc(var(--bu) * 16.5)); flex: none; width: calc(var(--bu) * 112); }
-  /* (the badges are drawn in their own unit, --bu: both and the button fit the column, in the badges' own proportions;
-     where that makes them lower than 44px, their places to touch are still that tall) */
+  /* the buttons, the same for every app: the stores on one row, and under them the button to the app's page, where
+     Daily Llama's rating stands beside it */
+  .meta-cta { margin-top: calc(var(--cu) * 16); display: grid; grid-template-columns: auto auto 1fr; justify-items: start; gap: calc(var(--cu) * 8); }
+  .meta-cta .btn { --btn-pad: 0; --btn-text: max(15px, calc(var(--bu) * 15.5)); grid-row: 2; grid-column: 1 / -1; width: calc(var(--cu) * 122); }
+  /* (the badges are drawn in their own unit, --bu) */
   .stage .store-badge { flex: none; padding: 0 calc(var(--bu) * 14) 0 calc(var(--bu) * 11); gap: calc(var(--bu) * 8); border-radius: calc(var(--bu) * 10); }
   .stage .store-badge svg { width: calc(var(--bu) * 23); height: calc(var(--bu) * 23); }
-  .stage .store-badge b { font-size: calc(var(--bu) * 9); margin-bottom: calc(var(--bu) * 3); }
-  .stage .store-badge.is-play b { font-size: calc(var(--bu) * 8); }
+  .stage .store-badge b { font-size: max(9px, calc(var(--bu) * 9)); margin-bottom: calc(var(--bu) * 3); }
+  .stage .store-badge.is-play b { font-size: max(8px, calc(var(--bu) * 8)); }
   .stage .store-badge-text span { font-size: calc(var(--bu) * 16.5); }
-  .meta-cta > a { position: relative; }
-  .meta-cta > a::after { content: ""; position: absolute; inset: min(0px, calc((var(--bh) - 44px) / 2)) 0; }
-  .meta-rating { left: 0; top: calc(var(--cu) * 73 + var(--bh) + 10px); width: auto; height: 20px; display: flex; align-items: center; }
-  /* the notice: the hero's last line, the column wide, under the dock */
-  .meta-fine { top: calc(var(--fine-top) - var(--cy)); width: var(--col); max-width: none; font-size: 12px; line-height: 17px; text-wrap: balance; }
-}
-/* the narrowest phones: the three buttons do not fit one row at a size worth having, so the button to the app's page
-   has the second row, where Daily Llama's rating stands beside it */
-@media (max-width: 389px) and (max-aspect-ratio: 1249/1000) {
-  .stage { --bu: var(--u); --bh: 44px; --copy-h: calc(var(--cu) * 81 + var(--bh) * 2); --gap-a: calc(var(--u) * 16); }
-  .meta-cta { display: grid; grid-template-columns: auto auto 1fr; justify-items: start; }
-  .meta-cta .btn { grid-row: 2; grid-column: 1 / -1; width: calc(var(--cu) * 122); }
-  .meta-rating { left: calc(var(--cu) * 132); top: calc(var(--cu) * 81 + var(--bh)); height: var(--bh); }
-  .stage .store-badge b { font-size: max(9px, calc(var(--u) * 9)); }
-  .stage .store-badge.is-play b { font-size: max(8px, calc(var(--u) * 8)); }
+  .meta-rating { left: calc(var(--cu) * 132); top: calc(var(--cu) * 81 + var(--bh)); width: auto; height: var(--bh); display: flex; align-items: center; }
   .stage .rating { flex-wrap: wrap; gap: 4px 8px; }
   .stage .rating span:last-child { flex-basis: 100%; margin-left: 0; }
+  /* the notice: the hero's last line, the column wide, under the dock */
+  .meta-fine { top: calc(var(--fine-top) - var(--cy)); width: var(--col); max-width: none; font-size: 12px; line-height: 17px; text-wrap: balance; }
 }
 /* a tablet held upright: the same stack a size up. The line is one row and the three buttons are one row, with Daily
    Llama's rating under them, and the name and the phones take the height that leaves */
@@ -437,7 +439,9 @@
   .meta-tag { max-width: none; min-height: 1.14em; white-space: nowrap; }
   .meta-cta { margin-top: calc(var(--cu) * 18); display: flex; flex-wrap: nowrap; gap: calc(var(--cu) * 10); }
   .meta-cta .btn { --btn-pad: calc(var(--u) * 18); width: auto; }
-  .meta-rating { top: calc(var(--cu) * 47 + var(--bh) + 12px); }
+  .meta-rating { left: 0; top: calc(var(--cu) * 47 + var(--bh) + 12px); height: 20px; }
+  .stage .rating { flex-wrap: nowrap; }
+  .stage .rating span:last-child { flex-basis: auto; }
   .meta-fine { font-size: 13px; line-height: 18px; white-space: nowrap; }
 }
 
@@ -482,17 +486,3 @@
   @keyframes stage-fade-out { to { opacity: 0; } }
 }
 
-
-@media (min-width: 1100px) {
-  .stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--fy); pointer-events: none;
-    background: radial-gradient(calc(var(--u) * 1350) calc(var(--u) * 820) at var(--fx) 88%, rgba(var(--rgb), .36), rgba(var(--rgb), .13) 52%, transparent); }
-  .phone.p0 .phone-dim, .phone.p2 .phone-dim { opacity: .28; }
-  .app-set .set-above::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; margin-left: -50vw; top: 0; bottom: 0; background: radial-gradient(calc(var(--u) * 1350) calc(var(--u) * 820) at 73% 88%, rgba(var(--rgb), .36), rgba(var(--rgb), .13) 52%, transparent); }
-}
-.phone.is-android { --r: calc(var(--w) * .105); }
-.is-android .phone-island { width: 6.4%; height: auto; aspect-ratio: 1; margin-left: -3.2%; top: 1.7%; }
-.is-android .phone-island::after { display: none; }
-.is-android .shot-status svg { display: none; }
-.is-android .shot-status::before { content: "9:41"; position: absolute; left: 7%; top: calc(var(--w) * .036); font: 500 calc(var(--w) * .052)/1 Roboto, "Instrument Sans", sans-serif; }
-.is-android .shot-status { height: 7%; }
-.is-android .shot-status::after { content: ""; position: absolute; right: 7%; top: calc(var(--w) * .034); width: calc(var(--w) * .17); height: calc(var(--w) * .055); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 22'%3E%3Cpath d='M11 19 1 6.5a16 16 0 0 1 20 0zM45 3v16H29zM55 4h2V2h5v2h2v15h-9z'/%3E%3C/svg%3E") right center/contain no-repeat; }

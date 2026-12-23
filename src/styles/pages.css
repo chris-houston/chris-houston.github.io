@@ -37,7 +37,7 @@
 /* the light: a cone from above onto --lx (measured from the column's left edge), a halo, and a pool on the floor */
 .set-light, .set-pool { position: absolute; left: var(--lx, 50%); pointer-events: none; z-index: -1; }
 .set-light { bottom: 0; width: 0; height: 0; }
-.set-cone { position: absolute; left: calc(var(--u) * -420); bottom: calc(var(--u) * -16); width: calc(var(--u) * 840); height: calc(var(--u) * 880); filter: blur(calc(var(--u) * 44)); opacity: .42; }
+.set-cone { position: absolute; left: calc(var(--u) * -420); bottom: calc(var(--u) * -16); width: calc(var(--u) * 840); height: calc(var(--u) * 880); filter: blur(calc(var(--u) * 64)); opacity: .36; }
 .set-cone::before { content: ""; position: absolute; inset: 0; clip-path: polygon(45% 0, 55% 0, 94% 100%, 6% 100%);
   background: linear-gradient(180deg, rgba(var(--rgb), .7), rgba(var(--rgb), .22) 50%, rgba(var(--rgb), .36)); }
 .set-halo { position: absolute; left: calc(var(--u) * -900); bottom: calc(var(--u) * -40); width: calc(var(--u) * 1800); height: calc(var(--u) * 900); background:
@@ -71,6 +71,9 @@
    end: one alone (a size larger, and the floor is low enough to leave it 40px clear of the header's line) stands in the
    middle of the room between the name (--name-w wide) and the column's right edge, and two stand there as a pair. ---------- */
 .app-set { --floor: max(calc(var(--g) * 684), calc(var(--header-h) + 40px + var(--g) * 557)); --shift: 0px; --lx: calc(100% - var(--g) * 290 + var(--shift)); }
+/* the air of the whole set in the app's colour, as on the homepage */
+.app-set .set-above::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 0; bottom: 0; width: 100vw; margin-left: -50vw; pointer-events: none;
+  background: radial-gradient(calc(var(--g) * 1350) calc(var(--g) * 820) at calc(50% + var(--g) * 334 + var(--shift)) 88%, rgba(var(--rgb), .34), rgba(var(--rgb), .13) 52%, transparent); }
 .app-set[data-phones="none"] { --shift: calc(var(--g) * (var(--name-w) / 2 - 334)); }
 .app-set[data-phones="right"] { --shift: calc(var(--g) * (var(--name-w) / 2 - 420)); }
 .app-set[data-phones="left"] { --shift: calc(var(--g) * (var(--name-w) / 2 - 248)); }
@@ -115,29 +118,17 @@
 /* what the app is, in a sentence or two; under it one quiet row of links, and Daily Llama's notice */
 .app-about .link-row { margin-top: calc(var(--u) * 24); gap: 8px calc(var(--u) * 40); font-size: max(16px, calc(var(--u) * 17)); }
 .app-fine { margin-top: calc(var(--u) * 20); max-width: 62em; font-size: max(13px, calc(var(--u) * 13.5)); line-height: 1.5; color: var(--c-ink-grey); }
-/* the store posters, whole: one row across the column. Up to five fill its width (--count is how many
-   there are), never taller than 70% of the window (--ratio is the tallest poster's height over its
-   width); more than five scroll sideways. Then (the page's script) two arrow buttons stand above the
-   row's right end, in the space over it, and the side with more to show fades out. */
-.gallery-row { --gap: calc(var(--u) * 20); --n: min(var(--count, 5), 5); display: flex; gap: var(--gap); margin: 0; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: calc(var(--u) * 14); }
-.gallery-row::-webkit-scrollbar { display: none; }
-.gallery-row li { flex: none; width: min(calc((100% - var(--gap) * (var(--n) - 1)) / var(--n)), calc(70vh / var(--ratio, 2))); scroll-snap-align: start; }
-.gallery-row img { width: 100%; height: auto; border-radius: calc(var(--u) * 14); }
-.gallery { --edge: calc(var(--u) * 72); }
-.gallery.has-after .gallery-row { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--edge)), transparent); }
-.gallery.has-before .gallery-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge)); mask-image: linear-gradient(90deg, transparent, #000 var(--edge)); }
-.gallery.has-before.has-after .gallery-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); }
-.gallery-keys { position: absolute; right: 0; bottom: calc(100% + var(--u) * 20); }
-
 /* ---------- not found: the title, one line and the way back ---------- */
 .empty-body { padding-bottom: var(--space-section); }
 .empty-body p + p { margin-top: var(--space-inner); }
+.empty-body .more-row { margin-top: calc(var(--u) * 72); }
 
 /* ---------- on load, once, in the homepage's order: in the dark the icon, the name and the phones rise out of
    the floor, the phones with their glass off; then the centre phone's screen comes on, the others after it, and the
    light comes up with them. ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .app-set { --on: .5s; }   /* when the centre phone's glass comes on */
+  .app-set .set-above::before { animation: set-light-up .8s ease calc(var(--on) - .04s) both; }
   .set-light, .set-pool { animation: set-light-up 1.1s ease both; }
   .app-set .set-light, .app-set .set-pool { animation: set-light-up .8s ease calc(var(--on) - .04s) both; }
   .app-phones:not(.is-mirror) { clip-path: inset(-40% -40% 0 -40%); }
@@ -159,18 +150,33 @@
   @keyframes set-mirror-in { from { opacity: 0; } }
 }
 
-/* ---------- between a phone and a desktop: the posters are larger;
-   whatever is touched is at least 44px ---------- */
+/* ---------- between a phone and a desktop: whatever is touched is at least 44px ---------- */
 @media (max-width: 1099px) {
   .arrow-keys button { width: 44px; height: 44px; }
   .arrow-keys button svg { width: 15px; height: 15px; }
+  /* a phone's own bar stands over the page's top edge: the light has let go before it, so no line shows between them */
+  .app-set .set-above::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 0; width: 100vw; height: calc(var(--header-h) * 1.5); margin-left: -50vw; background: linear-gradient(var(--c-bg), rgba(11, 10, 9, 0)); pointer-events: none; }
+  .app-phones.is-mirror { filter: none; }
+  .set-cone { display: none; }
   .link-row .text-link { padding: 11px 0; }
   .app-about .link-row { margin-top: calc(var(--u) * 13); row-gap: 0; }
-  .gallery-row { --n: min(var(--count, 3.5), 3.5); }
+}
+
+/* ---------- a phone on its side: an app's whole set is on the first screen, as the homepage's hero is. Its floor is as
+   low as leaves the foot of the reflection, and the phones are as tall as that leaves under the header ---------- */
+@media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .is-page main .app-set { --floor: calc(100vh - 60px); --g: min(calc((100vw - var(--page-edge) * 2) / 1248), calc((var(--floor) - var(--header-h) - 14px) / 557)); }
+  .app-set .set-above { padding-top: calc(var(--header-h) + 14px); }
+  .app-set .set-below { min-height: 70px; }
+  .app-copy { width: calc(var(--g) * 640); }
+  .app-tagline { max-width: none; font-size: 21px; white-space: nowrap; }
+  .app-get { margin-top: 12px; }
+  .app-copy .rating { margin-top: 10px; }
+  .app-copy .floor-title { padding-top: 12px; }
 }
 
 /* ---------- narrow screens: one readable column ---------- */
-@media (max-width: 760px) {
+@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
   .is-page main { --u: 1px; --g: 1px; --space-section: 64px; --space-inner: 28px; }
   .set-above { padding-top: calc(var(--header-h) + 40px); min-height: 0; }
   .set-below { min-height: 44px; }
@@ -188,7 +194,7 @@
   .app-set[data-phones="right"] { --shift: -48px; }
   .app-set[data-phones="left"] { --shift: 48px; }
   .app-phones[data-phones="none"] .s1 { --w: calc(var(--ru) * 236); }
-  .app-set .set-above { display: block; padding-top: calc(var(--header-h) + 18px); }
+  .app-set .set-above { display: block; padding-top: calc(var(--header-h) + 24px); }
   .app-copy { width: auto; }
   .app-tagline { font-size: 25px; }
   .app-copy .floor-title { margin-top: 30px; padding-top: 0; }
@@ -202,16 +208,6 @@
   .app-phones { --ru: .56px; width: 100%; margin-top: 44px; }
   .app-phones.is-mirror { margin-top: 0; }
   .app-set .set-below { min-height: 96px; }
-  /* about 1.3 posters across, the row running off both edges of the screen */
-  /* a phone's two arrows, the same on every page (the homepage's dock has them too: stage.css): smaller to look at
-     than to touch; their places to touch are 44px and meet between them */
-  .arrow-keys { gap: 6px; }
-  .arrow-keys button { position: relative; width: 36px; height: 36px; border-radius: 10.8px; }
-  .arrow-keys button::after { content: ""; position: absolute; inset: -4px -3px -4px -5px; }
-  .arrow-keys button:last-child::after { inset: -4px -5px -4px -3px; }
-  .gallery { --edge: 28px; }
-  .gallery-row { --gap: 14px; --n: 1.3; margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; border-radius: 0; }
-  .gallery-row li { width: calc((100% - var(--gap)) / var(--n)); }
   .app-about .link-row { gap: 0 22px; margin-top: 12px; }
   .app-copy .rating { flex-wrap: wrap; white-space: normal; }
 }

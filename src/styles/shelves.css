@@ -1,43 +1,45 @@
-/* The shelf: a name in condensed caps above a grid of app icons. Each icon stands on a line with a
-   short reflection under it, then its name and tagline. One component and one layout on
-   the homepage and under each app's page; on /apps/ it is larger (apps.css). The page it is on sets the design pixel
-   (--u) and the two spacings (--space-section, --space-inner). */
-.app-shelf { --icon: calc(var(--u) * 104); --dip: calc(var(--icon) * .2); --pad: calc(var(--u) * 22); position: relative; margin-bottom: var(--space-section); }
-/* the shelf's name: one size wherever a shelf is */
-.app-shelf-title { margin: 0 0 var(--space-inner); font-size: max(30px, calc(var(--u) * 40)); line-height: .92; font-weight: var(--display-weight); white-space: normal; }
-.app-shelf-row { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); row-gap: var(--space-inner); list-style: none; padding: 0; margin: 0; clip-path: inset(-40px 0 -40px -40px); }
-.app-shelf-row li { position: relative; min-width: 0; }
-/* the line the icons stand on: one piece under each app, and the last piece runs on to the right
-   edge of the column (the row is clipped there), so every row's line is the same length */
-.app-shelf-row li::before { content: ""; position: absolute; left: 0; right: 0; top: var(--icon); height: 1px; background: var(--c-line); pointer-events: none; }
-.app-shelf-row li:last-child::before { right: -200vw; }
-.shelf-item { position: relative; display: block; padding-right: var(--pad); border-radius: calc(var(--u) * 10); }
-.shelf-item-art { position: relative; display: block; width: var(--icon); height: var(--icon); border-radius: var(--radius-icon); overflow: hidden; z-index: 1;
-  box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transition: transform .5s var(--ease-out), box-shadow .4s ease; }
+/* Apps standing on a line (components/ShelfItem.astro): each icon has a short reflection under it, then its name and
+   tagline. The same in the homepage's last row (.more-row) and on /apps/ (wall.css). The page it is on sets the design
+   pixel (--u); the list sets the icon's size (--icon) and how deep its reflection is (--dip). */
+.shelf-title { margin: 0; font-size: max(30px, calc(var(--u) * 40)); line-height: .92; font-weight: var(--display-weight); }
+.shelf-item { position: relative; display: block; border-radius: calc(var(--u) * 10); -webkit-tap-highlight-color: transparent; }
+.shelf-item-art { position: relative; z-index: 1; display: block; width: var(--icon); height: var(--icon); border-radius: var(--radius-icon); overflow: hidden; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transform-origin: 50% 100%; transition: transform .2s var(--ease-out); }
 .shelf-item img { display: block; width: var(--icon); height: var(--icon); max-width: none; }
-.shelf-item-reflection { position: absolute; left: 0; top: calc(var(--icon) + 1px); width: var(--icon); height: var(--dip); border-radius: calc(var(--icon) * .23) calc(var(--icon) * .23) 0 0; overflow: hidden; opacity: .4; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent); transition: opacity .4s ease; }
+.shelf-item:active .shelf-item-art { transform: scale(.97); }
+.shelf-item-reflection { position: absolute; left: 0; top: calc(var(--icon) + 1px); width: var(--icon); height: var(--dip); border-radius: calc(var(--icon) * .23) calc(var(--icon) * .23) 0 0; overflow: hidden; opacity: .34; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .85), transparent); }
 .shelf-item-reflection img { transform: scaleY(-1); }
-/* the app's own light on the line, under the pointer or the keyboard */
-.shelf-item::after { content: ""; position: absolute; left: 0; top: var(--icon); width: var(--icon); height: 1px; pointer-events: none; opacity: 0; transition: opacity .4s ease;
-  background: linear-gradient(90deg, transparent, rgb(var(--c)), transparent); }
-.shelf-item-name { display: block; margin-top: calc(var(--dip) + var(--u) * 14); font-size: max(15px, calc(var(--u) * 16)); line-height: 1.3; font-weight: 600; letter-spacing: -.018em; color: var(--c-ink); }
-.shelf-item-tagline { display: block; margin-top: calc(var(--u) * 4); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; min-height: 2.8em; color: var(--c-ink-grey); text-wrap: pretty; }
-.shelf-item:hover .shelf-item-art, .shelf-item:focus-visible .shelf-item-art { transform: translateY(calc(var(--u) * -6)); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .35); }
-.shelf-item:hover .shelf-item-reflection, .shelf-item:focus-visible .shelf-item-reflection { opacity: .25; }
-.shelf-item:hover::after, .shelf-item:focus-visible::after { opacity: 1; }
+.shelf-item-name { position: relative; display: block; margin-top: calc(var(--dip) + var(--u) * 8); font-size: max(15px, calc(var(--u) * 16)); line-height: 1.2; font-weight: 600; letter-spacing: -.018em; color: var(--c-ink); }
+.shelf-item-tagline { position: relative; display: block; margin-top: calc(var(--u) * 4); font-size: max(14px, calc(var(--u) * 14)); line-height: 1.32; color: var(--c-ink-grey); text-wrap: balance; }
+/* the app's own light on the line, under a pointer or the keyboard */
+.shelf-item-light { position: absolute; left: calc(var(--icon) * -.4); top: var(--icon); width: calc(var(--icon) * 1.8); height: calc(var(--icon) * .34); opacity: 0; pointer-events: none; transition: opacity .3s ease;
+  background: radial-gradient(50% 100% at 50% 0, rgb(var(--c)), rgba(var(--c), .72) 30%, rgba(var(--c), .22) 66%, rgba(var(--c), 0)); }
+@media (hover: hover) { .shelf-item:hover > .shelf-item-light { opacity: 1; } }
+.shelf-item:focus-visible > .shelf-item-light { opacity: 1; }
+/* (the text may be wider than the icon: the keyboard's ring is around the icon) */
+.shelf-item:focus-visible { outline: none; }
+.shelf-item:focus-visible .shelf-item-art { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
 
-/* between a phone and a desktop: fewer columns */
+/* ---------- the homepage's last row: nine apps on one line, their names under them ---------- */
+.more-row { --gap: calc(var(--u) * 36); --icon: calc((min(var(--u) * 1248, 100vw - var(--page-edge) * 2) - var(--gap) * 8) / 9); --dip: calc(var(--icon) * .23); position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--gap); }
+.more-row::before { content: ""; position: absolute; left: 0; right: 0; top: var(--icon); height: 1px; background: var(--c-line); }
+.more-row .shelf-item-tagline { display: none; }
+/* narrower: three by three; between a phone and a desktop each app's words are beside its icon */
 @media (max-width: 1099px) {
-  .app-shelf-row { grid-template-columns: repeat(var(--cols-mid, 4), minmax(0, 1fr)); }
+  .more-row { --gap: 24px; --icon: 76px; --dip: 0px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px var(--gap); }
+  .more-row::before, .more-row :is(.shelf-item-reflection, .shelf-item-light) { display: none; }
+  .more-row .shelf-item { display: grid; grid-template-columns: var(--icon) minmax(0, 1fr); column-gap: 14px; align-content: center; }
+  .more-row .shelf-item-art { grid-row: 1 / 3; }
+  .more-row .shelf-item-name { margin: 0; align-self: end; }
+  .more-row .shelf-item-tagline { display: block; }
 }
-/* a phone: two columns */
 @media (max-width: 760px) {
-  .app-shelf { --icon: 96px; --pad: 16px; }
-  .app-shelf-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shelf-item-name { margin-top: calc(var(--dip) + 12px); }
+  .more-row { --gap: 20px; --icon: calc((100vw - var(--page-edge) * 2 - var(--gap) * 2) / 3); --dip: calc(var(--icon) * .2); gap: 24px var(--gap); }
+  .more-row .shelf-item { display: block; }
+  .more-row .shelf-item-reflection { display: block; }
+  .more-row .shelf-item-name { margin-top: calc(var(--dip) + 4px); font-size: 14px; }
+  .more-row .shelf-item-tagline { display: none; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .shelf-item-art, .shelf-item-reflection { transition-duration: .01s; }
+  .shelf-item-art, .shelf-item-light { transition: none; }
 }

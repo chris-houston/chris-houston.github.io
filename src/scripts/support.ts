@@ -22,7 +22,7 @@ const COUNT_FROM = 3500;
 
 type Topic = { subject: string; app: string; appName: string };
 const GENERAL_TOPIC: Topic = { subject: 'Houston Apps support', app: GENERAL, appName: 'Something else' };
-type Outcome = 'sent' | 'offline' | 'busy' | 'failed';
+type Outcome = 'sent' | 'offline' | 'slow' | 'busy' | 'failed';
 
 /** A mailto link carrying as much of the message as fits in MAILTO_LIMIT characters. */
 function mailtoWith(address: string, subject: string, message: string, tail: string): string {
@@ -39,7 +39,8 @@ function mailtoWith(address: string, subject: string, message: string, tail: str
 
 /**
  * Posts the message. 200 with { ok: true } is sent; 429 (or the code rate_limited) is busy; any
- * other answer, including 4xx codes and every 5xx, did not send; no answer at all is offline.
+ * other answer, including 4xx codes and every 5xx, did not send; no answer at all is offline, and none
+ * within twenty seconds is slow (it may have arrived all the same).
  */
 async function send(payload: Record<string, string>): Promise<Outcome> {
   const timeout = new AbortController();
@@ -57,7 +58,7 @@ async function send(payload: Record<string, string>): Promise<Outcome> {
     if (response.status === 429 || answer.error === 'rate_limited') return 'busy';
     return response.ok && answer.ok === true ? 'sent' : 'failed';
   } catch {
-    return 'offline';
+    return timeout.signal.aborted ? 'slow' : 'offline';
   } finally {
     window.clearTimeout(timer);
   }
@@ -66,6 +67,7 @@ async function send(payload: Record<string, string>): Promise<Outcome> {
 /** What the notice says before the words "email it to me", which are a link carrying the message. */
 const FAILURES: Record<Exclude<Outcome, 'sent'>, string> = {
   offline: 'That didn’t send. I couldn’t reach the form. Check your connection and try again, or ',
+  slow: 'This is taking too long, so it may or may not have sent. Try again, or ',
   busy: 'That didn’t send. Too many messages have come in just now. Try again in a few minutes, or ',
   failed: 'That didn’t send. Try again, or '
 };

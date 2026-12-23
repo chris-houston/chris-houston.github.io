@@ -1,33 +1,18 @@
-/* The homepage below the stage: same floor, same light, same type.
+/* The homepage below the hero: same floor, same light, same type (scenes.css, shelves.css).
    One design pixel = var(--u), taken from the width only so the sections scroll at a steady scale. */
-.home-sections { --u: clamp(.86px, calc(100vw / 1440), 1.3px); --rgb: var(--ink-rgb); --space-section: calc(var(--u) * 96); --space-inner: calc(var(--u) * 36); position: relative; background: var(--c-bg); font-size: calc(var(--u) * 16); line-height: normal; overflow: hidden; }
+.home-sections { --u: var(--page-u); position: relative; background: var(--c-bg); font-size: calc(var(--u) * 16); line-height: normal; overflow: clip; }
 .home-section { position: relative; width: min(calc(var(--u) * 1248), calc(100% - var(--page-edge) * 2)); margin: 0 auto; }
-.home-sections ul { list-style: none; padding: 0; }
-.home-sections h2, .home-sections h3 { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; line-height: .92; letter-spacing: 0; }
-/* a link to the shelves (/#apps) lands with the first shelf's name a little under the header: html's
-   scroll-padding clears the header, and this takes back the section's own top padding */
-.home-section[id] { scroll-margin-top: calc(var(--space-section) * -1 + 16px); }
-
-/* ---------- reveals (scripts/home-sections.ts) ----------
-   Each heading and shelf arrives once as it first comes into view, and stays. The waiting states sit
-   under .is-live, which only the script sets: without it, and with reduced motion, the sections are complete. */
-.is-live [data-reveal]:not(.app-shelf) { opacity: 0; transform: translate3d(0, calc(var(--u) * 24), 0); }
-.is-live [data-reveal]:not(.app-shelf).is-shown { opacity: 1; transform: none; transition: opacity .6s ease, transform .8s var(--ease-out); transition-delay: calc(var(--order, 0) * var(--stagger)); }
-
-/* ---------- all apps ---------- */
-.all-apps { padding-top: var(--space-section); }
-.all-apps::before { content: ""; position: absolute; left: 50%; top: 0; width: 100vw; margin-left: -50vw; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .08) 30%, rgba(255, 255, 255, .08) 70%, transparent); }
-/* a shelf arrives once: its heading, then its apps left to right */
-.is-live .app-shelf-title, .is-live .shelf-item { opacity: 0; transform: translate3d(0, calc(var(--u) * 24), 0); }
-.is-live .app-shelf.is-shown .app-shelf-title, .is-live .app-shelf.is-shown .shelf-item { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease-out); }
-.is-live .app-shelf.is-shown .shelf-item { transition-delay: calc((var(--k, 0) + 1) * var(--stagger)); }
-
-/* narrower than 1100px the stage ends with room under its dock (Daily Llama's notice is set there): the shelves start
-   closer to it */
-@media (max-width: 1099px) {
-  .all-apps { padding-top: var(--space-inner); }
-}
-/* ---------- narrow screens ---------- */
+.home-sections ul { list-style: none; padding: 0; margin: 0; }
+.home-sections .shelf-title { margin-bottom: calc(var(--u) * 32); }
+.more-apps { padding: calc(var(--u) * 84) 0 calc(var(--u) * 60); }
 @media (max-width: 760px) {
-  .home-sections { --u: 1px; --space-section: 64px; --space-inner: 28px; }
+  .more-apps { padding: 56px 0 36px; }
+  .home-sections .shelf-title { margin-bottom: 24px; }
 }
+
+/* ---------- each section arrives once as it comes into view, and stays (scripts/reveal.ts) ----------
+   The waiting states sit under .is-live, which only the script sets: without it, and with reduced motion, the
+   sections are complete. A scene's own are in scenes.css. */
+.is-live .more-apps :is(.shelf-title, li) { opacity: 0; transform: translateY(calc(var(--u) * 24)); }
+.is-live .more-apps.is-shown :is(.shelf-title, li) { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease-out); }
+.is-live .more-apps.is-shown li { transition-delay: calc((var(--k, 0) + 1) * 45ms); }

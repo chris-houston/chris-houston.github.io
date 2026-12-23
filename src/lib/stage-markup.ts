@@ -19,6 +19,14 @@ const STATUS_SVG = '<svg viewBox="0 0 300 62" aria-hidden="true">' +
   '<path d="M239.5 31.2c2.6 0 5 1 6.8 2.7l1.3-1.4a11.6 11.6 0 0 0-16.2 0l1.3 1.4a9.7 9.7 0 0 1 6.8-2.7zm0 3.7c1.6 0 3.1.6 4.2 1.7l1.3-1.4a7.9 7.9 0 0 0-11 0l1.3 1.4a6 6 0 0 1 4.2-1.7zm0 3.6c-.9 0-1.7.3-2.3.9l2.3 2.4 2.3-2.4c-.6-.6-1.4-.9-2.3-.9z"/>' +
   '<rect x="256.6" y="29.6" width="19.8" height="10.4" rx="3.1"/><rect x="277.6" y="32.9" width="1.7" height="3.8" rx=".8" opacity=".5"/></g></svg>';
 
+/** The same bar on an Android phone: the clock at the left, wifi, signal and battery at the right, a camera between them. */
+const ANDROID_STATUS_SVG = '<svg viewBox="0 0 300 62" aria-hidden="true">' +
+  '<text class="is-roboto" x="21" y="35.4" font-size="15" font-weight="500" fill="currentColor">9:41</text>' +
+  '<g fill="currentColor"><path d="M233 36.2 224.2 25.4a13.6 13.6 0 0 1 17.6 0z"/><path d="M257.6 24.2v12h-12z"/><path d="M264.2 25.6h1.7v-1.5h3.4v1.5h1.7c.6 0 1 .4 1 1v8.6c0 .6-.4 1-1 1h-6.8c-.6 0-1-.4-1-1v-8.6c0-.6.4-1 1-1z"/></g></svg>';
+
+/** An app that is only on Google Play is shown on an Android phone (`is-android` in stage.css), every other on an iPhone. */
+export const onAndroid = (app: App): boolean => !app.stores.ios;
+
 /**
  * The inside of a phone screen: the app's screen, then the status bar and the home indicator the phone draws over it.
  * A screen that brings its own status bar (`own`) or has none (`none`) gets no drawn one.
@@ -28,7 +36,7 @@ const STATUS_SVG = '<svg viewBox="0 0 300 62" aria-hidden="true">' +
 export function shotHtml(app: App, screen: StageScreen, decorative = false): string {
   const alt = decorative ? '' : escapeHtml(`${app.name}: ${screen.label}`);
   return `<img src="${screen.src}" alt="${alt}" width="600" height="1308" decoding="async" draggable="false">` +
-    (drawsStatus(screen.status) ? `<i class="shot-status is-${screen.status}">${STATUS_SVG}</i>` : '') +
+    (drawsStatus(screen.status) ? `<i class="shot-status is-${screen.status}">${onAndroid(app) ? ANDROID_STATUS_SVG : STATUS_SVG}</i>` : '') +
     (screen.home ? `<i class="shot-home is-${screen.home}"></i>` : '');
 }
 

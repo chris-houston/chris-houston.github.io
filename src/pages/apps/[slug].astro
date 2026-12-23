@@ -3,21 +3,19 @@
  * One app, alone under its own light, composed as the homepage's stage composes it: the copy at the top of the left
  * column, the name standing on the floor under it, and its phones on the floor beside them (three, or as many as it has
  * honest screens for: one alone stands a size larger in the middle of the room the name leaves, two stand there as a
- * pair; the light is on the centre one). Under the
- * floor, with no headings: what it is in a sentence or two with a row of links to help and the
- * policies, every store poster in a row, and a shelf of other apps.
+ * pair; the light is on the centre one). Under the floor: what it is in a sentence or two with a row of links to help
+ * and the policies, then every store poster standing on a floor lit in the app's colour, and last the next app in the
+ * order of src/data/apps.ts, coming up out of the floor: the whole band is the link to it.
  */
 import '../../styles/stage.css';
+import '../../styles/show.css';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Phone from '../../components/home/Phone.astro';
 import FloorTitle from '../../components/FloorTitle.astro';
-import Shelf from '../../components/Shelf.astro';
 import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
 import { appPosters } from '../../data/app-previews';
 import { appStage, stageSides, stageSlots } from '../../data/app-stage';
-import { shelves } from '../../data/shelves';
-import { ARROW_LEFT, ARROW_RIGHT, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
-import '../../styles/show.css';
+import { ARROW_LEFT, ARROW_RIGHT, onAndroid, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
 import { lockupHtml, lockupWidth, shapeOf } from '../../lib/flat-name';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
@@ -26,17 +24,11 @@ const stage = appStage[app.slug];
 const slots = stageSlots(stage);
 const nameWidth = Math.round(lockupWidth(shapeOf(app.slug)));
 const posters = appPosters(app.slug);
-// the tallest poster's height over its width: the row's height is capped by it
-const tallest = Math.max(1, ...posters.map(poster => poster.height / poster.width)).toFixed(3);
-const next = apps[(apps.indexOf(app) + 1) % apps.length] ?? apps[0];
 const isLlama = app.slug === 'daily-llama';
-const others = apps.filter(other => other.slug !== app.slug);
-const sameShelf = others.filter(other => other.category === app.category);
-// a shelf of one is not a shelf: then every other app, under "More apps"
-const related = sameShelf.length >= 2 ? sameShelf : others;
-const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category === app.category)!.more : 'More apps';
+const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[next.slug], nextRgb = nextStage.rgb.join(',');
+const nextPoster = appPosters(next.slug)[0];
 ---
-<SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`}>
+<SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`} share={app.slug} shareAlt={`${app.name}, beside its screens`}>
   <section class="set app-set" data-phones={stageSides(stage)} style={`--rgb:${stage.rgb.join(',')};--name-rgb:${stage.rgb.join(',')};--name-w:${nameWidth}`} aria-labelledby="app-title">
     <div class="wrap set-above">
       <div class="set-light" aria-hidden="true"><i class="set-cone"></i><i class="set-halo"></i></div>
@@ -69,12 +61,42 @@ const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category ===
     {isLlama && <p class="app-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
   </section>
 
-  <section class="show" style={`--rgb:${stage.rgb.join(",")};--count:${posters.length}`} aria-label="Screenshots">
-    <ul class="show-row" tabindex="0">{posters.map(p => <li><img src={p.src} width={p.width} height={p.height} alt={p.alt} loading="lazy" /><img class="show-re" src={p.src} width={p.width} height={p.height} alt="" loading="lazy" /></li>)}</ul>
-  </section>
-  <a class="next" href={`/apps/${next.slug}/`} style={`--rgb:${appStage[next.slug].rgb.join(',')};--name-rgb:${appStage[next.slug].rgb.join(',')}`} aria-label={`Next app: ${next.name}`}>
-    <span class="wrap next-in"><span class="next-copy"><span class="next-tag">{next.tagline}<Fragment set:html={ARROW_RIGHT} /></span><span class="next-name" style={`--lw:${lockupWidth(shapeOf(next.slug))}`} set:html={`<span class="lockup">${lockupHtml(next.slug, next.icon)}</span>`} /></span>
-    <span class="next-phone"><img src={appPosters(next.slug)[0].src} width="1000" height="2164" alt="" loading="lazy" /></span></span>
-  </a>
-</SiteLayout>
+  <div class="reveals">
+    <section class="show" style={`--rgb:${stage.rgb.join(',')};--count:${posters.length}`} aria-label="Screenshots" data-reveal data-show>
+      <div class="wrap show-top">
+        <div class="arrow-keys" data-show-keys hidden>
+          <button type="button" aria-label="Previous screenshots"><Fragment set:html={ARROW_LEFT} /></button>
+          <button type="button" aria-label="More screenshots"><Fragment set:html={ARROW_RIGHT} /></button>
+        </div>
+      </div>
+      <ul class="show-row" data-show-row>
+        {posters.map((poster, index) => (
+          <li style={`--k:${index}`}><div class="show-stand">
+            <img src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" />
+            <img class="show-mirror" src={poster.src} width={poster.width} height={poster.height} alt="" loading="lazy" />
+          </div></li>
+        ))}
+      </ul>
+    </section>
 
+    <a class="next" href={`/apps/${next.slug}/`} style={`--rgb:${nextRgb};--name-rgb:${nextRgb};--name-w:${lockupWidth(shapeOf(next.slug))};--name-h:${shapeOf(next.slug).height}`} aria-label={`Next app: ${next.name}. ${next.tagline}`} data-reveal>
+      <span class="wrap next-stand">
+        <span class="next-copy">
+          <span class="next-tag">{next.tagline}<Fragment set:html={ARROW_RIGHT} /></span>
+          <span class="next-name"><span class="lockup" set:html={lockupHtml(next.slug, next.icon)} /></span>
+        </span>
+        <span class="next-picture">
+          {onAndroid(next) ? <Phone app={next} screen={nextStage.screens[1]} decorative /> : <img src={nextPoster.src} width={nextPoster.width} height={nextPoster.height} alt="" loading="lazy" />}
+        </span>
+      </span>
+    </a>
+  </div>
+</SiteLayout>
+<script>
+  import { arrowScroll } from '../../scripts/arrow-scroll';
+  import '../../scripts/reveal';
+  const show = document.querySelector<HTMLElement>('[data-show]');
+  const row = show?.querySelector<HTMLElement>('[data-show-row]'), keys = show?.querySelector<HTMLElement>('[data-show-keys]');
+  // (a row that scrolls can be reached and scrolled with the keyboard)
+  if (row && keys) arrowScroll(row, keys, (before, after) => { if (before || after) row.tabIndex = 0; else row.removeAttribute('tabindex'); });
+</script>

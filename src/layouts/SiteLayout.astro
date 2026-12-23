@@ -1,17 +1,24 @@
 ---
 import '../styles/base.css';
 import '../styles/pages.css';
+import '../styles/page-moves.css';
+import PageMoves from '../components/PageMoves.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 interface Props {
   title?: string;
   description?: string;
+  /** The picture a link to the page is shown with, in public/images/share (scripts/build-share-images.mjs). */
+  share?: string;
+  shareAlt?: string;
   /** `stage` pages draw their own full-bleed hero under the header; `page` is every other page. */
   variant?: 'stage' | 'page';
 }
 const {
-  title = 'Houston Apps · Chris Houston',
-  description = 'iPhone and Android apps by Chris Houston, including Daily Llama.',
+  title = 'Houston Apps · iPhone and Android apps by Chris Houston',
+  description = 'Thirteen iPhone and Android apps and games by Chris Houston, including Daily Llama, Idle Hobo, Idle Harvest and Woof.',
+  share = 'home',
+  shareAlt = 'Houston Apps, beside three phones showing Daily Llama',
   variant = 'page',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -30,14 +37,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Houston Apps" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/images/social-preview.png', Astro.site)} />
+    <meta property="og:image" content={new URL(`/images/share/${share}.jpg`, Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="/fonts/archivo-condensed-black-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
+    <PageMoves />
     <!-- without scripts nothing can turn the header into its solid band, so it scrolls away with the page -->
     <noscript><style>.site-header { position: absolute; }</style></noscript>
   </head>

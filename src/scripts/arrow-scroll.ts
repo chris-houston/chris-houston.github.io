@@ -1,8 +1,7 @@
 /**
- * The two arrow buttons of a row that scrolls sideways (the screenshots on an app's page, the icons on /support/ on a
- * phone): they stand at the right end of the line over the row whenever the row is wider than its window, step
+ * The two arrow buttons of a row that scrolls sideways (the screenshots on an app's page): they stand at the right end of the line over the row whenever the row is wider than its window, step
  * through it most of a window at a time, and the one with nothing more that way is dimmed. `changed` is told which
- * sides have more to show, for the row's fades.
+ * sides have more to show.
  */
 export function arrowScroll(row: HTMLElement, keys: HTMLElement, changed?: (before: boolean, after: boolean) => void): void {
   const [back, forward] = Array.from(keys.querySelectorAll<HTMLButtonElement>('button'));

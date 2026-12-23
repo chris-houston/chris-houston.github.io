@@ -1,7 +1,10 @@
 ---
-/** Not found: the stage, dark and empty. */
+/** Not found: the title on its floor, the way back, and the first nine apps. */
 import SiteLayout from '../layouts/SiteLayout.astro';
 import FloorTitle from '../components/FloorTitle.astro';
+import ShelfItem from '../components/ShelfItem.astro';
+import { apps } from '../data/apps';
+import '../styles/shelves.css';
 ---
 <SiteLayout title="Page not found · Houston Apps" description="There is no page at this address. The link may be old.">
   <section class="set page-set is-plain" aria-labelledby="empty-title">
@@ -10,6 +13,7 @@ import FloorTitle from '../components/FloorTitle.astro';
   </section>
   <div class="wrap page-body empty-body">
     <p class="lead">The link may be old.</p>
-    <p><a class="btn" href="/apps/">See the apps</a></p>
+    <p><a class="btn" href="/apps/">See all the apps</a></p>
+    <ul class="more-row">{apps.slice(0, 9).map(app => <li><ShelfItem app={app} /></li>)}</ul>
   </div>
 </SiteLayout>

@@ -2,19 +2,20 @@
 /**
  * One drawn phone showing one of an app's screens. `depth` adds the back, the
  * stacked edge slices and the side walls that give the stage phones thickness in 3D.
+ * An app that is only on Google Play is on an Android phone (`is-android`).
  * With no `screen` the phone is put away (`is-absent`): the homepage keeps all three so that another app can use them.
  * Where the phone draws no status bar (a modern iPhone's whole screen, which brings its own island, or full-bleed artwork)
  * it draws no island either (`has-own-status`).
  */
 import type { App } from '../../data/apps';
 import { drawsStatus, type StageScreen } from '../../data/app-stage';
-import { shotHtml } from '../../lib/stage-markup';
+import { onAndroid, shotHtml } from '../../lib/stage-markup';
 interface Props { app: App; screen: StageScreen | null; class?: string; depth?: boolean; decorative?: boolean; position?: number; }
 const { app, screen, class: className, depth = false, decorative = false, position } = Astro.props;
 const EDGE_SLICES = 4;
 const edges = Array.from({ length: EDGE_SLICES }, (_, i) => -(EDGE_SLICES - i) / EDGE_SLICES);
 ---
-<div class:list={['phone', !app.stores.ios && 'is-android', className, { 'is-absent': !screen }]} data-phone={position}>
+<div class:list={['phone', { 'is-android': onAndroid(app) }, className, { 'is-absent': !screen }]} data-phone={position}>
   {depth && <>
     <i class="phone-back"></i>
     {edges.map(z => <i class="phone-edge" style={`--z:${z}`}></i>)}

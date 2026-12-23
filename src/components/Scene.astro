@@ -1,32 +1,53 @@
 ---
+/**
+ * One app on a stage of its own, the width of the page: its line and its stores at the top of one column, its icon and
+ * name standing on the floor under them, and beside them three of its pictures on the same floor, all reflected in it
+ * and lit in the app's colour. The pictures are store posters (`posters`: left, centre, right, as places in appPosters),
+ * or for an app that is only on Google Play its screens on drawn Android phones. `flip` puts the copy at the right.
+ * scripts/reveal.ts lets it arrive once as it comes into view (.is-shown); without it everything is standing.
+ */
 import '../styles/flat-name.css';
 import '../styles/stage.css';
-import { apps } from '../data/apps';
-import { appStage } from '../data/app-stage';
+import '../styles/scenes.css';
 import Phone from './home/Phone.astro';
+import { apps } from '../data/apps';
 import { appPosters } from '../data/app-previews';
+import { appStage } from '../data/app-stage';
 import { lockupHtml, lockupWidth, shapeOf } from '../lib/flat-name';
-import { storeBadgesHtml, ARROW_RIGHT } from '../lib/stage-markup';
-interface Props { slug: string; posters: readonly number[]; flip?: boolean }
-const { slug, posters, flip } = Astro.props;
-const app = apps.find(a => a.slug === slug)!;
-const phones = !app.stores.ios;
-const all = appPosters(slug);
-const pics = posters.map(i => all[i]);
-const shape = shapeOf(slug);
+import { ARROW_RIGHT, onAndroid, storeBadgesHtml } from '../lib/stage-markup';
+interface Props { slug: string; posters?: readonly [number, number, number]; flip?: boolean; }
+const { slug, posters = [1, 0, 2], flip = false } = Astro.props;
+const app = apps.find(item => item.slug === slug);
+if (!app) throw new Error(`Scene: unknown app ${slug}`);
+const stage = appStage[slug], shape = shapeOf(slug), rgb = stage.rgb.join(','), href = `/apps/${slug}/`;
+const name = lockupHtml(slug, app.icon);
+const phones = onAndroid(app);
+const pictures = posters.map(index => appPosters(slug)[index]);
+// the sides first, then the centre one in front of them
+const order = [0, 2, 1] as const;
 ---
-<section class:list={['scene', { flip }]} style={`--rgb:${appStage[slug].rgb.join(',')};--name-rgb:${appStage[slug].rgb.join(',')};--lw:${lockupWidth(shape)};--lh:${shape.height}`} aria-label={app.name}>
-  <div class="scene-wash"></div>
-  <div class="scene-in">
+<section class:list={['scene', { 'is-flipped': flip }]} style={`--rgb:${rgb};--name-rgb:${rgb};--name-w:${lockupWidth(shape)};--name-h:${shape.height}`} aria-label={app.name} data-reveal>
+  <i class="scene-wash" aria-hidden="true"></i>
+  <div class="scene-above">
     <div class="scene-copy">
+      <h2 class="scene-name"><a class="lockup" href={href} aria-label={app.name} draggable="false" set:html={name} /></h2>
       <p class="scene-tag">{app.tagline}</p>
-      <div class="scene-cta"><Fragment set:html={storeBadgesHtml(app)} /><a class="btn is-ghost" href={`/apps/${slug}/`}>View app<Fragment set:html={ARROW_RIGHT} /></a></div>
-      <h2 class="scene-name"><span class="sr-only">{app.name}</span><span class="lockup" aria-hidden="true" set:html={lockupHtml(slug, app.icon)} /></h2>
+      <div class="scene-get"><Fragment set:html={storeBadgesHtml(app)} /><a class="btn is-ghost" href={href} aria-label={`View app: ${app.name}`} data-view>View app<Fragment set:html={ARROW_RIGHT} /></a></div>
     </div>
-    <a class:list={['scene-pics', { 'is-phones': phones }]} href={`/apps/${slug}/`} tabindex="-1" aria-hidden="true">{phones ? ([0,2,1] as const).map(i => <Phone app={app} screen={appStage[slug].screens[i]} class={`s${i}`} decorative />) : pics.map(p => <span><img src={p.src} width={p.width} height={p.height} alt="" /></span>)}</a>
+    <a class:list={['scene-pictures', { 'is-phones': phones }]} href={href} tabindex="-1" aria-hidden="true" draggable="false">
+      {order.map(at => phones
+        ? <Phone app={app} screen={stage.screens[at]} class={`at-${at}`} decorative />
+        : <span class={`poster at-${at}`}><img src={pictures[at].src} width={pictures[at].width} height={pictures[at].height} alt="" loading="lazy" draggable="false" /></span>)}
+    </a>
   </div>
-  <div class="scene-floor" aria-hidden="true"><div class="scene-in">
-    <div class="scene-copy"><div class="scene-name"><span class="lockup" set:html={lockupHtml(slug, app.icon)} /></div></div>
-    <div class:list={['scene-pics', { 'is-phones': phones }]}>{phones ? ([0,2,1] as const).map(i => <Phone app={app} screen={appStage[slug].screens[i]} class={`s${i}`} decorative />) : pics.map(p => <span><img src={p.src} width={p.width} height={p.height} alt="" /></span>)}</div>
-  </div></div>
+  <div class="scene-floor" aria-hidden="true">
+    <div class="scene-above">
+      <div class="scene-copy"><div class="scene-name"><span class="lockup" set:html={name} /></div></div>
+      <div class:list={['scene-pictures', { 'is-phones': phones }]}>
+        {order.map(at => phones
+          ? <Phone app={app} screen={stage.screens[at]} class={`at-${at}`} decorative />
+          : <span class={`poster at-${at}`}><img src={pictures[at].src} width={pictures[at].width} height={pictures[at].height} alt="" loading="lazy" draggable="false" /></span>)}
+      </div>
+    </div>
+  </div>
 </section>

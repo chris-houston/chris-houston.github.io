@@ -1,15 +1,13 @@
 ---
 /**
- * Every app. The title and the filter by platform stand on one floor line with their reflections, and the two shelves
- * follow straight below. The app under the pointer, the keyboard or a finger has its light on the line under its icon;
- * until then one app has it, so that a visitor sees that the shelves are lit.
+ * Every app. The title and the filter by platform stand on one floor line with their reflections, and one wall of apps
+ * follows straight below, in the order of src/data/apps.ts with the first of them large.
  */
 import '../../styles/flat-name.css';
+import '../../styles/shelves.css';
 import '../../styles/apps.css';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import '../../styles/shelves.css';
-import '../../styles/wall.css';
-import { appStage } from '../../data/app-stage';
+import ShelfItem from '../../components/ShelfItem.astro';
 import { apps } from '../../data/apps';
 import { pageShapes } from '../../data/name-shapes';
 import { flatNameHtml } from '../../lib/flat-name';
@@ -33,21 +31,19 @@ const title = flatNameHtml(pageShapes.apps);
   </section>
   <div class="wrap apps-body">
     <p class="sr-only" aria-live="polite" role="status" data-platform-status></p>
-    <ul class="wall is-large" data-shelf-group>
-      {apps.map((app, k) => <li class:list={{ lead: k === 0 }} data-platforms={[app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ')}><a class="shelf-item" href={`/apps/${app.slug}/`} style={`--c:${appStage[app.slug].rgb.join(',')}`}>
-        <span class="shelf-item-art"><img src={k ? app.icon : '/images/app-icons/daily-llama.webp'} width="448" height="448" alt="" /></span><i class="shelf-item-light"></i>
-        <span class="shelf-item-reflection" aria-hidden="true"><img src={app.icon} width="448" height="448" alt="" /></span>
-        <span class="shelf-item-name">{app.name}</span><span class="shelf-item-tagline">{app.tagline}</span></a></li>)}
+    <ul class="wall">
+      {apps.map((app, index) => (
+        <li class:list={{ 'is-first': index === 0 }} data-platforms={[app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ')}><ShelfItem app={app} large={index === 0} eager={index < 7} /></li>
+      ))}
     </ul>
   </div>
 </SiteLayout>
 <script>
-  // All / iPhone / Android filters the shelves in place and keeps the address shareable
+  // All / iPhone / Android filters the wall in place and keeps the address shareable
   // (/apps/?platform=iphone or android; ios is still accepted for older links).
   const top = document.querySelector<HTMLElement>('[data-apps-top]');
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-platform]'));
-  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-shelf-group]'));
-  const items = Array.from(document.querySelectorAll<HTMLElement>('.is-large li[data-platforms]'));
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.wall li'));
   const status = document.querySelector<HTMLElement>('[data-platform-status]');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const read = () => {
@@ -55,23 +51,12 @@ const title = flatNameHtml(pageShapes.apps);
     return value === 'ios' || value === 'iphone' ? 'iphone' : value === 'android' ? 'android' : '';
   };
 
-  // one app at a time has its light on
-  const link = (item: HTMLElement) => item.querySelector<HTMLElement>('.shelf-item');
-  let lit: HTMLElement | null = null;
-  const light = (item: HTMLElement) => {
-    if (lit) link(lit)?.classList.remove('is-lit');
-    lit = item;
-    link(item)?.classList.add('is-lit');
-  };
-  for (const item of items) for (const event of ['pointerenter', 'focusin']) item.addEventListener(event, () => light(item));
-
   const apply = (platform: string, byVisitor = false) => {
     const before = new Map(items.filter(item => !item.hidden).map(item => [item, item.getBoundingClientRect()]));
     for (const item of items) {
       for (const move of item.getAnimations()) move.cancel();
       item.hidden = platform !== '' && !(item.dataset.platforms ?? '').split(' ').includes(platform);
     }
-    for (const group of groups) group.hidden = !group.querySelector('li:not([hidden])');
     const shown = items.filter(item => !item.hidden);
     // the apps that stay slide to their new places, the ones that come back fade in
     if (byVisitor && !still.matches) for (const item of shown) {
@@ -79,7 +64,6 @@ const title = flatNameHtml(pageShapes.apps);
       if (!from) item.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 120, easing: 'ease', fill: 'backwards' });
       else if (from.left !== to.left || from.top !== to.top) item.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22, .8, .24, 1)' });
     }
-    if (lit?.hidden && shown.length) light(shown[0]);
     buttons.forEach((button, index) => {
       const chosen = button.dataset.platform === platform;
       button.setAttribute('aria-pressed', String(chosen));
