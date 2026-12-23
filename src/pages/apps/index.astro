@@ -1,7 +1,8 @@
 ---
 /**
  * Every app. The title and the filter by platform stand on one floor line with their reflections, and one wall of apps
- * follows straight below, in the order of src/data/apps.ts with the first of them large.
+ * follows straight below, in the order of src/data/apps.ts with the first of them large. While an app is pointed at, its
+ * name stands in the title's place in its own colour (the page's heading stays "Apps").
  */
 import '../../styles/flat-name.css';
 import '../../styles/shelves.css';
@@ -18,15 +19,16 @@ const title = flatNameHtml(pageShapes.apps);
   {/* (without scripts the filter could do nothing) */}
   <noscript><style is:inline>.apps-filter { display: none !important; }</style></noscript>
   <section class="apps-top" aria-labelledby="apps-title" data-apps-top>
+    <i class="apps-light" aria-hidden="true"></i>
     <div class="wrap apps-stand">
-      <h1 class="apps-title" id="apps-title"><span class="sr-only">Apps</span><span aria-hidden="true" set:html={title} /></h1>
+      <h1 class="apps-title" id="apps-title" data-apps-title><span class="sr-only">Apps</span><span class="apps-word" aria-hidden="true" set:html={title} /></h1>
       <div class="apps-filter" role="group" aria-label="Show apps for">
         {filters.map(filter => <button type="button" data-platform={filter.value} aria-pressed={filter.value ? 'false' : 'true'}>{filter.label}</button>)}
       </div>
     </div>
     <div class="wrap apps-under" aria-hidden="true">
-      <div class="apps-title" set:html={title} />
-      <div class="apps-filter is-mirror"></div>
+      <div class="apps-title" data-apps-title><span class="apps-word" set:html={title} /></div>
+      <div class="apps-filter is-mirror">{filters.map(filter => <span class:list={{ 'is-on': !filter.value }}>{filter.label}</span>)}</div>
     </div>
   </section>
   <div class="wrap apps-body">
@@ -43,6 +45,7 @@ const title = flatNameHtml(pageShapes.apps);
   // (/apps/?platform=iphone or android; ios is still accepted for older links).
   const top = document.querySelector<HTMLElement>('[data-apps-top]');
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-platform]'));
+  const mirrored = document.querySelectorAll<HTMLElement>('.apps-filter.is-mirror span');
   const wall = document.querySelector<HTMLElement>('.wall');
   const items = Array.from(document.querySelectorAll<HTMLElement>('.wall li'));
   const status = document.querySelector<HTMLElement>('[data-platform-status]');
@@ -52,38 +55,78 @@ const title = flatNameHtml(pageShapes.apps);
     return value === 'ios' || value === 'iphone' ? 'iphone' : value === 'android' ? 'android' : '';
   };
 
-  const apply = (platform: string, byVisitor = false) => {
-    const before = new Map(items.filter(item => !item.hidden).map(item => [item, item.getBoundingClientRect()]));
-    for (const item of items) {
-      for (const move of item.getAnimations()) move.cancel();
-      item.hidden = platform !== '' && !(item.dataset.platforms ?? '').split(' ').includes(platform);
+  // the app under the pointer, or reached with the keyboard: its name takes the title's place, and its light the floor
+  const titles = Array.from(document.querySelectorAll<HTMLElement>('[data-apps-title]'));
+  let named: string | null = null, wait = 0;
+  const name = async (slug: string | null) => {
+    named = slug;
+    const app = slug === null ? null : { shape: (await lettering())[0][slug], html: (await lettering())[1] };
+    if (named !== slug) return;
+    for (const old of document.querySelectorAll<HTMLElement>('.apps-name')) { old.classList.remove('is-on'); setTimeout(() => old.remove(), 220); }
+    top?.classList.toggle('is-named', !!app);
+    if (!app) return;
+    const rgb = document.querySelector<HTMLElement>(`[data-app="${slug}"]`)?.style.getPropertyValue('--c') ?? '';
+    top?.style.setProperty('--app-rgb', rgb);
+    for (const title of titles) {
+      const drawn = document.createElement('span');
+      drawn.className = 'apps-name'; drawn.setAttribute('aria-hidden', 'true'); drawn.innerHTML = app.html(app.shape);
+      drawn.style.cssText = `--name-rgb:${rgb};--wide:${app.shape.width};--tall:${app.shape.height}`;
+      title.append(drawn);
+      void drawn.offsetWidth;
+      drawn.classList.add('is-on');
     }
+  };
+  /** (the names' outlines are only fetched by a visitor who points at something) */
+  let letters: Promise<[typeof import('../../data/line-shapes').lineShapes, typeof import('../../lib/flat-name').flatNameHtml]> | undefined;
+  const lettering = () => letters ??= Promise.all([import('../../data/line-shapes'), import('../../lib/flat-name')]).then(([shapes, flat]) => [shapes.lineShapes, flat.flatNameHtml]);
+  /** Not at once: a pointer on its way across the wall changes nothing, and between two apps the title does not come back. */
+  const point = (slug: string | null) => { clearTimeout(wait); if (slug !== named) wait = window.setTimeout(() => void name(slug), slug ? 110 : 180); };
+  const slugOf = (event: Event) => (event.target as Element).closest<HTMLElement>('[data-app]')?.dataset.app ?? null;
+  wall?.addEventListener('pointerover', event => { if (event.pointerType === 'mouse') { void lettering(); point(slugOf(event)); } });
+  wall?.addEventListener('pointerleave', () => point(null));
+  wall?.addEventListener('focusin', event => { if ((event.target as Element).matches(':focus-visible')) point(slugOf(event)); });
+  wall?.addEventListener('focusout', () => point(null));
+
+  const fits = (item: HTMLElement, platform: string) => platform === '' || (item.dataset.platforms ?? '').split(' ').includes(platform);
+  let turn = 0;
+  const apply = async (platform: string, byVisitor = false) => {
+    const mine = ++turn, moving = byVisitor && !still.matches;
+    buttons.forEach((button, index) => {
+      const chosen = button.dataset.platform === platform;
+      button.setAttribute('aria-pressed', String(chosen));
+      mirrored[index]?.classList.toggle('is-on', chosen);
+      if (chosen) top?.style.setProperty('--at', String(index));
+    });
+    point(null);
+    for (const item of items) for (const move of item.getAnimations({ subtree: true })) if (!(move instanceof CSSTransition)) move.cancel();
+    // the apps that go fade first, and everyone's words with them: icons cross each other on the way to their new places
+    if (moving) {
+      const gone = items.filter(item => !item.hidden && !fits(item, platform));
+      const words = items.flatMap(item => Array.from(item.querySelectorAll('.shelf-item-name, .shelf-item-tagline')));
+      await Promise.allSettled([...gone, ...words].map(part => part.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' }).finished));
+      if (mine !== turn) return;
+      for (const item of items) for (const move of item.getAnimations({ subtree: true })) if (!(move instanceof CSSTransition)) move.cancel();
+    }
+    const before = new Map(items.filter(item => !item.hidden).map(item => [item, item.getBoundingClientRect()]));
+    for (const item of items) item.hidden = !fits(item, platform);
     const shown = items.filter(item => !item.hidden);
     // (two rows beside the first app: apps.css)
     wall?.style.setProperty('--n', String(Math.ceil((shown.length - 1) / 2)));
     // the apps that stay slide to their new places, the ones that come back fade in
-    if (byVisitor && !still.matches) for (const item of shown) {
+    if (moving) for (const item of shown) {
       const from = before.get(item), to = item.getBoundingClientRect();
-      if (!from) item.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 120, easing: 'ease', fill: 'backwards' });
-      else if (from.left !== to.left || from.top !== to.top || from.width !== to.width) {
-        item.animate([{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22, .8, .24, 1)' });
-        // (icons cross each other's words on the way: the words wait)
-        for (const words of item.querySelectorAll('.shelf-item-name, .shelf-item-tagline')) words.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 560 });
-      }
+      if (!from) item.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 160, easing: 'ease', fill: 'backwards' });
+      else if (from.left !== to.left || from.top !== to.top || from.width !== to.width) item.animate([{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.22, .8, .24, 1)' });
+      if (from) for (const words of item.querySelectorAll('.shelf-item-name, .shelf-item-tagline')) words.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 240, fill: 'backwards' });
     }
-    buttons.forEach((button, index) => {
-      const chosen = button.dataset.platform === platform;
-      button.setAttribute('aria-pressed', String(chosen));
-      if (chosen) top?.style.setProperty('--at', String(index));
-    });
     if (status && byVisitor) status.textContent = `${shown.length} ${shown.length === 1 ? 'app' : 'apps'} shown`;
   };
   for (const button of buttons) button.addEventListener('click', () => {
     const platform = button.dataset.platform ?? '';
     if (platform === read()) return;
     window.history.pushState(null, '', platform ? `/apps/?platform=${platform}` : '/apps/');
-    apply(platform, true);
+    void apply(platform, true);
   });
-  window.addEventListener('popstate', () => apply(read(), true));
-  if (read()) apply(read());
+  window.addEventListener('popstate', () => void apply(read(), true));
+  if (read()) void apply(read());
 </script>

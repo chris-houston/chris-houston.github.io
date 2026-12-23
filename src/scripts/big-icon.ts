@@ -29,7 +29,7 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
   if (!section || !icon || !mirror || !reflected || !title || !letters || !row || !backButton || !write || !message || !floor) return;
 
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const oneColumn = window.matchMedia('(max-width: 990px)');
+  const oneColumn = window.matchMedia('(max-width: 990px) and (orientation: portrait), (max-width: 640px)');
   const noHover = window.matchMedia('(hover: none)');
   /** The icon and its reflection: whatever one does, the other does. */
   const drawings = [icon, reflected].map(drawing => ({

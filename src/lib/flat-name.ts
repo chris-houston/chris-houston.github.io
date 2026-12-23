@@ -29,5 +29,5 @@ export function flatNameHtml(shape: NameShape): string {
 /** The app's icon at the height of the text, and its name beside it. */
 export function lockupHtml(slug: string, icon: string): string {
   const shape = shapeOf(slug);
-  return `<span class="lockup-icon" data-app-icon="${slug}" style="width:${em(shape.height)};height:${em(shape.height)}"><img src="${icon}" alt="" width="448" height="448" decoding="async" draggable="false"></span>${flatNameHtml(shape)}`;
+  return `<span class="lockup-icon" data-app-icon="${slug}" style="width:${em(shape.height)};height:${em(shape.height)}"><img src="${icon}" alt="" width="448" height="448" decoding="sync" draggable="false"></span>${flatNameHtml(shape)}`;
 }

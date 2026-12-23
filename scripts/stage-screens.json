@@ -1,460 +1,68 @@
 {
- "daily-llama": {
-  "1": {
-   "src": "daily-llama/ios-8.png",
-   "rect": [
-    255,
-    503,
-    1010,
-    1993
-   ]
+  "daily-llama": {
+    "1": {"src": "daily-llama/preview-6", "rect": [255, 503, 1010, 1993]},
+    "2": {"src": "daily-llama/preview-1", "rect": [255, 503, 1010, 1993]},
+    "3": {"src": "daily-llama/preview-7", "rect": [255, 503, 1010, 1993]},
+    "4": {"src": "daily-llama/preview-2", "rect": [255, 503, 1010, 1993]},
+    "5": {"src": "daily-llama/preview-3", "rect": [86, 633, 727, 1904]}
   },
-  "2": {
-   "src": "daily-llama/ios-1.png",
-   "rect": [
-    255,
-    503,
-    1010,
-    1993
-   ]
+  "unblock-me-colors": {
+    "1": {"src": "unblock-me-colors/preview-2", "mode": "full", "rect": [227, 712, 1031, 2538]},
+    "2": {"src": "unblock-me-colors/preview-3", "mode": "full", "rect": [201, 704, 1016, 2537]},
+    "3": {"src": "unblock-me-colors/preview-4", "mode": "full", "rect": [238, 738, 1054, 2567]}
   },
-  "3": {
-   "src": "daily-llama/ios-9.png",
-   "rect": [
-    255,
-    503,
-    1010,
-    1993
-   ]
+  "gel-glide": {
+    "2": {"src": "gel-glide/preview-2", "mode": "full", "quad": [[266.5, 714.3], [1141.2, 667.6], [1035.2, 2551.2], [130.3, 2577.5]], "quad_size": [900, 1962], "rect": [9, 10, 891, 1662], "fill": "flat"},
+    "3": {"src": "gel-glide/preview-3", "mode": "full", "quad": [[358.0, 724.6], [1200.1, 787.3], [972.1, 2583.2], [94.2, 2474.3]], "quad_size": [900, 1962], "rect": [9, 10, 891, 1740], "fill": "flat"}
+  },
+  "idle-harvest": {
+    "1": {"src": "idle-harvest/preview-2", "mode": "full", "rect": [0, 0, 1242, 2688]},
+    "2": {"src": "idle-harvest/preview-1", "mode": "full", "rect": [0, 0, 1242, 2688]},
+    "3": {"src": "idle-harvest/preview-4", "mode": "full", "rect": [0, 0, 1242, 2688]}
+  },
+  "idle-hobo": {
+    "1": {"src": "idle-hobo/preview-5", "mode": "full", "rect": [151, 607, 1075, 2621]},
+    "2": {"src": "idle-hobo/preview-1", "mode": "full", "rect": [0, 0, 1242, 2688]},
+    "3": {"src": "idle-hobo/preview-2", "mode": "full", "rect": [148, 703, 1077, 2688]}
+  },
+  "grade-pal": {
+    "1": {"src": "grade-pal/preview-4", "rect": [240, 1167, 998, 2208], "fill": "flat", "ground": [244, 1300, 266, 1400]},
+    "2": {"src": "grade-pal/preview-1", "rect": [240, 1162, 998, 2091], "fill": "flat"},
+    "3": {"src": "grade-pal/preview-2", "rect": [240, 1158, 998, 2110], "fill": "flat", "ground": [244, 1300, 266, 1400]},
+    "4": {"src": "grade-pal/preview-3", "rect": [240, 1160, 998, 2200], "fill": "flat", "ground": [244, 1450, 266, 1550]},
+    "5": {"src": "grade-pal/preview-5", "rect": [240, 1160, 998, 2208], "fill": "flat"}
+  },
+  "elementals-alchemy": {
+    "2": {"src": "elementals-alchemy/preview-1", "mode": "full", "rect": [114, 0, 1127, 2208]},
+    "3": {"src": "elementals-alchemy/preview-2", "rect": [323, 668, 961, 1808], "fill": "flat"}
+  },
+  "stack-em": {
+    "1": {"src": "stack-em/preview-2", "mode": "full", "rect": [160, 482, 1088, 2503]},
+    "2": {"src": "stack-em/preview-1", "mode": "full", "rect": [157, 334, 1085, 2355]},
+    "3": {"src": "stack-em/preview-3", "mode": "full", "rect": [160, 482, 1088, 2503]}
+  },
+  "woof": {
+    "1": {"src": "woof/preview-2", "rect": [206, 545, 854, 1718], "fill": "flat"},
+    "2": {"src": "woof/preview-1", "rect": [206, 545, 854, 1713], "fill": "flat"},
+    "3": {"src": "woof/preview-3", "rect": [206, 536, 854, 1731], "fill": "flat"}
+  },
+  "north-pole": {
+    "1": {"src": "north-pole/preview-2", "rect": [230, 475, 839, 1664], "fill": "flat"},
+    "2": {"src": "north-pole/preview-1", "rect": [230, 475, 839, 1664], "fill": "flat"},
+    "3": {"src": "north-pole/preview-3", "rect": [230, 475, 839, 1682]}
+  },
+  "jokes": {
+    "2": {"src": "jokes/preview-2", "rect": [235, 511, 867, 1700], "fill": "flat", "system": [255, 255, 255]},
+    "3": {"src": "jokes/preview-3", "rect": [224, 506, 847, 1688], "fill": "flat", "system": [255, 255, 255]}
+  },
+  "52-card-workout": {
+    "1": {"src": "52-card-workout/preview-1", "rect": [232, 582, 832, 1691], "fill": "flat"},
+    "2": {"src": "52-card-workout/preview-2", "rect": [232, 578, 832, 1700], "fill": "flat"},
+    "3": {"src": "52-card-workout/preview-3", "rect": [232, 575, 832, 1691], "fill": "flat"}
+  },
+  "i-dont-care": {
+    "1": {"src": "i-dont-care/preview-2", "rect": [240, 902, 998, 2072], "fill": "flat"},
+    "2": {"src": "i-dont-care/preview-3", "rect": [240, 902, 998, 2208], "fill": "flat", "ground": [244, 904, 264, 924]},
+    "3": {"src": "i-dont-care/preview-4", "rect": [240, 902, 998, 2208], "fill": "flat"}
   }
- },
- "unblock-me-colors": {
-  "1": {
-   "src": "unblock-me-colors/ios-2.jpg",
-   "mode": "full",
-   "rect": [
-    227,
-    712,
-    1031,
-    2538
-   ]
-  },
-  "2": {
-   "src": "unblock-me-colors/ios-3.jpg",
-   "mode": "full",
-   "rect": [
-    201,
-    704,
-    1016,
-    2537
-   ]
-  },
-  "3": {
-   "src": "unblock-me-colors/ios-4.png",
-   "mode": "full",
-   "rect": [
-    238,
-    738,
-    1054,
-    2567
-   ]
-  }
- },
- "gel-glide": {
-  "2": {
-   "src": "gel-glide/ios-2.png",
-   "mode": "full",
-   "quad": [
-    [
-     266.5,
-     714.3
-    ],
-    [
-     1141.2,
-     667.6
-    ],
-    [
-     1035.2,
-     2551.2
-    ],
-    [
-     130.3,
-     2577.5
-    ]
-   ],
-   "quad_size": [
-    900,
-    1962
-   ],
-   "rect": [
-    9,
-    10,
-    891,
-    1662
-   ],
-   "fill": "flat"
-  },
-  "3": {
-   "src": "gel-glide/ios-3.png",
-   "mode": "full",
-   "quad": [
-    [
-     358.0,
-     724.6
-    ],
-    [
-     1200.1,
-     787.3
-    ],
-    [
-     972.1,
-     2583.2
-    ],
-    [
-     94.2,
-     2474.3
-    ]
-   ],
-   "quad_size": [
-    900,
-    1962
-   ],
-   "rect": [
-    9,
-    10,
-    891,
-    1740
-   ],
-   "fill": "flat"
-  }
- },
- "idle-harvest": {
-  "1": {
-   "src": "idle-harvest/ios-2.jpg",
-   "mode": "full",
-   "rect": [
-    0,
-    0,
-    1242,
-    2688
-   ]
-  },
-  "2": {
-   "src": "idle-harvest/ios-1.jpg",
-   "mode": "full",
-   "rect": [
-    0,
-    0,
-    1242,
-    2688
-   ]
-  },
-  "3": {
-   "src": "idle-harvest/ios-4.jpg",
-   "mode": "full",
-   "rect": [
-    0,
-    0,
-    1242,
-    2688
-   ]
-  }
- },
- "idle-hobo": {
-  "1": {
-   "src": "idle-hobo/ios-5.png",
-   "mode": "full",
-   "rect": [
-    151,
-    607,
-    1075,
-    1790
-   ],
-   "fill": "flat"
-  },
-  "2": {
-   "src": "idle-hobo/ios-1.png",
-   "mode": "full",
-   "rect": [
-    0,
-    0,
-    1242,
-    2688
-   ]
-  },
-  "3": {
-   "src": "idle-hobo/ios-2.png",
-   "mode": "full",
-   "rect": [
-    148,
-    703,
-    1077,
-    1990
-   ],
-   "fill": "flat"
-  }
- },
- "grade-pal": {
-  "1": {
-   "src": "grade-pal/ios-4.png",
-   "rect": [
-    240,
-    1167,
-    998,
-    2208
-   ],
-   "fill": "flat",
-   "ground": [
-    244,
-    1300,
-    266,
-    1400
-   ]
-  },
-  "2": {
-   "src": "grade-pal/ios-1.png",
-   "rect": [
-    240,
-    1162,
-    998,
-    2091
-   ],
-   "fill": "flat"
-  },
-  "3": {
-   "src": "grade-pal/ios-2.png",
-   "rect": [
-    240,
-    1158,
-    998,
-    2110
-   ],
-   "fill": "flat",
-   "ground": [
-    244,
-    1300,
-    266,
-    1400
-   ]
-  }
- },
- "elementals-alchemy": {
-  "2": {
-   "src": "elementals-alchemy/ios-1.png",
-   "mode": "full",
-   "rect": [
-    114,
-    0,
-    1127,
-    2208
-   ]
-  },
-  "3": {
-   "src": "elementals-alchemy/ios-2.png",
-   "rect": [
-    323,
-    668,
-    961,
-    1808
-   ],
-   "fill": "flat"
-  }
- },
- "stack-em": {
-  "1": {
-   "src": "stack-em/ios-2.png",
-   "mode": "full",
-   "rect": [
-    160,
-    482,
-    1088,
-    2503
-   ]
-  },
-  "2": {
-   "src": "stack-em/ios-1.png",
-   "mode": "full",
-   "rect": [
-    157,
-    334,
-    1085,
-    2355
-   ]
-  },
-  "3": {
-   "src": "stack-em/ios-3.png",
-   "mode": "full",
-   "rect": [
-    160,
-    482,
-    1088,
-    2503
-   ]
-  }
- },
- "woof": {
-  "1": {
-   "src": "woof/play-2.png",
-   "rect": [
-    206,
-    545,
-    854,
-    1718
-   ],
-   "fill": "flat"
-  },
-  "2": {
-   "src": "woof/play-1.png",
-   "rect": [
-    206,
-    545,
-    854,
-    1713
-   ],
-   "fill": "flat"
-  },
-  "3": {
-   "src": "woof/play-3.png",
-   "rect": [
-    206,
-    536,
-    854,
-    1731
-   ],
-   "fill": "flat"
-  }
- },
- "north-pole": {
-  "1": {
-   "src": "north-pole/play-2.png",
-   "rect": [
-    230,
-    475,
-    839,
-    1664
-   ],
-   "fill": "flat"
-  },
-  "2": {
-   "src": "north-pole/play-1.png",
-   "rect": [
-    230,
-    475,
-    839,
-    1664
-   ],
-   "fill": "flat"
-  },
-  "3": {
-   "src": "north-pole/play-3.png",
-   "rect": [
-    230,
-    475,
-    839,
-    1682
-   ]
-  }
- },
- "jokes": {
-  "2": {
-   "src": "jokes/play-2.png",
-   "rect": [
-    235,
-    511,
-    867,
-    1700
-   ],
-   "fill": "flat",
-   "system": [
-    255,
-    255,
-    255
-   ]
-  },
-  "3": {
-   "src": "jokes/play-3.png",
-   "rect": [
-    224,
-    506,
-    847,
-    1688
-   ],
-   "fill": "flat",
-   "system": [
-    255,
-    255,
-    255
-   ]
-  }
- },
- "52-card-workout": {
-  "1": {
-   "src": "52-card-workout/play-1.png",
-   "rect": [
-    232,
-    582,
-    832,
-    1691
-   ],
-   "fill": "flat"
-  },
-  "2": {
-   "src": "52-card-workout/play-2.png",
-   "rect": [
-    232,
-    578,
-    832,
-    1700
-   ],
-   "fill": "flat"
-  },
-  "3": {
-   "src": "52-card-workout/play-3.png",
-   "rect": [
-    232,
-    575,
-    832,
-    1691
-   ],
-   "fill": "flat"
-  }
- },
- "i-dont-care": {
-  "1": {
-   "src": "i-dont-care/ios-2.jpg",
-   "rect": [
-    240,
-    902,
-    998,
-    2072
-   ],
-   "fill": "flat"
-  },
-  "2": {
-   "src": "i-dont-care/ios-3.jpg",
-   "rect": [
-    240,
-    902,
-    998,
-    2208
-   ],
-   "fill": "flat",
-   "ground": [
-    244,
-    904,
-    264,
-    924
-   ]
-  },
-  "3": {
-   "src": "i-dont-care/ios-4.jpg",
-   "rect": [
-    240,
-    902,
-    998,
-    2208
-   ],
-   "fill": "flat"
-  }
- }
 }

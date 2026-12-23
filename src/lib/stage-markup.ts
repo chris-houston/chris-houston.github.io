@@ -5,6 +5,7 @@
  */
 import { DAILY_LLAMA_NOTICE, type App } from '../data/apps';
 import { dailyLlamaRating, drawsStatus, type StageScreen } from '../data/app-stage';
+import { SCREEN_SIZES, screenSet } from './pictures';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, char => ESCAPES[char]);
@@ -31,11 +32,11 @@ export const onAndroid = (app: App): boolean => !app.stores.ios;
  * The inside of a phone screen: the app's screen, then the status bar and the home indicator the phone draws over it.
  * A screen that brings its own status bar (`own`) or has none (`none`) gets no drawn one.
  * Everything is in percentages, so it scales with the phone and needs no measuring. `decorative` empties the alt text
- * (reflections, repeated screens).
+ * (reflections, repeated screens). `loading`: `lazy` for a phone further down a page, `first` for the one a page opens with.
  */
-export function shotHtml(app: App, screen: StageScreen, decorative = false): string {
+export function shotHtml(app: App, screen: StageScreen, decorative = false, loading?: 'lazy' | 'first'): string {
   const alt = decorative ? '' : escapeHtml(`${app.name}: ${screen.label}`);
-  return `<img src="${screen.src}" alt="${alt}" width="600" height="1308" decoding="async" draggable="false">` +
+  return `<img srcset="${screenSet(screen.src)}" sizes="${SCREEN_SIZES}" src="${screen.src}" alt="${alt}" width="600" height="1308" decoding="async"${loading === 'lazy' ? ' loading="lazy"' : loading === 'first' ? ' fetchpriority="high"' : ''} draggable="false">` +
     (drawsStatus(screen.status) ? `<i class="shot-status is-${screen.status}">${onAndroid(app) ? ANDROID_STATUS_SVG : STATUS_SVG}</i>` : '') +
     (screen.home ? `<i class="shot-home is-${screen.home}"></i>` : '');
 }
@@ -47,8 +48,8 @@ const PLAY_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#12b
 export function storeBadgesHtml(app: App): string {
   const name = escapeHtml(app.name);
   let out = '';
-  if (app.stores.ios) out += `<a class="store-badge is-ios" href="${escapeHtml(app.stores.ios)}" target="_blank" rel="noopener noreferrer" aria-label="Download ${name} on the App Store">${APPLE_GLYPH}<span class="store-badge-text"><b>Download on the</b><span>App Store</span></span></a>`;
-  if (app.stores.android) out += `<a class="store-badge is-play" href="${escapeHtml(app.stores.android)}" target="_blank" rel="noopener noreferrer" aria-label="Get ${name} on Google Play">${PLAY_GLYPH}<span class="store-badge-text"><b>Get it on</b><span>Google Play</span></span></a>`;
+  if (app.stores.ios) out += `<a class="store-badge is-ios" href="${escapeHtml(app.stores.ios)}" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store: ${name}">${APPLE_GLYPH}<span class="store-badge-text"><b>Download on the</b> <span>App Store</span></span></a>`;
+  if (app.stores.android) out += `<a class="store-badge is-play" href="${escapeHtml(app.stores.android)}" target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play: ${name}">${PLAY_GLYPH}<span class="store-badge-text"><b>Get it on</b> <span>Google Play</span></span></a>`;
   return out;
 }
 

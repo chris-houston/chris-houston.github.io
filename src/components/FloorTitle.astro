@@ -1,29 +1,13 @@
 ---
 /**
- * Display type standing on a floor line. Rendered twice by a set: once as the page's <h1>,
- * and once flipped under the line as its reflection (`mirror`, hidden from assistive tech).
- * A page's title (Support, not found) is plain text, 96 design pixels. An app's name (`slug`) is the homepage's:
- * its icon at the height of the text and the name in flat lettering (lockupHtml, flat-name.css), as large as on the
- * homepage's board, and in one column as large as the column allows. The heading holds the name as plain text and
- * the drawing is hidden from it; its reflection comes with the light it puts on the floor and its contact shadow.
+ * A page's title (Support, not found) standing on a floor line: plain text, 96 design pixels, 60px in one column.
+ * Rendered twice by a set: once as the page's <h1>, and once flipped under the line as its reflection (`mirror`, hidden
+ * from assistive tech).
  */
-import '../styles/flat-name.css';
-import { apps } from '../data/apps';
-import { lockupHtml, lockupWidth, shapeOf } from '../lib/flat-name';
-interface Props { lines?: readonly string[]; mirror?: boolean; slug?: string; id?: string; }
-const { lines = [], mirror = false, slug, id } = Astro.props;
-const app = apps.find(item => item.slug === slug);
-const shape = app && shapeOf(app.slug), width = shape ? lockupWidth(shape) : 0;
-// In one column (a 350px column on a 390px screen) a page's title is 60px; an app's icon and name are as wide as the column, and no taller than 112px.
-const narrow = shape ? Math.min(35000 / width, 11200 / shape.height) : 60;
+interface Props { lines: readonly string[]; mirror?: boolean; id?: string; }
+const { lines, mirror = false, id } = Astro.props;
 const Tag = mirror ? 'div' : 'h1';
-const style = `--size:${shape ? 100 : 96};--size-narrow:${narrow.toFixed(1)}`;
-// how wide the name stands, for what it puts on the floor
-const floorStyle = `--name-w:${Math.round(width)}`;
 ---
-{app && mirror && <><i class="name-pool" style={floorStyle}></i><i class="name-contact" style={floorStyle}></i></>}
-{app
-  ? <Tag class:list={['floor-title kind-app', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} id={id}>{!mirror && <span class="sr-only">{app.name}</span>}<span class="lockup" aria-hidden="true" set:html={lockupHtml(app.slug, app.icon)}></span></Tag>
-  : <Tag class:list={['floor-title display kind-page', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} id={id}>
-      {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
-    </Tag>}
+<Tag class:list={['floor-title display', { 'is-mirror': mirror }]} style="--size:96;--size-narrow:60" aria-hidden={mirror ? 'true' : undefined} id={id}>
+  {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
+</Tag>

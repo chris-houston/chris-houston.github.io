@@ -27,7 +27,7 @@ const SINK_ICON = 0.26, SINK_LETTER = 0.27, SINK_SPEED = 3600, SINK_ALL = 0.6;
 /** Seconds a name caught in the air takes to go. */
 const LET_GO = 0.14;
 /** The arcs' heights in design pixels; where the way is long (stacked, over the phones) a share of the way instead, so both still come down onto the floor. */
-const ICON_ARC = 235, NAME_ARC = 190, ICON_ARC_SHARE = 0.44, NAME_ARC_SHARE = 0.36;
+const ICON_ARC = 235, NAME_ARC = 190, ICON_ARC_SHARE = 0.31, NAME_ARC_SHARE = 0.32;
 
 const seg = (t: number, from: number, to: number): number => clamp((t - from) / (to - from), 0, 1);
 const smooth = (v: number): number => v * v * (3 - 2 * v);
@@ -52,6 +52,7 @@ export class StageName {
   private body: Body;                          // the name that stands, or is on its way
   private leaving: Body[] = [];
   private slots = new Map<number, { t: number; from: number }>();   // dock places whose icon has jumped
+  private thrown: Slot | null = null;
   private held = false;
   private glow = 1;                            // the pool of light and the shadow under the name
 
@@ -92,6 +93,8 @@ export class StageName {
     for (const el of [this.floor.pool, this.floor.contact]) el.style.setProperty('--name-w', String(Math.round(this.fit.width(slug))));
   }
 
+  /** The icon chosen last has not left its place yet. */
+  get waiting(): boolean { return this.body.phase === 'fly' && this.body.t < TAKEOFF; }
   /** Seconds until the icon on its way is down; 0 when none is. */
   get eta(): number { return this.held ? Infinity : this.body.phase === 'fly' ? Math.max(0, LANDING - this.body.t) : 0; }
   get busy(): boolean { return this.body.phase === 'fly' || this.leaving.length > 0 || this.slots.size > 0 || (!this.held && this.glow < 1); }
@@ -105,8 +108,9 @@ export class StageName {
     return { dip: 0, size: back <= 0 ? 0 : 1 - Math.exp(-11 * back) * Math.cos(16 * back) };
   }
 
-  /** Changes the name: 'swap' sends the new one out of the dock, 'cut' just replaces it. */
-  show(index: number, motion: 'swap' | 'cut'): void {
+  /** Changes the name: 'swap' sends the new one out of the dock (or from where a finger let go of it, `from`), 'cut' just replaces it. */
+  show(index: number, motion: 'swap' | 'cut', from: Slot | null = null): void {
+    this.thrown = from;
     const old = this.body;
     if (motion === 'cut') { this.finish(); if (old.index !== index) { this.drop(this.body); this.body = this.make(index); this.dressFloor(); } return; }
     let t = 0;
@@ -173,7 +177,7 @@ export class StageName {
     if (body.phase !== 'fly') { this.glow = 1; return; }
     const before = body.t;
     body.t += dt;
-    if (before < TAKEOFF && body.t >= TAKEOFF) { body.from = this.slotOf(body.index); for (const root of body.roots) root.style.visibility = ''; }
+    if (before < TAKEOFF && body.t >= TAKEOFF) { body.from = this.thrown ?? this.slotOf(body.index); for (const root of body.roots) root.style.visibility = ''; }
     if (body.t < LANDING) this.glow = Math.min(this.glow, 1 - seg(body.t, 0.02, 0.24));
     else { if (before < LANDING) this.dressFloor(); this.glow = seg(body.t, LANDING, LANDING + 0.3); }
     if (body.t >= STILL) this.land();

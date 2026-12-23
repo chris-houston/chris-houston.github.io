@@ -7,9 +7,9 @@ import '../../styles/shelves.css';
 import Scene from '../Scene.astro';
 import ShelfItem from '../ShelfItem.astro';
 import { apps } from '../../data/apps';
-/** Which store posters each of them shows: left, centre, right. */
+/** Which store posters each of them shows (left, centre, right); without any it is the app's screens in drawn phones. */
 const scenes: { slug: string; posters?: readonly [number, number, number] }[] = [
-  { slug: 'idle-hobo', posters: [4, 0, 1] },
+  { slug: 'idle-hobo' },
   { slug: 'idle-harvest', posters: [1, 0, 3] },
   { slug: 'woof' },
 ];

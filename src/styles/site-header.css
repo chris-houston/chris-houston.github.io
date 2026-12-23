@@ -13,7 +13,7 @@
   --line: 1px;
   position: fixed; left: 0; right: 0; top: 0; z-index: 40; height: var(--height); height: round(var(--height), 1px); padding: 0 var(--inset) calc(var(--line) + var(--under));
   display: flex; justify-content: space-between; color: var(--c-ink);
-  transition: height .45s var(--ease-glide), padding-bottom .45s var(--ease-glide), background-color .3s ease, opacity var(--dur-slow) ease;
+  transition: transform .3s var(--ease-out), height .45s var(--ease-glide), padding-bottom .45s var(--ease-glide), background-color .3s ease, opacity var(--dur-slow) ease;
 }
 /* the line */
 .site-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--line); background: var(--c-line-strong); pointer-events: none; }
@@ -24,6 +24,9 @@
 /* the homepage's opening beat: the header waits in the dark with everything else, then the wordmark rises */
 .stage-intro-dark .site-header, .stage-prelude .site-header { opacity: 0; }
 .stage-prelude .site-header { transition: none; }
+
+/* a phone on its side, scrolling down (scripts/header.ts) */
+.site-header.is-away { transform: translateY(-101%); }
 
 /* the wordmark and the links are as tall as the header, so they are easy to hit; the wordmark stands at its foot */
 .site-header-mark, .site-header-link { position: relative; display: flex; align-items: flex-end; height: 100%; }

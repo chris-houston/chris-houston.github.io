@@ -92,7 +92,7 @@ const place = (tile: (typeof TILES)[number]) => {
             <div class="form-end">
               <p class="form-notice" role="status" aria-live="polite" data-form-notice></p>
               <div class="form-act">
-                <button class="btn form-send" type="submit" data-form-send>Send message</button>
+                <button class="btn form-send" type="submit" autocomplete="off" data-form-send>Send message</button>
                 <p class="form-or">or email <a class="text-link in-text support-address" href={`mailto:${email}`} data-form-or>{email}</a></p>
               </div>
             </div>

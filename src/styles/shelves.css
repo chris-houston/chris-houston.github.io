@@ -15,7 +15,8 @@
 .shelf-item-light { position: absolute; left: calc(var(--icon) * -.4); top: var(--icon); width: calc(var(--icon) * 1.8); height: calc(var(--icon) * .34); opacity: .26; pointer-events: none; transition: opacity .3s ease;
   background: radial-gradient(50% 100% at 50% 0, rgb(var(--c)), rgba(var(--c), .72) 30%, rgba(var(--c), .22) 66%, rgba(var(--c), 0)); }
 @media (hover: hover) { .shelf-item:hover > .shelf-item-light { opacity: 1; } }
-.shelf-item:focus-visible > .shelf-item-light { opacity: 1; }
+.shelf-item:is(:focus-visible, :active) > .shelf-item-light { opacity: 1; }
+.shelf-item-drawn { display: none; }
 /* (the text may be wider than the icon: the keyboard's ring is around the icon) */
 .shelf-item:focus-visible { outline: none; }
 .shelf-item:focus-visible .shelf-item-art { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
@@ -40,6 +41,8 @@
   .more-row .shelf-item-name { margin-top: calc(var(--dip) + 4px); font-size: 14px; }
   .more-row .shelf-item-tagline { display: none; }
 }
+/* (a phone on its side has no room for three rows of words beside an icon) */
+@media (max-width: 760px) and (orientation: landscape) { .more-row .shelf-item-tagline { display: none; } .more-row .shelf-item-name { align-self: center; grid-row: 1 / 3; } }
 @media (prefers-reduced-motion: reduce) {
   .shelf-item-art, .shelf-item-light { transition: none; }
 }

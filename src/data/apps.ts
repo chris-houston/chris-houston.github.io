@@ -21,7 +21,7 @@ export const apps: App[] = [
   },
   {
     slug: 'idle-hobo', name: 'Idle Hobo',
-    tagline: 'From cardboard box to richest hobo',
+    tagline: 'From cardboard box to richest hobo',
     description: 'Earn cash from idle jobs, collect and upgrade gear and take on turn-based boss battles.',
     icon: '/images/app-icons/idle-hobo-small.webp',
     stores: { ios: 'https://apps.apple.com/us/app/idle-hobo-street-legend/id6778127503', android: 'https://play.google.com/store/apps/details?id=com.chrishouston.idlehobo' },
@@ -45,7 +45,7 @@ export const apps: App[] = [
   },
   {
     slug: 'north-pole', name: 'North Pole',
-    tagline: 'Christmas shopping, organized',
+    tagline: 'Christmas shopping, organized',
     description: 'Set a budget for each person, save ideas and links and note where each gift is hidden. A passcode keeps the list private.',
     icon: '/images/app-icons/north-pole-small.webp',
     stores: { android: 'https://play.google.com/store/apps/details?id=com.chrishouston.northpole' },

@@ -30,15 +30,20 @@ The only fill there is: one flat colour.
     on the pictured phone, rather than a colour continued out of the app's patterned background.
 
 stage-screens.json lists, per app, the screens by slot: "1" the left phone, "2" the centre one, "3" the
-right one. An app has a centre screen and may have none, one or both of the others.
+right one. An app has a centre screen and may have none, one or both of the others. "4" and up are for the row of
+phones further down the app's page (src/data/app-gallery.ts).
 
-usage: python3 -I build-stage-screens.py <store-archive-dir> <out-dir> [slug ...]
+Each screen is written at 600px wide and again at 360 and 480 (`screen-1-360.webp`) for a phone drawn small.
+
+usage: python3 -I fetch-store-originals.py <store-archive-dir>
+       python3 -I build-stage-screens.py <store-archive-dir> <out-dir> [slug ...]
 """
 import json, os, sys
 import numpy as np
 from PIL import Image
 
 W, H = 600, 1308
+SMALLER = (360, 480)               # the widths of each screen's smaller copies
 STATUS = round(H * 0.095)          # the zone the page's own status bar and island occupy
 MAX_FILL = 0.42                    # the most of the height one flat colour may stand in for
 MAX_TRIM = 0.05                    # the most a `full` screen may lose off one dimension to fit 1 : 2.18
@@ -117,13 +122,15 @@ if __name__ == '__main__':
     only = sys.argv[3:]
     for slug, screens in specs.items():
         if only and slug not in only: continue
-        if '2' not in screens or set(screens) - {'1', '2', '3'}: raise SystemExit(f'{slug}: needs a centre screen "2", and only slots "1", "2", "3"')
+        if '2' not in screens or not all(slot.isdigit() for slot in screens): raise SystemExit(f'{slug}: needs a centre screen "2", and only numbered slots')
         os.makedirs(os.path.join(out_dir, slug), exist_ok=True)
-        for slot in ('1', '2', '3'):
+        for slot in sorted({'1', '2', '3'} | set(screens)):
             path = os.path.join(out_dir, slug, f'screen-{slot}.webp')
             if slot not in screens:
                 if os.path.exists(path): os.remove(path); print(slug, slot, 'removed: the app has no screen for this phone')
                 continue
             im, info = compose(src_dir, screens[slot])
-            im.save(path, 'WEBP', quality=84, method=6)
+            im.save(path, 'WEBP', quality=80, method=6)
+            if os.path.getsize(path) > 120000: im.save(path, 'WEBP', quality=72, method=6)      # (busy full-screen artwork)
+            for width in SMALLER: im.resize((width, round(H * width / W)), Image.LANCZOS).save(path.replace('.webp', f'-{width}.webp'), 'WEBP', quality=76, method=6)
             print(slug, slot, screens[slot]['src'], info, os.path.getsize(path) // 1024, 'KB')
