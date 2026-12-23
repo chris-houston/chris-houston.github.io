@@ -3,8 +3,9 @@
   "notes": [
     "Official App Store and Google Play screenshots as published on each app’s store page, resized to 1000px wide WebP (quality 82) without changing their content.",
     "Most are store posters (a picture of a phone on a coloured background, often with a caption), not raw screen captures. Some show older example content.",
-    "The homepage and the top of each app page show app screens in a drawn phone. Those pictures are in public/images/app-stage/ (see \"derived\"); src/data/app-stage.ts lists them. They hold only pixels of the store originals: nothing is blurred, cloned or painted in, and the one fill is a single flat colour, listed per picture. The store posters are the only material there is, so a screen is taken from a poster wherever that can be done honestly: laid flat where the phone is pictured at an angle, and ended at a boundary of its own (between two cards or rows) above anything the poster lays over it or where the poster cuts it off. Three apps still show two phones instead of three. The app pages also show every poster whole.",
-    "Daily Llama’s store page has ten screenshots; eight are used here (two collages of tilted phones are left out)."
+    "The homepage and the app pages show app screens in a drawn phone. Those pictures are in public/images/app-stage/ (see \"derived\"); src/data/app-stage.ts lists them. They hold only pixels of the store originals: nothing is blurred, cloned or painted in, and the one fill is a single flat colour, listed per picture. The store posters are the only material there is, so a screen is taken from a poster wherever that can be done honestly: laid flat where the phone is pictured at an angle, and ended at a boundary of its own (between two cards or rows) above anything the poster lays over it or where the poster cuts it off. Three apps still show two phones instead of three. A few posters are also shown whole, on the app pages of Idle Hobo, Idle Harvest and Elementals Alchemy and further down the homepage; a poster whose screen is already in a phone on the page is not shown again.",
+    "Daily Llama’s store page has ten screenshots; eight are used here (two collages of tilted phones are left out).",
+    "Smaller copies for phones and ordinary screens stand beside the pictures: -360 and -480 of the drawn phones' screens (scripts/build-stage-screens.py) and -360, -540 and -720 of the posters shown whole (scripts/build-image-sizes.py)."
   ],
   "assets": [
     {
@@ -606,218 +607,254 @@
     {
       "slug": "daily-llama",
       "local_path": "public/images/app-stage/daily-llama/screen-1.webp",
-      "derived_from": "the full-size store original daily-llama/ios-8.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of daily-llama/preview-6 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
     },
     {
       "slug": "daily-llama",
       "local_path": "public/images/app-stage/daily-llama/screen-2.webp",
-      "derived_from": "the full-size store original daily-llama/ios-1.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of daily-llama/preview-1 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
     },
     {
       "slug": "daily-llama",
       "local_path": "public/images/app-stage/daily-llama/screen-3.webp",
-      "derived_from": "the full-size store original daily-llama/ios-9.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of daily-llama/preview-7 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
     },
     {
       "slug": "unblock-me-colors",
       "local_path": "public/images/app-stage/unblock-me-colors/screen-1.webp",
-      "derived_from": "the full-size store original unblock-me-colors/ios-2.jpg (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of unblock-me-colors/preview-2 (its source_url is under assets)",
       "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas (the bottom 3 to 4% is off the canvas). Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
     },
     {
       "slug": "unblock-me-colors",
       "local_path": "public/images/app-stage/unblock-me-colors/screen-2.webp",
-      "derived_from": "the full-size store original unblock-me-colors/ios-3.jpg (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of unblock-me-colors/preview-3 (its source_url is under assets)",
       "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas (the bottom 3 to 4% is off the canvas). Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
     },
     {
       "slug": "unblock-me-colors",
       "local_path": "public/images/app-stage/unblock-me-colors/screen-3.webp",
-      "derived_from": "the full-size store original unblock-me-colors/ios-4.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of unblock-me-colors/preview-4 (its source_url is under assets)",
       "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas (the bottom 3 to 4% is off the canvas). Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
     },
     {
       "slug": "gel-glide",
       "local_path": "public/images/app-stage/gel-glide/screen-2.webp",
-      "derived_from": "the full-size store original gel-glide/ios-2.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of gel-glide/preview-2 (its source_url is under assets)",
       "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster shows the phone at an angle: the screen is laid flat by its four corners (fitted to the glass edges and to the grid of blocks). The poster’s star and drop lie over the bottom of the screen, so the picture ends under the board and the last 14% is one flat colour, the background’s at that edge (the real background is a soft gradient there). Used only inside the drawn phones."
     },
     {
       "slug": "gel-glide",
       "local_path": "public/images/app-stage/gel-glide/screen-3.webp",
-      "derived_from": "the full-size store original gel-glide/ios-3.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of gel-glide/preview-3 (its source_url is under assets)",
       "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster shows the phone at an angle: the screen is laid flat by its four corners (fitted to the glass edges and to the grid of blocks). The poster’s star lies over the bottom corner of the screen, so the picture ends under the board and the last 10% is one flat colour, the background’s at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "idle-harvest",
       "local_path": "public/images/app-stage/idle-harvest/screen-1.webp",
-      "derived_from": "the full-size store original idle-harvest/ios-2.jpg (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of idle-harvest/preview-2 (its source_url is under assets)",
       "note": "A full-screen picture of the game as the store shows it, full-bleed, scaled to cover a 600 x 1308 canvas (a sliver off each side). The store’s caption bubble and mascot are part of the picture and are left as they are; nothing is retouched. Used only inside the drawn phones."
     },
     {
       "slug": "idle-harvest",
       "local_path": "public/images/app-stage/idle-harvest/screen-2.webp",
-      "derived_from": "the full-size store original idle-harvest/ios-1.jpg (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of idle-harvest/preview-1 (its source_url is under assets)",
       "note": "The store’s title artwork, full-bleed, scaled to cover a 600 x 1308 canvas (a sliver off each side). Shown because none of this app’s posters shows a screen whole and unobstructed; it is labelled as title artwork, not as a screen. Used only inside the drawn phones."
     },
     {
       "slug": "idle-harvest",
       "local_path": "public/images/app-stage/idle-harvest/screen-3.webp",
-      "derived_from": "the full-size store original idle-harvest/ios-4.jpg (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of idle-harvest/preview-4 (its source_url is under assets)",
       "note": "A full-screen picture of the game as the store shows it, full-bleed, scaled to cover a 600 x 1308 canvas (a sliver off each side). The store’s caption bubble and mascot are part of the picture and are left as they are; nothing is retouched. Used only inside the drawn phones."
     },
     {
       "slug": "idle-hobo",
       "local_path": "public/images/app-stage/idle-hobo/screen-1.webp",
-      "derived_from": "the full-size store original idle-hobo/ios-5.png (docs: same source_url as the matching poster)",
-      "note": "The screen of the poster’s pictured iPhone, its own status bar and island included, scaled to 600px wide from the top of a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster’s mascot stands over the lower right of the screen, so the picture ends in the gap under the second job and the remaining 41% is the screen’s own background colour, flat (the tip of the mascot’s hat still touches the right edge beside that job). Used only inside the drawn phones."
+      "derived_from": "the full-size store original of idle-hobo/preview-5 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster’s mascot stands over the lower part of the screen and is kept as the store shows it. Used only inside the drawn phones."
     },
     {
       "slug": "idle-hobo",
       "local_path": "public/images/app-stage/idle-hobo/screen-2.webp",
-      "derived_from": "the full-size store original idle-hobo/ios-1.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of idle-hobo/preview-1 (its source_url is under assets)",
       "note": "The store’s title artwork, full-bleed, scaled to cover a 600 x 1308 canvas (a sliver off each side). Shown because none of this app’s posters shows a screen whole and unobstructed; it is labelled as title artwork, not as a screen. Used only inside the drawn phones."
     },
     {
       "slug": "idle-hobo",
       "local_path": "public/images/app-stage/idle-hobo/screen-3.webp",
-      "derived_from": "the full-size store original idle-hobo/ios-2.png (docs: same source_url as the matching poster)",
-      "note": "The screen of the poster’s pictured iPhone, its own status bar and island included, scaled to 600px wide from the top of a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster’s dog, bags and money lie over the lower part of the screen, so the picture ends in the gap above the daily quests and the remaining 36.5% is the screen’s own background colour, flat. Used only inside the drawn phones."
+      "derived_from": "the full-size store original of idle-hobo/preview-2 (its source_url is under assets)",
+      "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. The poster’s dog, bags and money stand over the lower part of the screen and are kept as the store shows them. Used only inside the drawn phones."
     },
     {
       "slug": "grade-pal",
       "local_path": "public/images/app-stage/grade-pal/screen-1.webp",
-      "derived_from": "the full-size store original grade-pal/ios-4.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of grade-pal/preview-4 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off: the screen is shown to the end of the third grade in the list, and the remaining 27.5% is the page’s one flat colour. Used only inside the drawn phones."
     },
     {
       "slug": "grade-pal",
       "local_path": "public/images/app-stage/grade-pal/screen-2.webp",
-      "derived_from": "the full-size store original grade-pal/ios-1.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of grade-pal/preview-1 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off through the third course: the screen ends in the gap under the second, and the remaining 34% is the page’s one flat colour. Used only inside the drawn phones."
     },
     {
       "slug": "grade-pal",
       "local_path": "public/images/app-stage/grade-pal/screen-3.webp",
-      "derived_from": "the full-size store original grade-pal/ios-2.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of grade-pal/preview-2 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off through the third question: the screen ends under the second, and the remaining 33% is the page’s one flat colour. Used only inside the drawn phones."
     },
     {
       "slug": "elementals-alchemy",
       "local_path": "public/images/app-stage/elementals-alchemy/screen-2.webp",
-      "derived_from": "the full-size store original elementals-alchemy/ios-1.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of elementals-alchemy/preview-1 (its source_url is under assets)",
       "note": "The store’s title artwork, full-bleed, scaled to cover a 600 x 1308 canvas (the middle 82% of its width). Shown because none of this app’s posters shows a screen whole and unobstructed; it is labelled as title artwork, not as a screen. Used only inside the drawn phones."
     },
     {
       "slug": "elementals-alchemy",
       "local_path": "public/images/app-stage/elementals-alchemy/screen-3.webp",
-      "derived_from": "the full-size store original elementals-alchemy/ios-2.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of elementals-alchemy/preview-2 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster’s trees stand over the bottom of the screen, so it ends under the last element and the remaining 8.5% is the background’s one flat colour at that edge. The two large bubbles at the sides are the poster’s and are left as they are. Used only inside the drawn phones."
     },
     {
       "slug": "stack-em",
       "local_path": "public/images/app-stage/stack-em/screen-1.webp",
-      "derived_from": "the full-size store original stack-em/ios-2.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of stack-em/preview-2 (its source_url is under assets)",
       "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
     },
     {
       "slug": "stack-em",
       "local_path": "public/images/app-stage/stack-em/screen-2.webp",
-      "derived_from": "the full-size store original stack-em/ios-1.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of stack-em/preview-1 (its source_url is under assets)",
       "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
     },
     {
       "slug": "stack-em",
       "local_path": "public/images/app-stage/stack-em/screen-3.webp",
-      "derived_from": "the full-size store original stack-em/ios-3.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of stack-em/preview-3 (its source_url is under assets)",
       "note": "The whole screen of the poster’s pictured iPhone, its own status bar and island included, scaled to cover a 600 x 1308 canvas. Nothing is retouched and the page draws no status bar over it. Used only inside the drawn phones."
     },
     {
       "slug": "woof",
       "local_path": "public/images/app-stage/woof/screen-1.webp",
-      "derived_from": "the full-size store original woof/play-2.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of woof/preview-2 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "woof",
       "local_path": "public/images/app-stage/woof/screen-2.webp",
-      "derived_from": "the full-size store original woof/play-1.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of woof/preview-1 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "woof",
       "local_path": "public/images/app-stage/woof/screen-3.webp",
-      "derived_from": "the full-size store original woof/play-3.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of woof/preview-3 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "north-pole",
       "local_path": "public/images/app-stage/north-pole/screen-1.webp",
-      "derived_from": "the full-size store original north-pole/play-2.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of north-pole/preview-2 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "north-pole",
       "local_path": "public/images/app-stage/north-pole/screen-2.webp",
-      "derived_from": "the full-size store original north-pole/play-1.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of north-pole/preview-1 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "north-pole",
       "local_path": "public/images/app-stage/north-pole/screen-3.webp",
-      "derived_from": "the full-size store original north-pole/play-3.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of north-pole/preview-3 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
     },
     {
       "slug": "jokes",
       "local_path": "public/images/app-stage/jokes/screen-2.webp",
-      "derived_from": "the full-size store original jokes/play-2.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of jokes/preview-2 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The status zone and the 4% under the screen are white, as the pictured Android phone’s own status and navigation bars are. Used only inside the drawn phones."
     },
     {
       "slug": "jokes",
       "local_path": "public/images/app-stage/jokes/screen-3.webp",
-      "derived_from": "the full-size store original jokes/play-3.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of jokes/preview-3 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The status zone and the 3.5% under the screen are white, as the pictured Android phone’s own status and navigation bars are. Used only inside the drawn phones."
     },
     {
       "slug": "52-card-workout",
       "local_path": "public/images/app-stage/52-card-workout/screen-1.webp",
-      "derived_from": "the full-size store original 52-card-workout/play-1.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of 52-card-workout/preview-1 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "52-card-workout",
       "local_path": "public/images/app-stage/52-card-workout/screen-2.webp",
-      "derived_from": "the full-size store original 52-card-workout/play-2.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of 52-card-workout/preview-2 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "52-card-workout",
       "local_path": "public/images/app-stage/52-card-workout/screen-3.webp",
-      "derived_from": "the full-size store original 52-card-workout/play-3.png (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of 52-card-workout/preview-3 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Space under a screen shorter than the drawn phone (the pictured phone’s navigation bar zone) is one flat colour, the screen’s own at that edge. Used only inside the drawn phones."
     },
     {
       "slug": "i-dont-care",
       "local_path": "public/images/app-stage/i-dont-care/screen-1.webp",
-      "derived_from": "the full-size store original i-dont-care/ios-2.jpg (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of i-dont-care/preview-2 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off and the app’s own floating button lies over the sixth place: the list ends under the fifth, and the remaining 20% is the list’s white. Used only inside the drawn phones."
     },
     {
       "slug": "i-dont-care",
       "local_path": "public/images/app-stage/i-dont-care/screen-2.webp",
-      "derived_from": "the full-size store original i-dont-care/ios-3.jpg (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of i-dont-care/preview-3 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off through the foot of the wheel’s stand: the screen is shown to the poster’s edge and the remaining 11.5% is the background’s white (without its faint pattern). Used only inside the drawn phones."
     },
     {
       "slug": "i-dont-care",
       "local_path": "public/images/app-stage/i-dont-care/screen-3.webp",
-      "derived_from": "the full-size store original i-dont-care/ios-4.jpg (docs: same source_url as the matching poster)",
+      "derived_from": "the full-size store original of i-dont-care/preview-4 (its source_url is under assets)",
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off: the screen is shown to the poster’s edge and the remaining 11.5% is the background’s one flat colour at that edge (without its faint pattern). Used only inside the drawn phones."
+    },
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-4.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-2 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-5.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-6.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-4 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "daily-llama",
+      "local_path": "public/images/app-stage/daily-llama/screen-7.webp",
+      "derived_from": "the full-size store original of daily-llama/preview-5 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
+    },
+    {
+      "slug": "grade-pal",
+      "local_path": "public/images/app-stage/grade-pal/screen-4.webp",
+      "derived_from": "the full-size store original of grade-pal/preview-3 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off: under the part it shows, the rest is the page’s one flat colour. Used only inside the drawn phones."
+    },
+    {
+      "slug": "grade-pal",
+      "local_path": "public/images/app-stage/grade-pal/screen-5.webp",
+      "derived_from": "the full-size store original of grade-pal/preview-5 (its source_url is under assets)",
+      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. The poster cuts the phone off: under the part it shows, the rest is the page’s one flat colour. Used only inside the drawn phones."
     }
   ]
 }

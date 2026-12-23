@@ -47,6 +47,16 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
     if (/<(?:a|link)[^>]+href="[^"]*\/resume(?:\/|\.)/.test(html)) failures.push(`${page}: links to retired résumé`);
     for (const image of html.matchAll(/<img\b[^>]*>/g)) if (!/\balt=/.test(image[0])) failures.push(`${page}: image without alt attribute`);
   }
+  // every size a picture is offered in exists, and what a phone or an ordinary screen picks stays small
+  for (const set of html.matchAll(/\bsrcset="([^"]+)"/g)) {
+    for (const [url, width] of set[1].split(',').map(part => part.trim().split(/\s+/))) {
+      if (!url.startsWith('/')) continue;
+      const file = join(dist, url);
+      if (!(await exists(file))) { failures.push(`${page}: missing ${url}`); continue; }
+      const kb = (await stat(file)).size / 1024;
+      if (parseInt(width) <= 600 && kb > 125) failures.push(`${page}: ${url} is ${Math.round(kb)}KB, over the 125KB a picture up to 600px wide may take`);
+    }
+  }
   for (const match of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/g)) {
     const raw = match[1].replaceAll('&amp;', '&');
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(raw)) continue;

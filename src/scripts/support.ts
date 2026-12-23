@@ -209,7 +209,6 @@ const requested = new URLSearchParams(window.location.search).get('app');
 if (root && setTopic) {
   const said = root.querySelector<HTMLElement>('[data-big-status]');
   bigIcon(root, requested, (app, byHand) => {
-    root.classList.toggle('has-choice', app !== null);
     setTopic(app ? { subject: `${app.name} support`, app: app.slug, appName: app.name } : GENERAL_TOPIC, app?.rgb ?? '');
     if (!byHand) return;
     if (said) said.textContent = app ? `${app.name} chosen` : 'No app chosen';

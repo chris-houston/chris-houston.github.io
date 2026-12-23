@@ -15,19 +15,13 @@ await mkdir(out, { recursive: true });
 
 // the app's page with everything put away but the name, the phones, the floor and the light, set for a 1200 x 630 board
 const style = `
-  .site-header, .site-footer, .app-about, .reveals, .app-tagline, .app-get, .rating, .name-contact { display: none !important; }
-  .is-page main { --g: 1px !important; --u: 1px !important; }
-  .app-set { --floor: 540px !important; --shift: 0px !important; --lx: calc(100% - 290px) !important; }
-  .app-set .wrap { width: 1080px; }
-  .app-set .set-above { padding-top: 0 !important; }
-  .app-set .set-below { min-height: 90px !important; }
-  .app-set .set-above::before { background: radial-gradient(1100px 640px at 73% 88%, rgba(var(--rgb), .62), rgba(var(--rgb), .24) 55%, rgba(var(--rgb), .08)) !important; }
-  .app-set .floor-title { font-size: calc(100px * var(--card-size, 1)) !important; }
-  .app-copy { width: 480px !important; flex: none; }
-  .app-phones { --ru: .92px !important; }
-  .card-title { display: flex; flex-direction: column; font: 900 131px/.668 "Archivo"; font-stretch: 68%; text-transform: uppercase; color: #f8f6f2; }
+  .site-header, .site-footer, .app-about, .reveals, .stage-copy, .stage-name-contact { display: none !important; }
+  .stage.app-set { --u: 1px !important; --nu: 1px !important; --cx: 60px !important; --ru: .86px !important; --fy: 540px !important; --ny: 540px !important; --fx: 855px !important; --under: 90px !important; }
+  .light-wash { background: radial-gradient(1100px 640px at var(--lfx) 88%, rgba(var(--rgb), .62), rgba(var(--rgb), .24) 55%, rgba(var(--rgb), .08)) !important; }
+  .app-set .stage-title .lockup { font-size: calc(100px * var(--card-size, 1)) !important; }
+  .card-title { display: flex; flex-direction: column; font: 900 116px/.668 "Archivo"; font-stretch: 68%; text-transform: uppercase; color: #f8f6f2; }
   .card-title b { font-weight: inherit; display: block; margin-top: .1em; }
-  .set-below .card-title { position: absolute; left: 0; bottom: 100%; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .3; -webkit-mask-image: linear-gradient(0deg, #000, transparent 30%); }
+  .stage-title .card-title { position: absolute; left: 60px; bottom: 0; }
 `;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
@@ -35,21 +29,22 @@ for (const slug of ['home', ...apps.map(app => app.slug)]) {
   await page.goto(`${site}/apps/${slug === 'home' ? 'idle-hobo' : slug}/`);
   await page.addStyleTag({ content: style });
   await page.evaluate(async home => {
-    if (home) for (const [side, slug] of [['s0', 'idle-harvest'], ['s2', 'woof']]) {
+    if (home) for (const [side, slug] of [['p0', 'idle-harvest'], ['p2', 'woof']]) {
       const other = new DOMParser().parseFromString(await (await fetch(`/apps/${slug}/`)).text(), 'text/html');
-      for (const old of document.querySelectorAll(`.app-phones .${side}`)) {
-        const phone = document.importNode(other.querySelector('.app-phones .s1'), true);
-        phone.classList.replace('s1', side);
+      for (const old of document.querySelectorAll(`.rig .${side}`)) {
+        const phone = document.importNode(other.querySelector('.rig:not(.is-mirror) .p1'), true);
+        phone.classList.replace('p1', side);
         old.replaceWith(phone);
       }
     }
-    if (home) for (const title of document.querySelectorAll('.app-set .floor-title')) title.outerHTML = '<div class="card-title" style="margin-top:auto"><span>Houston</span><b>Apps</b></div>';
+    if (home) for (const title of document.querySelectorAll('.app-set .stage-title')) title.innerHTML = '<div class="card-title"><span>Houston</span><b>Apps</b></div>';
     // the name is as wide as the room beside the phones, and at most as large as on the page
-    const lockup = document.querySelector('.app-copy .lockup'), left = Math.min(...Array.from(document.querySelectorAll('.app-phones .phone'), phone => phone.getBoundingClientRect().left));
+    const lockup = document.querySelector('.stage-title .lockup'), left = Math.min(...Array.from(document.querySelectorAll('.rig:not(.is-mirror) .phone'), phone => phone.getBoundingClientRect().left));
     if (lockup) document.documentElement.style.setProperty('--card-size', String(Math.min(1.25, (left - 60 - 44) / lockup.getBoundingClientRect().width)));
     await Promise.all([document.fonts.ready, ...Array.from(document.querySelectorAll('.app-set img'), image => image.decode().catch(() => {}))]);
   }, slug === 'home');
-  await page.waitForTimeout(150);
+  await page.evaluate(() => { for (const image of document.images) { image.decoding = 'sync'; image.loading = 'eager'; } });
+  await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/${slug}.jpg`, type: 'jpeg', quality: 88 });
 }
 await browser.close();

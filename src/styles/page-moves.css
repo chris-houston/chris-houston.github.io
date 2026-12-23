@@ -9,10 +9,15 @@
 /* one picture throughout, not two fading through each other */
 ::view-transition-old(app-icon) { animation: none; opacity: 0; }
 ::view-transition-new(app-icon) { animation: none; }
+/* (an icon with nowhere to go on the next page fades with its own page) */
+::view-transition-old(app-icon):only-child { animation: icon-leaves .18s ease both; }
+@keyframes icon-leaves { from { opacity: 1; } to { opacity: 0; } }
+/* the header is the same on both pages: the new one simply stands there */
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
 /* what was already on the screen does not arrive again: the header, and the icon that travelled */
 .has-moved .site-header { opacity: 1; transition: none; }
 .has-moved .site-header-mark .standing b { animation: none; }
-.has-moved-icon .app-set .floor-title:not(.is-mirror) .lockup-icon { animation: none; }
+.has-moved-icon .app-set .stage-title:not(.is-mirror) .lockup-icon { animation: none; }
 /* and from a stage on the homepage, neither do the lights, the phones and the name */
-.has-moved-stage .app-set :is(.set-light, .set-pool, .phone-body, .phone-dim, .phone-off, .flat-name, .name-pool, .name-contact), .has-moved-stage .app-set .app-phones, .has-moved-stage .app-set .lockup-icon { animation: none !important; }
-.has-moved-stage .app-set .set-above::before { animation: none; }
+.has-moved-stage .app-set :is(.stage-lights, .stage-washes, .stage-pools, .stage-contact, .rig, .phone, .phone-off, .lockup-icon, .flat-name, .stage-name-pool, .stage-name-contact) { animation: none !important; }

@@ -102,12 +102,11 @@
 .field > textarea { flex: 1 0 auto; height: 0; min-height: 78px; resize: none; }
 .field ::placeholder { color: var(--c-ink-grey); opacity: 1; }
 .field > input:hover, .field > textarea:hover { border-color: rgba(255, 255, 255, .42); }
-/* focus: the edge turns to ink (to the chosen app's colour, mixed toward ink so it stays clear); the ring is for the keyboard */
+/* focus: the edge turns to ink; the ring is for the keyboard */
 .field > input:focus, .field > textarea:focus { --edge: var(--c-ink); border-color: var(--edge); box-shadow: 0 0 0 1px var(--edge); background: #1a1917; }
-.has-choice .field > input:focus, .has-choice .field > textarea:focus { --edge: color-mix(in srgb, rgb(var(--c, var(--ink-rgb))) 72%, var(--c-ink)); }
 .by-keys .field > input:focus, .by-keys .field > textarea:focus { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
 .field [aria-invalid="true"], .field [aria-invalid="true"]:hover { border-color: var(--c-alert); }
-.field [aria-invalid="true"]:focus, .has-choice .field [aria-invalid="true"]:focus { --edge: var(--c-alert); }
+.field [aria-invalid="true"]:focus { --edge: var(--c-alert); }
 .field > input:-webkit-autofill { -webkit-text-fill-color: var(--c-ink); caret-color: var(--c-ink); box-shadow: 0 0 0 100px var(--c-bg-raised) inset; }
 .field-error, .field-count { margin-top: calc(var(--u) * 8); font-size: max(14px, calc(var(--u) * 14.5)); line-height: 1.4; }
 .field-error { color: var(--c-alert); }
@@ -117,6 +116,7 @@
 .form-act { display: flex; flex-wrap: wrap; align-items: center; gap: 16px var(--step); }
 .form-send { --btn-h: max(54px, calc(var(--u) * 54)); --btn-pad: 28px; --btn-text: max(17px, calc(var(--u) * 17.5)); min-width: calc(var(--u) * 216); }
 .form-or { font-size: max(15px, calc(var(--u) * 15.5)); }
+.form-or a { display: inline-block; padding: 11px 0; margin: -11px 0; }   /* (44px tall to a finger) */
 /* sent: the confirmation takes the form's place. The icon and the headline still say what the message was about. */
 .is-sent .big-row { display: none; }
 .form-done-title { width: fit-content; margin: calc(var(--u) * 20) 0 0; font-size: max(44px, calc(var(--u) * 72)); line-height: .92; border-radius: 4px; }
@@ -140,7 +140,23 @@
 /* ---------- one column (scripts/big-icon.ts has the same width): the headline, the icon on its floor, then the form.
    With an app chosen the icon is small, its name stands beside it on the same floor as a block of lines, and the form
    comes up under it. ---------- */
-@media (max-width: 990px) {
+/* a small window on its side (a phone turned): still two columns, the icon as tall as the screen leaves under the header */
+@media (min-width: 641px) and (max-width: 990px) and (orientation: landscape) {
+  .big { --gap: 28px; --head: 50px; --step: 14px; --floor-h: 64px; padding-top: calc(var(--header-h) + 18px); }
+  .big-grid { --side: min(44vw, calc(100vh - var(--header-h) - 44px)); grid-template-columns: var(--side) minmax(0, 1fr); }
+  .big-icon { align-self: start; }
+  .big-hint { font-size: 16px; }
+  .big-row { height: 44px; margin-bottom: 8px; }
+  .big-chosen { gap: 14px; font-size: 15px; }
+  .big-chosen .btn { --btn-h: 44px; }
+  .big-chosen .text-link { padding: 11px 0; }
+  .big-name { display: none; }
+  .big-mirror { width: var(--side); }
+  .field > textarea { min-height: 104px; }
+  .form-act { row-gap: 8px; }
+}
+@media (min-width: 641px) and (max-width: 760px) and (orientation: landscape) { .field-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 990px) and (orientation: portrait), (max-width: 640px) {
   .big { --head: 66px; --floor-h: 64px; --small: 170px; --step: 22px; padding-top: calc(var(--header-h) + 28px); padding-bottom: 24px; }
   .big-grid { max-width: 460px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "row" "icon" "floor" "form"; }
   .big-head { margin-bottom: 14px; }

@@ -2,7 +2,7 @@
  * Per-app data for the stage: the light colour, and what each of the phones
  * shows ([left, centre, right]).
  *
- * Every screen is its own image in public/images/app-stage/<slug>/, exactly the drawn screen's shape (600 x 1308). Every
+ * Every screen (600 x 1308, with smaller copies) is its own image in public/images/app-stage/<slug>/, exactly the drawn screen's shape. Every
  * pixel of app in it is the store original's: nothing is blurred, cloned or painted in. The store posters are all there
  * is, so a screen is taken from one wherever it can be done honestly: laid flat where the poster tilts the phone, ended
  * at a boundary of its own (between two cards or rows) above whatever the poster lays over it or where the poster cuts
@@ -48,7 +48,7 @@ export const stageSlots = (stage: AppStage): (0 | 1 | 2)[] => ([0, 2, 1] as cons
 export const stageSides = (stage: AppStage): 'both' | 'right' | 'left' | 'none' =>
   stage.screens[0] ? (stage.screens[2] ? 'both' : 'left') : stage.screens[2] ? 'right' : 'none';
 
-const screen = (slug: string, index: number, label: string, status: Status, home?: Ink): StageScreen =>
+export const screen = (slug: string, index: number, label: string, status: Status, home?: Ink): StageScreen =>
   ({ src: `/images/app-stage/${slug}/screen-${index}.webp`, label, status, home });
 
 export const appStage: Record<string, AppStage> = {
@@ -79,7 +79,7 @@ export const appStage: Record<string, AppStage> = {
     rgb: [242, 164, 58],
     screens: [screen('idle-harvest', 1, 'Crops and their earnings', 'none'), screen('idle-harvest', 2, 'Title artwork', 'none'), screen('idle-harvest', 3, 'Daily spin', 'none')],
   },
-  // both side screens end above the poster's mascots (after the second job, and above the daily quests)
+  // the side screens are whole, with the poster's own mascot and props in front of a corner of each
   'idle-hobo': {
     rgb: [58, 124, 255],
     screens: [screen('idle-hobo', 1, 'Available jobs', 'own', 'light'), screen('idle-hobo', 2, 'Title artwork', 'none'), screen('idle-hobo', 3, 'Stats and gear', 'own', 'light')],
@@ -122,7 +122,7 @@ export const appStage: Record<string, AppStage> = {
   },
   // the home screen's poster has two speech bubbles over it
   'jokes': {
-    rgb: [255, 190, 24],
+    rgb: [255, 172, 20],
     screens: [null, screen('jokes', 2, 'Categories', 'dark', 'dark'), screen('jokes', 3, 'A joke', 'dark', 'dark')],
   },
   '52-card-workout': {

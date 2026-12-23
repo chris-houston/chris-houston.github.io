@@ -15,7 +15,8 @@
 .shelf-item-light { position: absolute; left: calc(var(--icon) * -.4); top: var(--icon); width: calc(var(--icon) * 1.8); height: calc(var(--icon) * .34); opacity: .26; pointer-events: none; transition: opacity .3s ease;
   background: radial-gradient(50% 100% at 50% 0, rgb(var(--c)), rgba(var(--c), .72) 30%, rgba(var(--c), .22) 66%, rgba(var(--c), 0)); }
 @media (hover: hover) { .shelf-item:hover > .shelf-item-light { opacity: 1; } }
-.shelf-item:focus-visible > .shelf-item-light { opacity: 1; }
+.shelf-item:is(:focus-visible, :active) > .shelf-item-light { opacity: 1; }
+.shelf-item-drawn { display: none; }
 /* (the text may be wider than the icon: the keyboard's ring is around the icon) */
 .shelf-item:focus-visible { outline: none; }
 .shelf-item:focus-visible .shelf-item-art { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }

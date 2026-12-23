@@ -2,8 +2,8 @@
 /**
  * One app on a stage of its own, the width of the page: its line and its stores at the top of one column, its icon and
  * name standing on the floor under them, and beside them three of its pictures on the same floor, all reflected in it
- * and lit in the app's colour. The pictures are store posters (`posters`: left, centre, right, as places in appPosters),
- * or for an app that is only on Google Play its screens on drawn Android phones. `flip` puts the copy at the right.
+ * and lit in the app's colour. The pictures are the app's screens in drawn phones, or a game's store posters (`posters`:
+ * left, centre, right, as places in appPosters), which stand clear of each other so that none of their lettering is cut. `flip` puts the copy at the right.
  * scripts/reveal.ts lets it arrive once as it comes into view (.is-shown); without it everything is standing.
  */
 import '../styles/flat-name.css';
@@ -14,15 +14,16 @@ import { apps } from '../data/apps';
 import { appPosters } from '../data/app-previews';
 import { appStage } from '../data/app-stage';
 import { lockupHtml, lockupWidth, shapeOf } from '../lib/flat-name';
-import { ARROW_RIGHT, onAndroid, storeBadgesHtml } from '../lib/stage-markup';
+import { posterSet } from '../lib/pictures';
+import { ARROW_RIGHT, storeBadgesHtml } from '../lib/stage-markup';
 interface Props { slug: string; posters?: readonly [number, number, number]; flip?: boolean; }
-const { slug, posters = [1, 0, 2], flip = false } = Astro.props;
+const { slug, posters, flip = false } = Astro.props;
 const app = apps.find(item => item.slug === slug);
 if (!app) throw new Error(`Scene: unknown app ${slug}`);
 const stage = appStage[slug], shape = shapeOf(slug), rgb = stage.rgb.join(','), href = `/apps/${slug}/`;
 const name = lockupHtml(slug, app.icon);
-const phones = onAndroid(app);
-const pictures = posters.map(index => appPosters(slug)[index]);
+const phones = !posters;
+const pictures = (posters ?? []).map(index => appPosters(slug)[index]);
 // the sides first, then the centre one in front of them
 const order = [0, 2, 1] as const;
 ---
@@ -34,10 +35,10 @@ const order = [0, 2, 1] as const;
       <p class="scene-tag">{app.tagline}</p>
       <div class="scene-get"><Fragment set:html={storeBadgesHtml(app)} /><a class="btn is-ghost" href={href} aria-label={`View app: ${app.name}`} data-view>View app<Fragment set:html={ARROW_RIGHT} /></a></div>
     </div>
-    <a class:list={['scene-pictures', { 'is-phones': phones }]} href={href} tabindex="-1" aria-hidden="true" draggable="false">
+    <a class:list={['scene-pictures', { 'is-phones': phones }]} href={href} tabindex="-1" aria-hidden="true" draggable="false" data-rise>
       {order.map(at => phones
-        ? <Phone app={app} screen={stage.screens[at]} class={`at-${at}`} decorative />
-        : <span class={`poster at-${at}`}><img src={pictures[at].src} width={pictures[at].width} height={pictures[at].height} alt="" loading="lazy" draggable="false" /></span>)}
+        ? <Phone app={app} screen={stage.screens[at]} class={`at-${at}`} decorative loading="lazy" />
+        : <span class={`poster at-${at}`}><img srcset={posterSet(pictures[at].src)} sizes="(max-width: 760px) 36vw, 18vw" src={pictures[at].src} width={pictures[at].width} height={pictures[at].height} alt="" loading="lazy" draggable="false" /></span>)}
     </a>
   </div>
   <div class="scene-floor" aria-hidden="true" data-floor>
@@ -45,8 +46,8 @@ const order = [0, 2, 1] as const;
       <div class="scene-copy"><div class="scene-name"><span class="lockup" set:html={name} /></div></div>
       <div class:list={['scene-pictures', { 'is-phones': phones }]}>
         {order.map(at => phones
-          ? <Phone app={app} screen={stage.screens[at]} class={`at-${at}`} decorative />
-          : <span class={`poster at-${at}`}><img src={pictures[at].src} width={pictures[at].width} height={pictures[at].height} alt="" loading="lazy" draggable="false" /></span>)}
+          ? <Phone app={app} screen={stage.screens[at]} class={`at-${at}`} decorative loading="lazy" />
+          : <span class={`poster at-${at}`}><img srcset={posterSet(pictures[at].src)} sizes="(max-width: 760px) 36vw, 18vw" src={pictures[at].src} width={pictures[at].width} height={pictures[at].height} alt="" loading="lazy" draggable="false" /></span>)}
       </div>
     </div>
   </div>

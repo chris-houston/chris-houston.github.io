@@ -1,3 +1,48 @@
+/* The stage's lengths are registered, so each is worked out once, on the stage, and handed down as a number. Left as text they
+   would be worked out again by every element of every phone and letter at each change of app, which a phone can feel.
+   (A registered length always has a value: var(--fy, something) would never use its second half.) */
+@property --u { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --xw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --xh { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --cu { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fx { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fy { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ny { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --cy { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ru { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --nu { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --col { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --bu { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --copy-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --dock-i { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --dock-gap { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --dock-up { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --dock-re { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --dock-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --dock-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --dock-zone { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --shelf-up { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --shelf-down { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --gap-a { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --gap-b { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --vh { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --tail { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fine-text { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fine-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fine-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fine-top { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fixed { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --room { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fit-min { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --flex { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --name-block { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --stand { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --pad { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --tag { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ph { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --band { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --side-h { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
 /* The homepage stage. One design pixel = var(--u): the composition is drawn on a 1440x900
    board and scales to whatever frame it is given. scripts/stage reads the same units back
    from the DOM, so the layout below is the single source of truth for positions. */
@@ -68,7 +113,7 @@
 /* while the phones come up out of the floor, the floor line hides what is still below it (and the same line hides the reflection) */
 .stage.is-rising .rig { clip-path: inset(-60% -60% 0 -60%); }
 
-.phone { --w: calc(var(--ru, var(--u)) * 264); --r: calc(var(--w) * .158); --d: calc(var(--w) * .07);
+.phone { --w: calc(var(--ru) * 264); --r: calc(var(--w) * .158); --d: calc(var(--w) * .07);
   position: absolute; left: 50%; bottom: 0; margin-left: calc(var(--w) / -2); width: var(--w); height: calc(var(--w) * 2.105);
   transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--d) / -2); will-change: transform; pointer-events: auto; }
 /* resting pose, used as-is when scripts are unavailable */
@@ -179,7 +224,7 @@
 .store-badge:active { transform: scale(.96); }
 .store-badge svg { width: calc(var(--u) * 24); height: calc(var(--u) * 24); flex: none; }
 .store-badge-text { display: block; }
-.store-badge b { display: block; font-weight: 500; font-size: calc(var(--u) * 9); letter-spacing: .02em; line-height: 1; color: #fff; opacity: .92; margin-bottom: calc(var(--u) * 3); }
+.store-badge b { display: block; white-space: nowrap; font-weight: 500; font-size: calc(var(--u) * 9); letter-spacing: .02em; line-height: 1; color: #fff; opacity: .92; margin-bottom: calc(var(--u) * 3); }
 .store-badge.is-play b { text-transform: uppercase; letter-spacing: .06em; font-size: calc(var(--u) * 8); }
 .store-badge-text span { display: block; font-weight: 600; font-size: calc(var(--u) * 17.5); letter-spacing: -.02em; line-height: 1; color: #fff; white-space: nowrap; }
 /* the button to the app's page: as tall as the store badges, with their corners */
@@ -296,8 +341,7 @@
   .stage .stars i { background-size: 15.48px 14.4px; }
   .stage { --bh: max(44px, calc(var(--u) * 44)); }
   .store-badge { height: var(--bh, max(44px, calc(var(--u) * 44))); }   /* (an app's page draws the same badges and has no stage) */
-  .store-badge b { font-size: max(9px, calc(var(--u) * 9)); }
-  .store-badge.is-play b { font-size: max(8px, calc(var(--u) * 8)); }
+  .store-badge b, .store-badge.is-play b { font-size: max(10px, calc(var(--u) * 10)); letter-spacing: 0; }
   .stage .btn { --btn-h: var(--bh); --btn-text: max(15px, calc(var(--u) * 15.5)); }
   /* the notice is small type under the dock: it comes in whole, as a fade, never unmasked a row at a time */
   .stage-meta.is-in .meta-fine { animation-name: meta-fine-in; animation-duration: .5s; animation-timing-function: ease; }
@@ -312,9 +356,9 @@
   .rig.is-mirror { filter: none; }
 }
 
-/* ---------- upright (a phone, a tablet held upright): the hero stacks. Copy, the name, the phones on their floor, the
+/* ---------- upright (a phone, a tablet held upright): the hero stacks. The name, the copy, the phones on their floor, the
    dock. What does not change with the screen's height is laid out in the stage's unit (a 390px wide board): the copy,
-   which is the same two rows of words and the same two rows of buttons for every app, and the dock. What is left of
+   which is one row of words and one row of stores for every app (with Daily Llama's rating under them), and the dock. What is left of
    the screen's height (--flex) is shared by the name's block and the phones with their floor, so a short screen gets
    both smaller and a tall one both larger, up to phones as wide as the column.
    The floor is the desktop's: under the phones is a band of it (--band, a share of the phones' height and never less
@@ -328,17 +372,19 @@
     --cu: var(--u);
     --fx: 50vw;
     --col: calc(100vw - var(--cx) * 2);
-    --cy: calc(var(--header-h) + var(--u) * 24);
+    --pad: calc(var(--u) * 16);                          /* the air over the name's block */
+    --cy: calc(var(--ny) + var(--gap-a));
     --bu: min(var(--u), calc(var(--col) / 300)); --bh: max(44px, calc(var(--bu) * 44));   /* the store badges' unit: two of them are one row */
-    --copy-h: calc(var(--cu) * 81 + var(--bh) * 2);      /* (two rows of the line and two of buttons) */
+    --tag: min(calc(var(--u) * 21), calc(var(--col) / 17.4));   /* the line's size: the longest of them is one row */
+    --copy-h: calc(var(--tag) * 1.14 + 14px + var(--bh) + 27px);   /* (the line, the stores, the rating) */
     --dock-i: clamp(44px, calc(var(--u) * 46), 52px);
     --dock-gap: max(6px, calc(var(--u) * 7));
     --dock-up: calc(var(--dock-i) * .2);                 /* (the selected icon is that much taller than the row) */
     --dock-re: 18px;                                     /* the icons' reflections, under the row */
     --dock-h: calc(var(--dock-up) + var(--dock-i) + var(--dock-re));
     --shelf-up: calc(var(--dock-up) + var(--band) * .5); --shelf-down: calc(var(--dock-i) * .5 + 14px);
-    --gap-a: calc(var(--u) * 18);
-    --gap-b: calc(var(--u) * 24);
+    --gap-a: calc(var(--u) * 19);
+    --gap-b: calc(var(--u) * 12);
     /* the two arrows stand at the right end of the dock, as the desktop's do, at a size to touch, and about five icons
        are on the screen beside them */
     --keys-s: 44px; --keys-gap: 6px;
@@ -350,21 +396,21 @@
     --fine-h: calc(var(--fine-text) + var(--cx) + var(--safe-b));
     /* (where its room is under the fold, the notice is too, whole: no line of it is cut by the screen's edge) */
     --fine-top: max(var(--fine-y), min(calc(var(--vh) + 6px), calc((var(--fine-y) + var(--fine-h) - var(--vh) - .5px) * 9999)));
-    --fixed: calc(var(--cy) + var(--copy-h) + var(--gap-a) + var(--gap-b) + var(--dock-h));
+    --fixed: calc(var(--header-h) + var(--pad) + var(--gap-a) + var(--copy-h) + var(--gap-b) + var(--dock-h));
     --room: calc(var(--vh) - var(--fixed));
     /* the notice's room under the dock is on the first screen wherever that leaves the phones a decent size (the other
        twelve have floor there, as under the desktop's dock); where it does not, the first screen ends at the dock and
        the notice is the first thing under the fold */
-    --fit-min: calc(var(--u) * 330);
+    --fit-min: calc(var(--u) * 430);
     --flex: clamp(calc(var(--u) * 290), max(calc(var(--room) - var(--fine-h)), min(calc(var(--room) - var(--tail)), var(--fit-min))), calc(var(--u) * 640));
-    --name-block: min(calc(var(--col) * .35), calc(var(--flex) * .35));
+    --name-block: min(calc(var(--col) * .31), calc(var(--flex) * .27));
     --stand: calc(var(--flex) - var(--name-block));      /* the phones and the band of floor under them */
-    --ph: min(calc(var(--col) * .8), calc(var(--stand) / 1.2), calc(var(--stand) - 30px));
-    --band: max(30px, calc(var(--ph) * .2));
+    --ph: min(calc((100vw - 16px) * .96), calc(var(--stand) / 1.15), calc(var(--stand) - 30px));   /* (the three of them fit the screen's width) */
+    --band: max(30px, calc(var(--stand) - var(--ph)));
     --nu: calc(var(--name-block) / 278);
     --ru: calc(var(--ph) / 566);
-    --ny: calc(var(--cy) + var(--copy-h) + var(--gap-a) + var(--name-block));
-    --fy: calc(var(--ny) + var(--gap-b) + var(--ph));
+    --ny: calc(var(--header-h) + var(--pad) + var(--name-block));
+    --fy: calc(var(--cy) + var(--copy-h) + var(--gap-b) + var(--ph));
     --dock-y: calc(var(--fy) + var(--band) + var(--dock-up));
     --fine-y: calc(var(--fy) + var(--band) + var(--dock-h));
     /* the hero is the first screen, whole, wherever the notice fits on it (the other twelve have floor there, as under
@@ -391,42 +437,38 @@
   .rig.is-mirror { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .36) 6%, transparent 17%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .36) 6%, transparent 17%); }
   /* stacked, the icon and the name are as wide as the column, or as tall as the name's block (scripts/stage/name-fit) */
   .stage-title .lockup { font-size: min(calc(var(--col) * 100 / var(--name-w)), calc(var(--name-block) * 94 / var(--name-h))); }
-  /* it stands on a line of its own, a step above the phones' floor: the line, a breath of the app's colour under it
-     and the foot of the name in it, all let go of before the phones begin */
-  .stage-title.is-mirror { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .16) calc(var(--gap-b) * .4), transparent calc(var(--gap-b) * .85)); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .16) calc(var(--gap-b) * .4), transparent calc(var(--gap-b) * .85)); }
-  .stage-name-pool { left: var(--cx); width: var(--col); height: var(--gap-b);
+  /* it stands on a line of its own at the top of the screen: the line, a breath of the app's colour under it and the
+     foot of the name in it, all let go of before the words begin */
+  .stage-title.is-mirror { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .16) calc(var(--gap-a) * .4), transparent calc(var(--gap-a) * .85)); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .16) calc(var(--gap-a) * .4), transparent calc(var(--gap-a) * .85)); }
+  .stage-name-pool { left: var(--cx); width: var(--col); height: var(--gap-a);
     background: radial-gradient(60% 100% at 30% 0, rgba(var(--name-rgb), .3), transparent 76%); }
   .stage-name-pool::before { left: 0; right: 0; background: linear-gradient(90deg, rgba(var(--name-rgb), .75), rgba(var(--name-rgb), .5) 55%, transparent); }
   .stage-copy { width: var(--col); z-index: 9; }   /* (over the dock: the room under the row, where its light falls, does not cover the notice) */
-  /* every app's line is set in two rows here (the column is narrow enough that the shortest one breaks, and the rows
-     are balanced), so the buttons under it are in the same place for all of them */
-  .meta-tag { font-size: calc(var(--cu) * 25); max-width: 10.6em; min-height: 2.28em; }
-  /* the buttons, the same for every app: the stores on one row, and under them the button to the app's page, where
-     Daily Llama's rating stands beside it */
-  .meta-cta { margin-top: calc(var(--cu) * 16); display: grid; grid-template-columns: auto auto 1fr; justify-items: start; gap: calc(var(--cu) * 8); }
-  .meta-cta .btn { --btn-pad: 0; --btn-text: max(15px, calc(var(--bu) * 15.5)); grid-row: 2; grid-column: 1 / -1; width: calc(var(--cu) * 122); }
-  /* (an app in one store has room for it on the first row) */
-  .meta-cta:not(:has(.is-ios + .is-play)) .btn { grid-row: 1; grid-column: 2; }
+  .meta-tag { font-size: var(--tag); max-width: none; white-space: nowrap; }
+  /* the stores are one row; the phones under them are the way to the app's page */
+  .meta-cta { margin-top: 14px; flex-wrap: nowrap; gap: 8px; }
+  .meta-cta .btn { display: none; }
   /* (the badges are drawn in their own unit, --bu) */
   .stage .store-badge { flex: none; padding: 0 calc(var(--bu) * 14) 0 calc(var(--bu) * 11); gap: calc(var(--bu) * 8); border-radius: calc(var(--bu) * 10); }
   .stage .store-badge svg { width: calc(var(--bu) * 23); height: calc(var(--bu) * 23); }
-  .stage .store-badge b { font-size: max(9px, calc(var(--bu) * 9)); margin-bottom: calc(var(--bu) * 3); }
-  .stage .store-badge.is-play b { font-size: max(8px, calc(var(--bu) * 8)); }
+  .stage .store-badge b, .stage .store-badge.is-play b { font-size: max(10px, calc(var(--bu) * 10)); margin-bottom: calc(var(--bu) * 3); }
   .stage .store-badge-text span { font-size: calc(var(--bu) * 16.5); }
-  .meta-rating { left: calc(var(--cu) * 132); top: calc(var(--cu) * 81 + var(--bh)); width: auto; height: var(--bh); display: flex; align-items: center; }
-  .stage .rating { flex-wrap: wrap; gap: 4px 8px; }
-  .stage .rating span:last-child { flex-basis: 100%; margin-left: 0; }
+  .meta-rating { position: static; width: auto; max-width: none; margin-top: 9px; }
+  .stage .rating { min-height: 18px; }
+  /* two phones or three stand closer together here, so all of them can be larger */
+  .phone.p0 { transform: translate3d(calc(var(--ru) * -206), 0, calc(var(--ru) * -260)) rotateY(31deg); }
+  .phone.p2 { transform: translate3d(calc(var(--ru) * 206), 0, calc(var(--ru) * -260)) rotateY(-31deg); }
   /* the notice: the hero's last line, the column wide, under the dock */
   .meta-fine { top: calc(var(--fine-top) - var(--cy)); width: var(--col); max-width: none; font-size: 12px; line-height: 17px; text-wrap: balance; }
 }
-/* a tablet held upright: the same stack a size up. The line is one row and the three buttons are one row, with Daily
-   Llama's rating under them, and the name and the phones take the height that leaves */
+/* a tablet held upright: the same stack a size up, with the button to the app's page beside the stores */
 @media (min-width: 600px) and (max-width: 1099px) and (max-aspect-ratio: 1249/1000) {
   .stage {
     --u: min(clamp(1.3px, calc(100vw / 560), 1.72px), calc(var(--vh) / 640));
     --cu: min(clamp(1.2px, calc(100vw / 640), 1.5px), var(--u));
-    --cy: calc(var(--header-h) + var(--cu) * 22);
-    --copy-h: calc(var(--cu) * 47 + var(--bh) + 32px);   /* (the line, the buttons, and the row Daily Llama's rating has under them, as on a desktop) */
+    --pad: calc(var(--cu) * 20);
+    --tag: calc(var(--cu) * 25);
+    --copy-h: calc(var(--tag) * 1.14 + 16px + var(--bh) + 32px);
     /* all thirteen icons stand in the row wherever they fit at a size that can be touched (from about 730px wide) */
     --dock-gap: clamp(10px, 1.4vw, 16px);
     --dock-i: clamp(44px, calc((100vw - var(--cx) - var(--keys-in) - 12 * var(--dock-gap) - 5px) / 13.1), 60px);   /* (13 icons and the row's own margin, a tenth of an icon at each end) */
@@ -436,15 +478,11 @@
     --keys-s: 44px; --keys-gap: 8px;
     --fine-text: 18px;                                   /* (one row) */
     --fit-min: calc(var(--u) * 290);
-    --name-block: min(calc(var(--col) * .31), calc(var(--flex) * .34));
-    --ph: min(calc(var(--col) * .74), calc(var(--stand) / 1.2), calc(var(--stand) - 30px));
+    --name-block: min(calc(var(--col) * .29), calc(var(--flex) * .3));
   }
-  .meta-tag { max-width: none; min-height: 1.14em; white-space: nowrap; }
-  .meta-cta { margin-top: calc(var(--cu) * 18); display: flex; flex-wrap: nowrap; gap: calc(var(--cu) * 10); }
-  .meta-cta .btn { --btn-pad: calc(var(--u) * 18); width: auto; }
-  .meta-rating { left: 0; top: calc(var(--cu) * 47 + var(--bh) + 12px); height: 20px; }
-  .stage .rating { flex-wrap: nowrap; }
-  .stage .rating span:last-child { flex-basis: auto; }
+  .meta-cta { margin-top: 16px; gap: calc(var(--cu) * 10); }
+  .meta-cta .btn { --btn-pad: calc(var(--u) * 18); display: inline-flex; }
+  .meta-rating { margin-top: 12px; }
   .meta-fine { font-size: 13px; line-height: 18px; white-space: nowrap; }
 }
 
@@ -461,7 +499,7 @@
     --fx: calc(100vw - var(--cx) - var(--ru) * 342);
     --cy: calc(var(--header-h) + max(12px, calc(var(--u) * 44)));
     --nu: max(var(--u), .42px);
-    --dock-y: calc(var(--fy) + (var(--dock-zone) - var(--safe-b) - var(--dock-i)) * .42);
+    --dock-y: calc(var(--fy) + (var(--dock-zone) - var(--safe-b) - var(--dock-i)) * .5);
     --fine-y: calc(100vh + 10px);
     --fine-h: 62px; --side-h: 100vh;
     --keys-y: calc((var(--dock-i) - 44px) / 2);
@@ -473,6 +511,8 @@
   .meta-cta { margin-top: max(14px, calc(var(--cu) * 22)); flex-wrap: nowrap; }
   .meta-fine { top: calc(var(--fine-y) - var(--cy) + 24px); white-space: nowrap; }
 }
+/* (a small phone's stores leave no room for the button: the phones beside them are the way to the app's page) */
+@media (max-width: 640px) and (min-aspect-ratio: 5/4) { .meta-cta .btn { display: none; } }
 /* (where the row of thirteen would reach the arrows, it ends short of them) */
 @media (max-width: 947px) and (min-aspect-ratio: 5/4) {
   .stage { --dock-gap: 8px; }

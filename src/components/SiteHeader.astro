@@ -12,7 +12,7 @@ const path = Astro.url.pathname;
 const current = (href: string) => (path.startsWith(href) ? (path === href ? 'page' : 'true') : undefined);
 ---
 <header class="site-header" data-site-header>
-  <a class="site-header-mark" href="/" aria-label="Houston Apps home"><Standing text="Houston Apps" /></a>
+  <a class="site-header-mark" href="/" aria-label="Houston Apps, home"><Standing text="Houston Apps" /></a>
   <nav aria-label="Main navigation">
     <ul>
       <li><a class="site-header-link" href="/apps/" aria-current={current('/apps/')}><Standing text="Apps" mirror={false} /></a></li>

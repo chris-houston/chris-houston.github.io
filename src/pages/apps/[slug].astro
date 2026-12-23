@@ -1,83 +1,99 @@
 ---
 /**
- * One app, alone under its own light, composed as the homepage's stage composes it: the copy at the top of the left
- * column, the name standing on the floor under it, and its phones on the floor beside them (three, or as many as it has
- * honest screens for: one alone stands a size larger in the middle of the room the name leaves, two stand there as a
- * pair; the light is on the centre one). Under the floor: what it is in a sentence or two with a row of links to help
- * and the policies, then every store poster standing on a floor lit in the app's colour, and last the next app in the
- * order of src/data/apps.ts, coming up out of the floor: the whole band is the link to it.
+ * One app, alone on the homepage's stage (styles/stage.css): the same name, copy, phones, floor and light, each where the
+ * homepage has it at every size, so coming from there nothing moves. It has no dock and is drawn at rest, and arrives once
+ * (styles/pages.css). Under the floor: what it is in a sentence or two, with help and the policies beside it; then, for
+ * the apps that have more to show than their phones at the top, a second row on a floor lit in the app's colour
+ * (data/app-gallery.ts); and last the next app in the order of src/data/apps.ts, coming up out of the floor: the whole
+ * band is the link to it.
  */
+import '../../styles/flat-name.css';
 import '../../styles/stage.css';
 import '../../styles/show.css';
+import '../../styles/app-page.css';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Phone from '../../components/home/Phone.astro';
-import FloorTitle from '../../components/FloorTitle.astro';
 import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
-import { appPosters } from '../../data/app-previews';
+import { appGalleries } from '../../data/app-gallery';
 import { appStage, stageSides, stageSlots } from '../../data/app-stage';
-import { ARROW_LEFT, ARROW_RIGHT, onAndroid, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
+import { posterSet } from '../../lib/pictures';
+import { ARROW_LEFT, ARROW_RIGHT, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
 import { lockupHtml, lockupWidth, shapeOf } from '../../lib/flat-name';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
 const { app } = Astro.props;
-const stage = appStage[app.slug];
+const stage = appStage[app.slug], shape = shapeOf(app.slug), rgb = stage.rgb.join(',');
 const slots = stageSlots(stage);
-const nameWidth = Math.round(lockupWidth(shapeOf(app.slug)));
-const posters = appPosters(app.slug);
+const nameHtml = lockupHtml(app.slug, app.icon);
+const gallery = appGalleries[app.slug];
+const pictures = gallery ? ('phones' in gallery ? gallery.phones.length : gallery.posters.length) : 0;
 const isLlama = app.slug === 'daily-llama';
 const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[next.slug], nextRgb = nextStage.rgb.join(',');
-const nextPoster = appPosters(next.slug)[0];
 ---
 <SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`} share={app.slug} shareAlt={`${app.name}, beside its screens`}>
-  <section class="set app-set" data-phones={stageSides(stage)} style={`--rgb:${stage.rgb.join(',')};--name-rgb:${stage.rgb.join(',')};--name-w:${nameWidth}`} aria-labelledby="app-title">
-    <div class="wrap set-above">
-      <div class="set-light" aria-hidden="true"><i class="set-cone"></i><i class="set-halo"></i></div>
-      <div class="app-copy">
-        <FloorTitle slug={app.slug} id="app-title" />
-        <p class="app-tagline">{app.tagline}</p>
-        <div class="app-get"><Fragment set:html={storeBadgesHtml(app)} /></div>
-        {isLlama && <Fragment set:html={ratingHtml()} />}
-      </div>
-      <div class="app-phones" data-phones={stageSides(stage)}>
-        {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} />)}
-      </div>
-    </div>
-    <div class="wrap set-below" aria-hidden="true">
-      <i class="set-pool"></i>
-      <FloorTitle slug={app.slug} mirror />
-      <div class="app-phones is-mirror" data-phones={stageSides(stage)}>
-        {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} decorative />)}
-      </div>
-    </div>
+  <section class="stage app-set" data-phones={stageSides(stage)} style={`--rgb:${rgb};--name-rgb:${rgb};--name-w:${Math.round(lockupWidth(shape))};--name-h:${shape.height}`} aria-labelledby="app-title">
+    <div class="stage-lights" aria-hidden="true"><div class="light-set"><i class="light-cone"></i><i class="light-halo"></i></div></div>
+    <div class="stage-washes" aria-hidden="true"><div class="light-set"><i class="light-wash"></i></div></div>
+    <div class="stage-floor" aria-hidden="true"></div>
+    <div class="stage-pools" aria-hidden="true"><div class="light-set"><i class="light-pool"></i></div></div>
+
+    <i class="stage-name-pool" aria-hidden="true"></i>
+    <div class="stage-title is-mirror" aria-hidden="true"><span class="lockup" set:html={nameHtml} /></div>
+    <h1 class="stage-title" id="app-title"><span class="sr-only">{app.name}</span><span class="lockup" aria-hidden="true" set:html={nameHtml} /></h1>
+    <i class="stage-name-contact" aria-hidden="true"></i>
+
+    <i class="stage-contact" aria-hidden="true"></i>
+    <div class="rig is-mirror" aria-hidden="true"><div class="rig-world">
+      {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}`} decorative />)}
+    </div></div>
+    <div class="rig"><div class="rig-world">
+      {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}`} depth loading={slot === 1 ? 'first' : undefined} />)}
+    </div></div>
+
+    <div class="stage-copy"><div class="stage-meta">
+      <p class="meta-tag">{app.tagline}</p>
+      <div class="meta-cta" set:html={storeBadgesHtml(app)} />
+      {isLlama && <div class="meta-rating" set:html={ratingHtml()} />}
+    </div></div>
   </section>
 
-  <section class="wrap band app-about" aria-label={`About ${app.name}`}>
-    <p class="lead">{app.description}</p>
-    <p class="link-row">
-      <a class="text-link" href={`/support/?app=${app.slug}`} aria-label={`Get help with ${app.name}`}>Get help</a>
-      {app.privacy && <a class="text-link" href={app.privacy}>Privacy policy</a>}
-      {app.terms && <a class="text-link" href={app.terms}>Terms of service</a>}
-    </p>
-    {isLlama && <p class="app-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
+  <section class="wrap app-about" aria-label={`About ${app.name}`}>
+    <div class="app-words">
+      <p class="app-lead">{app.description}</p>
+      {isLlama && <p class="app-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
+    </div>
+    <ul class="app-links">
+      <li><a class="text-link" href={`/support/?app=${app.slug}`} aria-label={`Get help with ${app.name}`}>Get help</a></li>
+      {app.privacy && <li><a class="text-link" href={app.privacy}>Privacy policy</a></li>}
+      {app.terms && <li><a class="text-link" href={app.terms}>Terms of service</a></li>}
+    </ul>
   </section>
 
   <div class="reveals">
-    <section class="show" style={`--rgb:${stage.rgb.join(',')};--count:${posters.length}`} aria-label="Screenshots" data-reveal data-show>
+    {gallery && <section class:list={['show', 'phones' in gallery ? 'is-phones' : 'is-posters']} style={`--rgb:${rgb};--count:${pictures}`} aria-label="Screenshots" data-reveal data-show>
       <div class="wrap show-top">
         <div class="arrow-keys" data-show-keys hidden>
           <button type="button" aria-label="Previous screenshots"><Fragment set:html={ARROW_LEFT} /></button>
           <button type="button" aria-label="More screenshots"><Fragment set:html={ARROW_RIGHT} /></button>
         </div>
       </div>
-      <ul class="show-row" data-show-row>
-        {posters.map((poster, index) => (
-          <li style={`--k:${index}`}><div class="show-stand">
-            <img src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" />
-            <img class="show-mirror" src={poster.src} width={poster.width} height={poster.height} alt="" loading="lazy" />
-          </div></li>
-        ))}
+      <ul class="show-row" data-show-row data-rise>
+        {'phones' in gallery
+          ? gallery.phones.map((screen, index) => (
+            <li style={`--k:${index}`}><div class="show-stand">
+              <p class="show-label" aria-hidden="true">{screen.label}</p>
+              <div class="show-phone"><Phone app={app} screen={screen} loading="lazy" /></div>
+              <div class="show-phone show-mirror" aria-hidden="true"><Phone app={app} screen={screen} decorative loading="lazy" /></div>
+            </div></li>
+          ))
+          : gallery.posters.map((poster, index) => (
+            <li style={`--k:${index}`}><div class="show-stand">
+              <img srcset={posterSet(poster.src)} sizes="(max-width: 760px) 260px, 23vw" src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" />
+              <img class="show-mirror" srcset={posterSet(poster.src)} sizes="(max-width: 760px) 260px, 23vw" src={poster.src} width={poster.width} height={poster.height} alt="" loading="lazy" />
+            </div></li>
+          ))}
       </ul>
-    </section>
+    </section>}
 
     <a class="next" href={`/apps/${next.slug}/`} style={`--rgb:${nextRgb};--name-rgb:${nextRgb};--name-w:${lockupWidth(shapeOf(next.slug))};--name-h:${shapeOf(next.slug).height}`} aria-label={`Next app: ${next.name}. ${next.tagline}`} data-reveal>
       <span class="wrap next-stand">
@@ -85,9 +101,7 @@ const nextPoster = appPosters(next.slug)[0];
           <span class="next-tag">{next.tagline}<Fragment set:html={ARROW_RIGHT} /></span>
           <span class="next-name"><span class="lockup" set:html={lockupHtml(next.slug, next.icon)} /></span>
         </span>
-        <span class="next-picture">
-          {onAndroid(next) ? <Phone app={next} screen={nextStage.screens[1]} decorative /> : <img src={nextPoster.src} width={nextPoster.width} height={nextPoster.height} alt="" loading="lazy" />}
-        </span>
+        <span class="next-picture"><Phone app={next} screen={nextStage.screens[1]} decorative loading="lazy" /></span>
       </span>
       <i class="next-floor" data-floor></i>
     </a>

@@ -8,6 +8,8 @@
 .standing-up { clip-path: inset(-.2em -.2em -.02em -.2em); }
 .standing-re { overflow: hidden; }
 .standing b { display: block; padding-top: .082em; font-weight: inherit; }
+/* (a visitor's own, larger line height moves the word down in its box: it is brought back to the line by as much) */
+.standing b { position: relative; top: calc((.668em - 1lh) / 2); }
 /* The reflection is short and faint: about 45% of the letters' height, gone by its lower edge.
    --line is the thickness of the line the word stands on. */
 .standing-re { position: absolute; left: 0; top: calc(100% + var(--line, 1px)); height: .3em; opacity: .2; pointer-events: none; transition: opacity .2s ease;

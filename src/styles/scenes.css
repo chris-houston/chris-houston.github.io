@@ -14,26 +14,28 @@
 .scene-tag { font-size: max(22px, calc(var(--u) * 28)); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
 .scene-get { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 22); }
 .scene-get .btn { --btn-h: max(44px, calc(var(--u) * 48)); --btn-pad: calc(var(--u) * 18); --btn-radius: calc(var(--u) * 10); --btn-text: max(15px, calc(var(--u) * 15.5)); }
-.home-sections .scene-name { order: 9; margin-top: auto; font-size: calc(var(--s) * min(125, 60000 / var(--name-w))); line-height: 1; }
+.home-sections .scene-name { order: 9; margin-top: auto; font-size: calc(var(--s) * min(125, var(--name-most, 60000) / var(--name-w))); line-height: 1; }
+.scene:has(.poster) { --name-most: 54000; }   /* (the posters take more of the floor) */
 
 /* the pictures: the centre one in front, and one at each side a step behind it in its shadow */
-.scene-pictures { --side: 197; position: relative; flex: none; display: block; width: calc(var(--s) * 610); height: 100%; -webkit-tap-highlight-color: transparent; }
+.scene-pictures { --side: 231; position: relative; flex: none; display: block; width: calc(var(--s) * 648); height: 100%; -webkit-tap-highlight-color: transparent; }
 .scene-pictures > * { transition: transform .6s var(--ease-out); }
 .scene-pictures > .at-1 { z-index: 2; }
 .scene-pictures > .at-0 { transform: translateX(calc(var(--s) * var(--side) * -1)); }
 .scene-pictures > .at-2 { transform: translateX(calc(var(--s) * var(--side))); }
-.poster { --w: calc(var(--s) * 216); position: absolute; left: 50%; bottom: 0; width: var(--w); margin-left: calc(var(--w) / -2); border-radius: calc(var(--w) * .1); overflow: hidden; box-shadow: 0 0 calc(var(--s) * 50) rgba(0, 0, 0, .45); }
-.poster.at-1 { --w: calc(var(--s) * 270); }
+.poster { --w: calc(var(--s) * 186); position: absolute; left: 50%; bottom: 0; width: var(--w); margin-left: calc(var(--w) / -2); border-radius: calc(var(--w) * .1); overflow: hidden; box-shadow: 0 0 calc(var(--s) * 50) rgba(0, 0, 0, .45); }
+.poster.at-1 { --w: calc(var(--s) * 252); }
 .poster img { width: 100%; }
 .poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
-.poster:not(.at-1)::after { background: rgba(0, 0, 0, .22); }
-.scene-pictures.is-phones { --side: 200; }
+.poster:not(.at-1)::after { background: rgba(0, 0, 0, .1); }
+.scene-pictures.is-phones { --side: 200; width: calc(var(--s) * 616); }
 .scene-pictures .phone { --w: calc(var(--s) * 216); pointer-events: none; }
 .scene-pictures .phone.at-1 { --w: calc(var(--s) * 267); }
 .scene-pictures .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), 0 0 calc(var(--s) * 50) rgba(0, 0, 0, .45); }
 .scene-pictures .phone:not(.at-1) .phone-dim { opacity: .2; }
 /* under a pointer the sides step out a little */
-@media (hover: hover) { .scene:has(a.scene-pictures:hover) .scene-pictures { --side: 212; } }
+@media (hover: hover) { .scene:has(a.scene-pictures:hover) .scene-pictures { --side: 239; }
+  .scene:has(a.scene-pictures:hover) .scene-pictures.is-phones { --side: 212; } }
 
 /* the floor: its line, the light on it, and what stands on it upside down */
 .scene-floor { position: relative; height: var(--under); overflow: hidden; border-top: 1px solid rgba(var(--rgb), .8); background: radial-gradient(60% 100% at var(--light) 0, rgba(var(--rgb), .5), rgba(var(--rgb), .1) 60%, transparent), var(--c-bg-floor);
@@ -61,18 +63,28 @@
 
 /* ---------- a phone: one column. The name as wide as the column, the line, the stores, then the pictures on the floor ---------- */
 @media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
-  .scene, .scene.is-flipped { --s: min(.72px, calc((100vw - 40px) / 485)); --under: 88px; --light: 50%; padding-top: 44px; }
+  .scene, .scene.is-flipped { --s: min(.72px, calc((100vw - 24px) / 590)); --under: 88px; --light: 50%; padding-top: 44px; }
   .scene-above, .is-flipped .scene-above { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 28px; width: calc(100% - var(--page-edge) * 2); height: auto; }
   .scene-copy { width: auto; height: auto; }
   .scene-tag { margin-top: 20px; font-size: 25px; }
   .scene-get { gap: 8px; margin-top: 16px; }
   .home-sections .scene-name { order: 0; margin-top: 0; font-size: min(calc((100vw - var(--page-edge) * 2) * 100 / var(--name-w)), calc(11200px / var(--name-h))); }
-  .scene-pictures { width: 100%; height: calc(var(--s) * 584); }
+  .scene-pictures { --side: 198; width: 100%; height: calc(var(--s) * 566); }
+  .scene:has(.poster) .scene-pictures { height: calc(var(--s) * 500); }
+  .scene-pictures.is-phones { --side: 184; width: 100%; }
+  .poster { --w: calc(var(--s) * 150); }
+  .poster.at-1 { --w: calc(var(--s) * 230); }
   .scene-floor .scene-above { position: absolute; left: var(--page-edge); top: 0; }
   .scene-floor .scene-copy { display: none; }
   /* (here the name stands over the words, far above the floor: it comes with them) */
   .is-live .scene.is-shown :is(.lockup-icon, .flat-name) { transform: none; transition: transform .75s var(--ease-out) .1s; }
   .is-live .scene.is-shown .flat-name { transition-delay: .18s; }
+}
+@media (max-width: 350px) { .scene-get .store-badge { padding: 0 9px 0 8px; } }   /* (the two stores stay on one row) */
+/* a phone on its side: a whole app fits between the header and the foot of the screen */
+@media (min-width: 541px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .scene { --s: min(calc((100vw - var(--page-edge) * 2) / 1248), calc((100vh - var(--header-h) - 14px) / 600)); padding-top: 14px; }
+  .scene-above { width: calc(100% - var(--page-edge) * 2); }
 }
 /* a small phone on its side: type and buttons as small as they may be, so the copy still ends above the name */
 @media (min-width: 541px) and (max-width: 760px) and (orientation: landscape) {

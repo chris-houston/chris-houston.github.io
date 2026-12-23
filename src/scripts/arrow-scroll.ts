@@ -9,8 +9,12 @@ export function arrowScroll(row: HTMLElement, keys: HTMLElement, changed?: (befo
   const update = () => {
     const room = row.scrollWidth - row.clientWidth, more = room > 4;
     keys.hidden = !more;
+    const focused = document.activeElement;
     back.disabled = row.scrollLeft <= 4;
     forward.disabled = row.scrollLeft >= room - 4;
+    // (the keyboard stays on the arrows when the one it is on has nothing more to show)
+    if (more && focused === back && back.disabled) forward.focus({ preventScroll: true });
+    if (more && focused === forward && forward.disabled) back.focus({ preventScroll: true });
     changed?.(more && row.scrollLeft > 4, more && row.scrollLeft < room - 4);
   };
   const step = (direction: number) => {

@@ -10,6 +10,7 @@
  */
 import { apps } from '../../data/apps';
 import { appStage, drawsStatus, stageSides, type Rgb } from '../../data/app-stage';
+import { SCREEN_SIZES, screenSet } from '../../lib/pictures';
 import { metaHtml, onAndroid, shotHtml } from '../../lib/stage-markup';
 import { NARROW, STACKED } from './modes';
 import { StageName, type Slot } from './name';
@@ -27,10 +28,10 @@ const fixed2 = (v: number): string => v.toFixed(2);
 const smooth = (v: number): number => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
 /**
  * How the phones are composed for an app that has fewer than three. One phone alone stands this much larger, in the
- * middle of the room between the name and the page's right edge; two stand in the middle of that room as a pair.
+ * middle of the room between the name and the page's right edge; two keep the places they have among three.
  * In rig units: half the width of the fan of three and of the centre phone, as they are seen at rest.
  */
-const SOLO_SCALE = 1.12, FAN_HALF = 330, CENTRE_HALF = 134;
+const SOLO_SCALE = 1.12, FAN_HALF = 330, FAN_HALF_STACKED = 296, CENTRE_HALF = 134;
 /** The air kept between the name and the nearest phone, and between the copy and the name under it (stage units). */
 const NAME_AIR = 65, COPY_AIR = 28;
 /** Stacked, how tall a name may stand: its block (278 name units, see --name-block in stage.css) less a little air over it. */
@@ -51,14 +52,14 @@ function initStage(): void {
   const $ = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = stage) => root.querySelector<T>(selector);
   const $$ = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = stage) => Array.from(root.querySelectorAll<T>(selector));
 
-  const rig = $('[data-rig]'), copy = $('[data-copy]'), title = $('[data-title]'), titleMirror = $('[data-title-mirror]'), titleText = $('[data-title-text]');
+  const rig = $('[data-rig]'), copy = $('[data-copy]'), title = $('[data-title]'), titleMirror = $('[data-title-mirror]'), titleText = $('[data-title-text]'), said = $('[data-said]');
   const shelf = $('[data-shelf]'), keys = $('[data-keys]'), rigLink = $<HTMLAnchorElement>('[data-rig-link]');
   const spot = $('.dock-spot'), tip = $('.dock-tip'), lightsEl = $('.stage-lights'), poolsEl = $('.stage-pools'), washesEl = $('.stage-washes'), contact = $('.stage-contact');
   const namePool = $('.stage-name-pool'), nameContact = $('.stage-name-contact'), nameWave = $('.stage-name-wave'), nameFlash = $('.stage-name-flash');
   const world = rig && $('.rig-world', rig);
   const phoneEls = [0, 1, 2].map(j => rig && $(`[data-phone="${j}"]`, rig));
   const icons = shelf ? $$<HTMLAnchorElement>('.dock-icon', shelf) : [];
-  if (!rig || !world || !copy || !title || !titleMirror || !titleText || !shelf || !keys || !rigLink || !spot || !tip || !lightsEl || !poolsEl || !washesEl || !contact || !namePool || !nameContact || !nameWave || !nameFlash) return;
+  if (!rig || !world || !copy || !title || !titleMirror || !titleText || !said || !shelf || !keys || !rigLink || !spot || !tip || !lightsEl || !poolsEl || !washesEl || !contact || !namePool || !nameContact || !nameWave || !nameFlash) return;
   if (phoneEls.some(el => !el) || icons.length !== COUNT) return;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -119,6 +120,7 @@ function initStage(): void {
   let current = 0;        // the app that is chosen (shelf, links)
   let scene = 0;          // the app the stage is lit and laid out for: it follows when the chosen app's icon lands
   let leaving = false;    // the copy has gone, ahead of that landing
+  let dark = false;       // the screens are off, or going off, for the app on its way: they stay off until it is on them
   let direction = 1;      // the way through the apps the last choice went
   let shown = 0;          // the app whose screens are on the phones right now
   let wokeAt = 0;         // when the screens last came back on with a new app
@@ -143,6 +145,7 @@ function initStage(): void {
   let scrolled = 0, heroVisible = true;
   let rowScrolls = false;                   // the dock that is touched, when its row does not fit the screen and scrolls sideways
   const rowSlide = springs.add(0, 46, 1);   // the row sliding to its place at load, in icon pitches
+  const drag = springs.add(0, 210, 0.9);    // how far a finger has pulled the stage sideways (px); let go, it springs back
   // where the phones stand along the floor (px from the fan's own place), and how far a phone alone has stepped up to its larger size
   const shift = springs.add(0, 92, 0.9), solo = springs.add(0, 100, 0.86);
 
@@ -172,7 +175,7 @@ function initStage(): void {
     if (stacked) return { width: column / nameUnit, height: STACKED_BLOCK, stacked: true };
     const entry = appStage[app.slug], sides = entry ? stageSides(entry) : 'both', air = NAME_AIR * unit;
     // beside three phones the name ends short of the left one; beside fewer it shares the column with them, air either side of them
-    const width = sides === 'both' ? fanX - FAN_HALF * rigUnit - air - gutter : column - groupWidth(sides) - air * 2;
+    const width = sides === 'both' ? fanX - FAN_HALF * rigUnit - air - gutter : column - groupWidth(sides) - air * (sides === 'none' ? 2 : 1);
     const copyBottom = copyTop + (copyHeights.get(app.slug) ?? 134 * unit);
     return { width: width / nameUnit, height: (floorY - copyBottom - COPY_AIR * unit) / nameUnit, stacked: false };
   }
@@ -189,22 +192,22 @@ function initStage(): void {
   const name = new StageName(apps, [title, titleMirror], nameFit, { pool: namePool, contact: nameContact, wave: nameWave, flash: nameFlash },
     () => ({ left: gutter, floor: nameFloor, unit: nameUnit }), dockSlot);
   /**
-   * Puts the phones where the app on stage wants them: three stand on the fan's own place; one alone stands in the middle
-   * of the room between the name's right edge and the page's, a size up; two stand in the middle of that room as a pair.
+   * Puts the phones where the app on stage wants them: three stand on the fan's own place, two keep the places they have
+   * among three (the page's right edge is always kept); one alone stands in the middle of the room beside the name, a size up.
    * They walk there along the floor (`cut`: they are there at once). Stacked, they stay in the middle of the screen.
    */
   function compose(cut = false): void {
     const sides = sidesOf(scene);
     // the middle of the phones that are standing, measured from the centre one
-    const mid = sides === 'right' ? (FAN_HALF - CENTRE_HALF) / 2 * rigUnit : sides === 'left' ? (CENTRE_HALF - FAN_HALF) / 2 * rigUnit : 0;
+    const mid = (sides === 'right' ? 1 : sides === 'left' ? -1 : 0) * (FAN_HALF_STACKED - CENTRE_HALF) / 2 * rigUnit;
     let x = 0, alone = 0;
     if (stacked) x = -mid;
-    else if (sides !== 'both') {
-      x = (gutter + nameFit.width(apps[scene].slug) * nameUnit + stageWidth - gutter) / 2 - mid - fanX;
-      alone = sides === 'none' ? 1 : 0;
+    else if (sides === 'none') {
+      alone = 1;
+      x = (gutter + nameFit.width(apps[scene].slug) * nameUnit + stageWidth - gutter) / 2 - fanX;
+      // (on its side in a small window it stops short of the copy's column)
+      if (compact) x = Math.max(x, gutter + copy!.offsetWidth + NAME_AIR * unit + groupWidth(sides) / 2 - fanX);
     }
-    // on its side in a small window two phones keep the places they have among three, and one alone stops short of the copy's column
-    if (compact && !stacked && sides !== 'both') x = sides === 'none' ? Math.max(x, gutter + copy!.offsetWidth + NAME_AIR * unit + groupWidth(sides) / 2 - mid - fanX) : 0;
     shift.target = x; solo.target = alone;
     if (cut) { shift.snap(); solo.snap(); }
     // the link over the phones goes where they go
@@ -265,12 +268,12 @@ function initStage(): void {
     for (const screen of appStage[apps[i].slug]?.screens ?? []) {
       if (!screen) continue;
       const image = new Image();
-      image.src = screen.src;
+      image.sizes = SCREEN_SIZES; image.srcset = screenSet(screen.src); image.src = screen.src;
       image.decode?.().catch(() => { /* a missing picture only leaves that screen blank */ });
     }
   }
-  /** The apps a visitor is most likely to reach next; everything once they touch the shelf. */
-  const preloadNeighbours = (reach = 2) => { for (let d = 1; d <= reach; d++) { preload(current + d); preload(current - d); } };
+  /** The apps a visitor is most likely to reach next (none where they have asked to save data); everything once they touch the shelf. */
+  const preloadNeighbours = () => { if (!navigator.connection?.saveData) { preload(current + 1); preload(current - 1); } };
   const preloadAll = () => { for (let i = 0; i < COUNT; i++) preload(i); };
 
   /* ---------- light ---------- */
@@ -399,6 +402,7 @@ function initStage(): void {
     // Daily Llama's rating and notice are the hero's last lines: it is taller by them while that app is on stage (stage.css)
     stage!.classList.toggle('has-fine', apps[scene].slug === 'daily-llama');
     swapMeta(scene);
+    said!.textContent = `${apps[scene].name}. ${apps[scene].tagline}`;
     compose(reducedMotion);
     setLight(rgbOf(scene));
     swingLight(direction);
@@ -413,7 +417,8 @@ function initStage(): void {
       if (eta <= 0) setScene();
       else if (eta < COPY_OUT && !leaving) { leaving = true; dropMeta(); }
     }
-    const swapping = shown !== current && eta < (stacked ? DARK_STACKED : DARK), awake = !intro || introStep >= 4;
+    dark = shown !== current && (dark || eta < (stacked ? DARK_STACKED : DARK));
+    const swapping = dark, awake = !intro || introStep >= 4;
     phones.forEach((phone, j) => {
       // a side phone the app has no screen for steps back behind the centre one, and is put away once it is there
       const out = fanOpen && phone.wanted ? 1 : 0;
@@ -431,7 +436,7 @@ function initStage(): void {
     name.step(dt);
     if (swapping && eta <= 0 && phones[1].lit.value < 0.03) {
       // dark: the new screens go in as splashes, and launch once their pictures are decoded
-      shown = current; setScreens(current); armLaunch(current); wokeAt = frameNow;
+      shown = current; dark = false; setScreens(current); armLaunch(current); wokeAt = frameNow;
     }
     if (armed) {
       if (!gateOpenAt && shown === current && decoded && !launchHold && phones[1].lit.value > 0.6) gateOpenAt = frameNow;
@@ -447,18 +452,26 @@ function initStage(): void {
     }
   }
 
-  let lastCopyOpacity = '', lastRigShift = '';
+  let lastCopyOpacity = '', lastRigShift = '', lastNameAt = '';
   function render(): void {
     const u = unit, ru = rigUnit;
     // a phone alone comes forward along the eye's own line (the rig's vanishing point is on the floor under it), so it grows standing on the floor
     const forward = (2600 - 40) * (1 - 1 / (1 + (SOLO_SCALE - 1) * clamp(solo.value, 0, 1.2)));
-    const along = fixed2(shift.value);
+    // a finger pulling the stage: the phones go some of the way with it, the name a little further, and the screens dim
+    const pulled = clamp(Math.abs(drag.value) / Math.max(1, stageWidth), 0, 1);
+    const along = fixed2(shift.value + drag.value * 0.35);
+    const nameAt = Math.abs(drag.value) < 0.05 ? '' : `translate3d(${fixed2(drag.value * 0.5)}px,0,0)`;
+    if (nameAt !== lastNameAt) {
+      lastNameAt = nameAt;
+      title!.style.transform = nameAt; titleMirror!.style.transform = nameAt && `${nameAt} scaleY(-1)`;
+      copy!.style.transform = nameAt; copy!.style.opacity = nameAt ? (1 - Math.min(1, pulled * 2.4) * 0.6).toFixed(3) : lastCopyOpacity;
+    }
     if (along !== lastRigShift) {
       lastRigShift = along;
       rig!.style.transform = `translate3d(${along}px,0,0)`; mirror.style.transform = `translate3d(${along}px,0,0) scaleY(-1)`;
     }
-    const spread = 244 * ru, away = reducedMotion || compact ? 0 : scrolled;
-    const dark = 1 - clamp(beam.value, 0, 1);
+    const spread = (stacked ? 206 : 244) * ru, away = reducedMotion || compact ? 0 : scrolled;
+    const unlit = 1 - clamp(beam.value, 0, 1);
     phones.forEach(phone => {
       const c = wrap(phone.place.value), a = Math.abs(c), s = c < 0 ? -1 : 1, a1 = Math.min(a, 1), behind = Math.max(0, a - 1) * 2;
       const fan = phone.fan.value, fanC = clamp(fan, 0, 1);
@@ -473,7 +486,7 @@ function initStage(): void {
       const ty = -6 * ru * h + (1 - phone.rise.value) * 572 * ru;
       const transform = `translate3d(${fixed2(tx)}px,${fixed2(ty)}px,${fixed2(tz)}px) rotateY(${fixed2(rotateY * fan)}deg)`;
       phone.el.style.transform = transform; phone.mirrored.style.transform = transform;
-      const dimValue = clamp(lerp(a1 * 0.96, dim, fanC) + dark * 0.85 * (1 - a1), 0, 1).toFixed(3);
+      const dimValue = clamp(lerp(a1 * 0.96, dim, fanC) + unlit * 0.85 * (1 - a1) + Math.min(0.4, pulled * 1.1) * (1 - dim), 0, 1).toFixed(3);
       if (phone.dimValue !== dimValue) { phone.dimValue = dimValue; phone.dim.style.opacity = dimValue; phone.mirrorDim.style.opacity = dimValue; }
       // the screen: off, then a splash (dark glass, the icon), then the app opening out of the icon
       const power = clamp(phone.lit.value, 0, 1), open = clamp(phone.launch.value, 0, 1);
@@ -731,22 +744,44 @@ function initStage(): void {
   shelf.addEventListener('touchstart', preloadAll, { passive: true, once: true });
   shelf.addEventListener('scroll', fadeShelf, { passive: true });
 
-  // On a touch screen the stage is swiped sideways to the next app or the one before, anywhere but on the dock, which
-  // scrolls. It takes sideways movement only (touch-action in stage.css): once the page starts to scroll the browser
-  // cancels the pointer and nothing is chosen. A swipe is one quick, mostly level stroke; anything else is still a tap.
-  let swipe: { id: number; x: number; y: number; at: number } | null = null, swipedAt = 0;
-  stage.addEventListener('pointerdown', event => { swipe = event.pointerType === 'touch' && event.isPrimary && compact && !(event.target as Element).closest('.dock') ? { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp } : null; });
-  stage.addEventListener('pointercancel', () => { swipe = null; });
+  // On a touch screen the stage is pulled sideways to the next app or the one before, anywhere but on the dock, which
+  // scrolls. It follows the finger once the stroke is clearly a level one, and changes the app when it is let go past a
+  // quarter of the screen or with a flick; short of that it springs back. It takes sideways movement only (touch-action
+  // in stage.css): once the page starts to scroll the browser cancels the pointer and nothing is chosen.
+  const PULL_FROM = 10, PULL_FAR = 0.25, FLICK = 0.45, FLICK_LEAST = 24;   // px, share of the width, px a millisecond, px
+  let swipe: { id: number; x: number; y: number; pulling: boolean; lastX: number; lastAt: number; speed: number } | null = null, swipedAt = 0;
+  const letGo = () => { swipe = null; drag.target = 0; wake(); };
+  stage.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch' || !event.isPrimary || !compact || (event.target as Element).closest('.dock')) return;
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, pulling: false, lastX: event.clientX, lastAt: event.timeStamp, speed: 0 };
+  });
+  stage.addEventListener('pointermove', event => {
+    if (!swipe || swipe.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+    if (!swipe.pulling) {
+      if (Math.abs(dx) < PULL_FROM || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      swipe.pulling = true;
+      stage.setPointerCapture?.(event.pointerId);
+    }
+    const passed = Math.max(1, event.timeStamp - swipe.lastAt);
+    swipe.speed = lerp(swipe.speed, (event.clientX - swipe.lastX) / passed, 0.5);
+    swipe.lastX = event.clientX; swipe.lastAt = event.timeStamp;
+    if (reducedMotion) return;
+    drag.set(dx - Math.sign(dx) * PULL_FROM);
+    wake();
+  });
+  stage.addEventListener('pointercancel', () => { if (swipe) letGo(); });
   stage.addEventListener('pointerup', event => {
     const from = swipe;
-    swipe = null;
     if (!from || from.id !== event.pointerId) return;
-    const dx = event.clientX - from.x, dy = event.clientY - from.y;
-    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.8 || event.timeStamp - from.at > 700) return;
+    letGo();
+    if (!from.pulling) return;
     swipedAt = event.timeStamp;
-    select(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    const dx = event.clientX - from.x, speed = event.timeStamp - from.lastAt > 90 ? 0 : from.speed;
+    const flicked = Math.abs(dx) > FLICK_LEAST && Math.abs(speed) > FLICK && Math.sign(speed) === Math.sign(dx);
+    if (Math.abs(dx) > stageWidth * PULL_FAR || flicked) select(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   });
-  // (the stroke that changed the app is not also a tap on what is under it)
+  // (a stroke that pulled the stage is not also a tap on what is under it)
   stage.addEventListener('click', event => { if (event.timeStamp - swipedAt < 500) { event.preventDefault(); event.stopPropagation(); } }, true);
 
   stage.addEventListener('pointermove', event => {
@@ -822,7 +857,7 @@ function initStage(): void {
   stage.dataset.ready = 'true';
 
   const idle = (task: () => void, timeout: number) => ('requestIdleCallback' in window ? window.requestIdleCallback(task, { timeout }) : setTimeout(task, Math.min(timeout, 400)));
-  idle(() => preloadNeighbours(navigator.connection?.saveData ? 1 : 2), 1500);
+  idle(preloadNeighbours, 1500);
 }
 
 initStage();
