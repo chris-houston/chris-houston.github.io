@@ -1,0 +1,100 @@
+/* The top of /apps/ and its shelves. The page's title and the filter by platform stand on one floor line, the filter a
+   little above it, both with a reflection; the shelves follow straight below, with icons larger than on the other pages.
+   The one light on the page is the colour of the app under the pointer, the keyboard or a finger, on the line below its icon.
+   One em of the title is 100 design pixels of the lettering (lib/flat-name.ts), so its font size is the height of its caps. */
+.apps-top { --cap: calc(var(--u) * 122); --lift: calc(var(--u) * 14); --glide: cubic-bezier(.22, .8, .24, 1); --name-rgb: 244, 241, 236; position: relative; isolation: isolate; padding-top: calc(var(--header-h) + var(--u) * 64); }
+.apps-stand, .apps-under { display: flex; justify-content: space-between; }
+.apps-stand { align-items: flex-end; }
+.apps-title { margin: 0; font-size: var(--cap); line-height: 1; }
+/* the floor: across the whole window */
+.apps-under { height: calc(var(--u) * 96); align-items: flex-start; pointer-events: none; }
+.apps-under::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 0; width: 100vw; height: 100%; margin-left: -50vw; border-top: 1px solid rgba(255, 255, 255, .14); background: linear-gradient(#171614, var(--c-bg) 88%); }
+.apps-under .apps-title { height: calc(var(--u) * 88); overflow: hidden; opacity: .3; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.apps-under .flat-name { transform: scaleY(-1); }
+
+/* the filter: All / iPhone / Android, a light plate that slides to the one chosen (--at) */
+.apps-filter { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); flex: none; width: max(308px, calc(var(--u) * 308)); height: max(46px, calc(var(--u) * 46)); margin-bottom: var(--lift); border-radius: 12px; background: #1b1a18; font-size: max(16px, calc(var(--u) * 16)); line-height: 1; font-weight: 600; letter-spacing: -.01em; }
+.apps-filter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 33.333%; border-radius: inherit; background: var(--c-ink-display); transform: translateX(calc(var(--at, 0) * 100%)); transition: transform .38s var(--glide); }
+.apps-filter button { position: relative; padding: 0; border: 0; border-radius: inherit; background: none; color: #b9b5ae; font: inherit; letter-spacing: inherit; cursor: pointer; transition: color .2s ease; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) { .apps-filter button:hover { color: var(--c-ink); } }
+.apps-filter button[aria-pressed="true"] { color: var(--c-bg); }
+.apps-filter button:focus-visible { outline-offset: 2px; z-index: 1; }
+/* its reflection starts as far below the line as the filter is above it */
+.apps-filter.is-mirror { margin: var(--lift) 0 0; transform: scaleY(-1); opacity: .34; -webkit-mask-image: linear-gradient(0deg, #000, transparent 80%); mask-image: linear-gradient(0deg, #000, transparent 80%); }
+
+/* ---------- the shelves ---------- */
+.apps-body { padding-top: calc(var(--u) * 16); padding-bottom: calc(var(--u) * 14); }
+.app-shelf.is-large { --icon: calc(var(--u) * 148); --dip: calc(var(--icon) * .23); --count: 6; margin-bottom: calc(var(--u) * 64); }
+.app-shelf.is-large + .app-shelf.is-large { --icon: calc(var(--u) * 120); --count: 7; margin-bottom: var(--space-section); }
+.is-large .app-shelf-title { margin-bottom: calc(var(--u) * 30); line-height: .7; }
+/* (the columns are as wide as an icon, so that the first and the last stand at the page's two edges) */
+.is-large .app-shelf-row { position: relative; grid-template-columns: repeat(var(--count), var(--icon)); justify-content: space-between; clip-path: none; }
+.is-large .app-shelf-row li::before { display: none; }
+.is-large .app-shelf-row::before { content: ""; position: absolute; left: 0; right: 0; top: var(--icon); height: 1px; background: rgba(255, 255, 255, .12); pointer-events: none; }
+.is-large .shelf-item { padding: 0; -webkit-tap-highlight-color: transparent; }
+.is-large .shelf-item::after { display: none; }
+.is-large .shelf-item-art { transform-origin: 50% 100%; transition: transform .2s var(--ease-out); }
+.is-large .shelf-item:hover .shelf-item-art, .is-large .shelf-item:focus-visible .shelf-item-art { transform: none; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); }
+.is-large .shelf-item:active .shelf-item-art { transform: scale(.97); }
+.is-large .shelf-item .shelf-item-reflection { opacity: .34; }
+.is-large .shelf-item-name { position: relative; margin-top: calc(var(--dip) + var(--u) * 6); font-size: max(16px, calc(var(--u) * 17)); white-space: nowrap; }
+.is-large .shelf-item-tagline { position: relative; width: calc(100% + var(--u) * 26); font-size: max(14px, calc(var(--u) * 15)); line-height: 1.34; min-height: 0; text-wrap: balance; }
+.is-large + .is-large .shelf-item-name { font-size: max(15px, calc(var(--u) * 16)); }
+.is-large + .is-large .shelf-item-tagline { font-size: max(14px, calc(var(--u) * 14)); }
+/* (the last one ends inside the window) */
+@media (min-width: 1100px) { .is-large li:last-child .shelf-item-tagline { width: calc(100% + 16px); } }
+/* (the link is as wide as its icon and its text is wider: the keyboard's ring is around the icon) */
+.is-large .shelf-item:focus-visible { outline: none; }
+.is-large .shelf-item:focus-visible .shelf-item-art { outline: 2px solid var(--c-ink); outline-offset: var(--focus-gap); }
+@media (min-width: 1100px) { .is-large + .is-large .shelf-item-name { margin-top: calc(var(--dip) + var(--u) * 12); } }
+/* the app's light */
+.shelf-item-light { position: absolute; left: calc(var(--icon) * -.65); top: var(--icon); width: calc(var(--icon) * 2.3); height: calc(var(--icon) * .34); opacity: 0; pointer-events: none; transition: opacity .45s ease;
+  background: radial-gradient(50% 100% at 50% 0, rgb(var(--c)), rgba(var(--c), .72) 30%, rgba(var(--c), .22) 66%, rgba(var(--c), 0)); }
+.is-lit > .shelf-item-light { opacity: 1; transition-duration: .18s; }
+
+/* ---------- on load, once: the letters rise through the floor line, the filter fades in ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .apps-stand .flat-name { clip-path: inset(-4px -4px 0); }
+  .apps-title .flat-letter { animation: apps-rise .7s var(--glide) .08s backwards; }
+  .apps-title .flat-letter:nth-child(2) { animation-delay: .135s; }
+  .apps-title .flat-letter:nth-child(3) { animation-delay: .19s; }
+  .apps-title .flat-letter:nth-child(4) { animation-delay: .245s; }
+  .apps-filter { animation: apps-in .5s ease .45s backwards; }
+  @keyframes apps-rise { from { transform: translateY(104%); } }
+  @keyframes apps-in { from { opacity: 0; } }
+}
+
+/* ---------- narrower than 1100px: three columns ---------- */
+@media (max-width: 1099px) {
+  .apps-top { --cap: 104px; --lift: 14px; padding-top: calc(var(--header-h) + 72px); }
+  .app-shelf.is-large, .app-shelf.is-large + .app-shelf.is-large { --icon: min(21vw, 190px); --count: 3; }
+  .is-large .app-shelf-row { row-gap: 34px; }
+  .is-large .app-shelf-row::before { display: none; }
+  .is-large .shelf-item-name, .is-large + .is-large .shelf-item-name { font-size: 17px; }
+  .is-large .shelf-item-tagline, .is-large + .is-large .shelf-item-tagline { font-size: 15px; width: 100%; }
+}
+
+/* ---------- a phone: the filter is under the title, as wide as the column, and stands on the line alone ---------- */
+@media (max-width: 760px) {
+  .apps-top { --cap: 76px; --lift: 12px; padding-top: calc(var(--header-h) + 36px); }
+  .apps-stand { display: block; }
+  .apps-filter { width: auto; height: 44px; margin-top: 24px; }
+  .apps-under { display: grid; justify-content: stretch; height: 74px; }
+  .apps-under .apps-title { display: none; }
+  .apps-title .flat-letter { animation-name: apps-in; }
+  .apps-body { padding-top: 4px; }
+  .app-shelf.is-large { margin-bottom: 52px; }
+  .app-shelf.is-large, .app-shelf.is-large + .app-shelf.is-large { --icon: min(26vw, 150px); }
+  .is-large .app-shelf-title { margin-bottom: 24px; font-size: 32px; }
+  .is-large .app-shelf-row { row-gap: 28px; }
+  .is-large .shelf-item-name, .is-large + .is-large .shelf-item-name { font-size: 14px; line-height: 18px; white-space: normal; }
+  .is-large .shelf-item-tagline, .is-large + .is-large .shelf-item-tagline { width: calc(100% + 16px); margin-top: 3px; font-size: 13px; line-height: 17px; }
+}
+
+@media (max-width: 360px) {
+  .is-large .shelf-item-tagline, .is-large + .is-large .shelf-item-tagline { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apps-filter::before, .apps-filter button, .shelf-item-light, .is-large .shelf-item-art { transition: none; }
+}

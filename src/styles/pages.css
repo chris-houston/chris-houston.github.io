@@ -59,7 +59,7 @@
 .floor-title.is-mirror { position: absolute; left: 0; bottom: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .17; filter: blur(calc(var(--u) * 1.4)); pointer-events: none;
   -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--fade) * .38), transparent var(--fade)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--fade) * .38), transparent var(--fade)); }
 
-/* ---------- a page's title (Apps, Support, not found): one size, one floor. The caps start
+/* ---------- a page's title (Support, not found): one size, one floor. The caps start
    64 design pixels under the header and the reflection is as short as the room under the line. ---------- */
 .page-set { --floor: calc(var(--u) * 216); --lx: calc(var(--u) * 150); }
 .page-set .floor-title.is-mirror { --fade: calc(var(--u) * 50); }
@@ -129,15 +129,6 @@
 .gallery.has-before.has-after .gallery-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent); }
 .gallery-keys { position: absolute; right: 0; bottom: calc(100% + var(--u) * 20); }
 
-/* ---------- all apps: the filter is a segmented control under the title ---------- */
-.segmented { display: inline-flex; margin-bottom: var(--space-inner); border: 1px solid var(--c-line-strong); border-radius: var(--radius-md); background: var(--c-bg-raised); overflow: hidden; }
-.segmented button { height: 40px; min-width: 76px; padding: 0 18px; border: 0; border-left: 1px solid var(--c-line-strong); background: none; font-size: 15px; line-height: 1; font-weight: 500; color: var(--c-ink-grey); transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
-.segmented button:first-child { border-left: 0; }
-.segmented button:hover { color: var(--c-ink); }
-.segmented button[aria-pressed="true"] { background: var(--c-ink); color: var(--c-bg); font-weight: 600; }
-.segmented button:focus-visible { outline-offset: -4px; }
-.segmented button[aria-pressed="true"]:focus-visible { outline-color: var(--c-bg); }
-
 /* ---------- not found: the title, one line and the way back ---------- */
 .empty-body { padding-bottom: var(--space-section); }
 .empty-body p + p { margin-top: var(--space-inner); }
@@ -171,7 +162,6 @@
 /* ---------- between a phone and a desktop: the posters are larger;
    whatever is touched is at least 44px ---------- */
 @media (max-width: 1099px) {
-  .segmented button { height: 44px; }
   .arrow-keys button { width: 44px; height: 44px; }
   .arrow-keys button svg { width: 15px; height: 15px; }
   .link-row .text-link { padding: 11px 0; }
@@ -227,6 +217,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .segmented button, .arrow-keys button { transition: none; }
+  .arrow-keys button { transition: none; }
   .arrow-keys button:active { transform: none; }
 }

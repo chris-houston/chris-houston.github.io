@@ -23,12 +23,11 @@ const STATUS_SVG = '<svg viewBox="0 0 300 62" aria-hidden="true">' +
  * The inside of a phone screen: the app's screen, then the status bar and the home indicator the phone draws over it.
  * A screen that brings its own status bar (`own`) or has none (`none`) gets no drawn one.
  * Everything is in percentages, so it scales with the phone and needs no measuring. `decorative` empties the alt text
- * (reflections, repeated screens). `small` takes the screen's small copy where it has one (the line-up on /apps/).
+ * (reflections, repeated screens).
  */
-export function shotHtml(app: App, screen: StageScreen, decorative = false, small = false): string {
+export function shotHtml(app: App, screen: StageScreen, decorative = false): string {
   const alt = decorative ? '' : escapeHtml(`${app.name}: ${screen.label}`);
-  const [src, width, height] = small && screen.small ? [screen.small, 300, 654] : [screen.src, 600, 1308];
-  return `<img src="${src}" alt="${alt}" width="${width}" height="${height}" decoding="async" draggable="false">` +
+  return `<img src="${screen.src}" alt="${alt}" width="600" height="1308" decoding="async" draggable="false">` +
     (drawsStatus(screen.status) ? `<i class="shot-status is-${screen.status}">${STATUS_SVG}</i>` : '') +
     (screen.home ? `<i class="shot-home is-${screen.home}"></i>` : '');
 }

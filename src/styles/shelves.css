@@ -1,6 +1,6 @@
 /* The shelf: a name in condensed caps above a grid of app icons. Each icon stands on a line with a
    short reflection under it, then its name and tagline. One component and one layout on
-   the homepage, on /apps/ and under each app's page. The page it is on sets the design pixel
+   the homepage and under each app's page; on /apps/ it is larger (apps.css). The page it is on sets the design pixel
    (--u) and the two spacings (--space-section, --space-inner). */
 .app-shelf { --icon: calc(var(--u) * 104); --dip: calc(var(--icon) * .2); --pad: calc(var(--u) * 22); position: relative; margin-bottom: var(--space-section); }
 /* the shelf's name: one size wherever a shelf is */
@@ -10,7 +10,7 @@
 /* the line the icons stand on: one piece under each app, and the last piece runs on to the right
    edge of the column (the row is clipped there), so every row's line is the same length */
 .app-shelf-row li::before { content: ""; position: absolute; left: 0; right: 0; top: var(--icon); height: 1px; background: var(--c-line); pointer-events: none; }
-.app-shelf-row li:last-child::before, .app-shelf-row li.is-last::before { right: -200vw; }
+.app-shelf-row li:last-child::before { right: -200vw; }
 .shelf-item { position: relative; display: block; padding-right: var(--pad); border-radius: calc(var(--u) * 10); }
 .shelf-item-art { position: relative; display: block; width: var(--icon); height: var(--icon); border-radius: var(--radius-icon); overflow: hidden; z-index: 1;
   box-shadow: 0 0 0 .5px rgba(255, 255, 255, .2); transition: transform .5s var(--ease-out), box-shadow .4s ease; }
