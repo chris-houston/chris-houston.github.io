@@ -41,18 +41,19 @@ type Tile = typeof hero;
 /** A tile's place in the shape while that is in the air: a little smaller, and clear of the floor and of the header. */
 const aloft = (tile: Tile) => ({ x: 50 + (tile.x - 50) * ALOFT, y: 44 + (tile.y - 50) * ALOFT });
 
+/** (Its turn runs from -360 to 0, so that where it lands is no turn at all.) */
 function heroPose(ms: number): Pose {
   const half = hero.size / 2 * STANDING;
   if (ms < JUMP) {
     const crouch = LOW * smooth((ms - CROUCH) / 110);
-    return { x: 50, y: 100 - half * (1 - crouch) + 34 * Math.max(0, 1 - spring(ms)), turn: 0, width: STANDING * (1 + crouch * .6), height: STANDING * (1 - crouch) };
+    return { x: 50, y: 100 - half * (1 - crouch) + 34 * Math.max(0, 1 - spring(ms)), turn: -360, width: STANDING * (1 + crouch * .6), height: STANDING * (1 - crouch) };
   }
   // out of the crouch into a stretch, which goes as it flies
   const crouch = mix(LOW, -.12, smooth((ms - JUMP) / 110)) * (1 - smooth((ms - JUMP - 90) / 170));
   const share = clamp((ms - JUMP) / (TOP - JUMP)), top = aloft(hero), size = mix(STANDING, ALOFT, smooth(share / .85));
   return {
     x: mix(50, top.x, smooth(share)), y: mix(100 - half * (1 - LOW), top.y, 1 - (1 - share) ** 2.3),
-    turn: 360 * smooth(share / .94), width: size * (1 + crouch * .6), height: size * (1 - crouch)
+    turn: 360 * smooth(share / .94) - 360, width: size * (1 + crouch * .6), height: size * (1 - crouch)
   };
 }
 
@@ -73,7 +74,7 @@ function pose(tile: Tile, ms: number): Pose {
   // the blow presses the whole shape against the floor; it springs back, once clear of it, and is still
   const press = .07 * Math.exp(-since * .011) * Math.sin(since * .03) * (1 - smooth((since - 230) / 150)), wide = 1 + press * .55;
   const hop = since > 105 && since < 230 ? 1.4 * Math.sin(Math.PI * (since - 105) / 125) : 0;
-  return { x: 50 + (at.x - 50) * wide, y: 100 - (100 - at.y) * (1 - press) - hop, turn: 0, width: wide, height: 1 - press };
+  return { x: 50 + (at.x - 50) * wide, y: 100 - (100 - at.y) * (1 - press) - hop, turn: at.turn, width: wide, height: 1 - press };
 }
 
 /** Plays the arrival on every drawing of the icon at once. Calling what it returns puts everything in its place at once. */

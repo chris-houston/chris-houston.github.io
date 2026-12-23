@@ -1,0 +1,86 @@
+/* An app on a stage of its own (components/Scene.astro). One design pixel = var(--s): the page's own (--u), or less
+   where the window is narrower than the board, so that the copy and the pictures always stand side by side down to a
+   phone. Type and buttons keep to the page's pixel and stop shrinking before they are too small. */
+.scene { --s: min(var(--u), calc((100vw - var(--page-edge) * 2) / 1248)); --under: calc(var(--s) * 96); --light: 72%; position: relative; isolation: isolate; overflow: clip; padding-top: calc(var(--s) * 24); }
+.scene.is-flipped { --light: 28%; }
+/* the air behind it, in the app's colour, strongest behind the pictures and on the floor line */
+.scene-wash { position: absolute; inset: 0 0 var(--under); z-index: -1; background:
+  radial-gradient(70% 95% at var(--light) 100%, rgba(var(--rgb), .6), rgba(var(--rgb), .2) 55%, transparent 82%), linear-gradient(transparent, rgba(var(--rgb), .13) 45%, rgba(var(--rgb), .2)); }
+.scene-above { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; width: min(calc(var(--s) * 1248), calc(100% - var(--page-edge) * 2)); height: calc(var(--s) * 600); margin: 0 auto; }
+.is-flipped .scene-above { flex-direction: row-reverse; }
+
+/* the copy, as in the hero: the line and the stores at the top, the name on the floor */
+.scene-copy { flex: none; display: flex; flex-direction: column; width: calc(var(--s) * 600); height: calc(var(--s) * 500); }
+.scene-tag { font-size: max(22px, calc(var(--u) * 28)); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
+.scene-get { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 22); }
+.scene-get .btn { --btn-h: max(44px, calc(var(--u) * 48)); --btn-pad: calc(var(--u) * 18); --btn-radius: calc(var(--u) * 10); --btn-text: max(15px, calc(var(--u) * 15.5)); }
+.home-sections .scene-name { order: 9; margin-top: auto; font-size: calc(var(--s) * min(125, 60000 / var(--name-w))); line-height: 1; }
+
+/* the pictures: the centre one in front, and one at each side a step behind it in its shadow */
+.scene-pictures { --side: 197; position: relative; flex: none; display: block; width: calc(var(--s) * 610); height: 100%; -webkit-tap-highlight-color: transparent; }
+.scene-pictures > * { transition: transform .6s var(--ease-out); }
+.scene-pictures > .at-1 { z-index: 2; }
+.scene-pictures > .at-0 { transform: translateX(calc(var(--s) * var(--side) * -1)); }
+.scene-pictures > .at-2 { transform: translateX(calc(var(--s) * var(--side))); }
+.poster { --w: calc(var(--s) * 216); position: absolute; left: 50%; bottom: 0; width: var(--w); margin-left: calc(var(--w) / -2); border-radius: calc(var(--w) * .1); overflow: hidden; box-shadow: 0 0 calc(var(--s) * 50) rgba(0, 0, 0, .45); }
+.poster.at-1 { --w: calc(var(--s) * 270); }
+.poster img { width: 100%; }
+.poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.poster:not(.at-1)::after { background: rgba(0, 0, 0, .22); }
+.scene-pictures.is-phones { --side: 200; }
+.scene-pictures .phone { --w: calc(var(--s) * 216); pointer-events: none; }
+.scene-pictures .phone.at-1 { --w: calc(var(--s) * 267); }
+.scene-pictures .phone-body { box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35), 0 0 calc(var(--s) * 50) rgba(0, 0, 0, .45); }
+.scene-pictures .phone:not(.at-1) .phone-dim { opacity: .2; }
+/* under a pointer the sides step out a little */
+@media (hover: hover) { .scene:has(a.scene-pictures:hover) .scene-pictures { --side: 212; } }
+
+/* the floor: its line, the light on it, and what stands on it upside down */
+.scene-floor { position: relative; height: var(--under); overflow: hidden; border-top: 1px solid rgba(var(--rgb), .8); background: radial-gradient(60% 100% at var(--light) 0, rgba(var(--rgb), .5), rgba(var(--rgb), .1) 60%, transparent), var(--c-bg-floor);
+  -webkit-mask-image: linear-gradient(#000 20%, transparent); mask-image: linear-gradient(#000 20%, transparent); }
+.scene-floor .scene-above { transform: scaleY(-1); transform-origin: 50% 50%; opacity: .32; }
+
+/* ---------- it arrives once: the light comes up, the name and the pictures rise through the floor line ---------- */
+.is-live .scene-wash, .is-live .scene-floor { opacity: 0; transition: opacity .9s ease; }
+/* (each is cut off at its own feet; round letters reach a hair below the line) */
+.is-live .scene-pictures { clip-path: inset(-100vh -100vw 0); }
+.is-live .scene-name { clip-path: inset(-100vh -100vw -.025em); }
+.is-live .scene :is(.scene-tag, .scene-get) { opacity: 0; transform: translateY(calc(var(--u) * 18)); }
+.is-live .scene :is(.lockup-icon, .flat-name) { transform: translateY(125%); }
+.is-live .scene .scene-pictures > * { translate: 0 105%; }
+.is-live .scene.is-shown .scene-wash, .is-live .scene.is-shown .scene-floor { opacity: 1; }
+.is-live .scene.is-standing .scene-pictures > * { translate: 0 0; transition: translate .9s var(--ease-out) .16s, transform .6s var(--ease-out); }
+.is-live .scene.is-standing .scene-pictures > .at-1 { transition-delay: .06s, 0s; }
+.is-live .scene.is-standing :is(.lockup-icon, .flat-name) { transform: none; transition: transform .75s var(--ease-out) .1s; }
+.is-live .scene.is-standing .flat-name { transition-delay: .18s; }
+.is-live .scene.is-shown :is(.scene-tag, .scene-get) { opacity: 1; transform: none; transition: opacity .5s ease .22s, transform .7s var(--ease-out) .22s; }
+.is-live .scene.is-shown .scene-get { transition-delay: .3s; }
+
+/* narrower than a desktop the stores leave no room for the button: the name and the pictures are the way to the app's page */
+@media (max-width: 1099px) { .scene-get .btn { display: none; } }
+
+/* ---------- a phone: one column. The name as wide as the column, the line, the stores, then the pictures on the floor ---------- */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
+  .scene, .scene.is-flipped { --s: min(.72px, calc((100vw - 40px) / 485)); --under: 88px; --light: 50%; padding-top: 44px; }
+  .scene-above, .is-flipped .scene-above { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 28px; width: calc(100% - var(--page-edge) * 2); height: auto; }
+  .scene-copy { width: auto; height: auto; }
+  .scene-tag { margin-top: 20px; font-size: 25px; }
+  .scene-get { gap: 8px; margin-top: 16px; }
+  .home-sections .scene-name { order: 0; margin-top: 0; font-size: min(calc((100vw - var(--page-edge) * 2) * 100 / var(--name-w)), calc(11200px / var(--name-h))); }
+  .scene-pictures { width: 100%; height: calc(var(--s) * 584); }
+  .scene-floor .scene-above { position: absolute; left: var(--page-edge); top: 0; }
+  .scene-floor .scene-copy { display: none; }
+  /* (here the name stands over the words, far above the floor: it comes with them) */
+  .is-live .scene.is-shown :is(.lockup-icon, .flat-name) { transform: none; transition: transform .75s var(--ease-out) .1s; }
+  .is-live .scene.is-shown .flat-name { transition-delay: .18s; }
+}
+/* a small phone on its side: type and buttons as small as they may be, so the copy still ends above the name */
+@media (min-width: 541px) and (max-width: 760px) and (orientation: landscape) {
+  .scene { --u: .86px; }
+  .scene-tag { font-size: 20px; }
+  .scene-get { gap: 6px; margin-top: 12px; }
+  .scene-copy { height: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-pictures > * { transition: none; }
+}

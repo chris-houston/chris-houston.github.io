@@ -34,7 +34,7 @@ const order = [0, 2, 1] as const;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var root = document.documentElement;
       root.classList.add('stage-prelude');
-      setTimeout(function () { if (root.classList.contains('stage-prelude')) { root.classList.remove('stage-prelude'); root.classList.add('stage-shown'); } }, 2500);
+      setTimeout(function () { if (root.classList.contains('stage-prelude')) { root.classList.remove('stage-prelude'); root.classList.add('stage-shown'); } }, 1200);
     } catch (error) { /* the hero is already complete */ }
   })();
 </script>
@@ -42,6 +42,10 @@ const order = [0, 2, 1] as const;
   <div class="stage-lights" aria-hidden="true">
     <div class="light-set a"><i class="light-cone"></i><i class="light-halo"></i></div>
     <div class="light-set b"><i class="light-cone"></i><i class="light-halo"></i></div>
+  </div>
+  <div class="stage-washes" aria-hidden="true">
+    <div class="light-set a"><i class="light-wash"></i></div>
+    <div class="light-set b"><i class="light-wash"></i></div>
   </div>
   <div class="stage-floor" aria-hidden="true"></div>
   <div class="stage-pools" aria-hidden="true">

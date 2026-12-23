@@ -10,7 +10,7 @@
  */
 import { apps } from '../../data/apps';
 import { appStage, drawsStatus, stageSides, type Rgb } from '../../data/app-stage';
-import { metaHtml, shotHtml } from '../../lib/stage-markup';
+import { metaHtml, onAndroid, shotHtml } from '../../lib/stage-markup';
 import { NARROW, STACKED } from './modes';
 import { StageName, type Slot } from './name';
 import { NameFit, type NameRoom } from './name-fit';
@@ -19,7 +19,7 @@ import { clamp, lerp, SpringSet } from './spring';
 const COUNT = apps.length;
 const FALLBACK_RGB: Rgb = [200, 200, 200];
 /** How far a side phone stands in the centre one's shadow when the fan is open (1 would be unlit glass). */
-const SIDE_DIM = 0.5;
+const SIDE_DIM = 0.3;
 const rgbOf = (index: number): Rgb => appStage[apps[index].slug]?.rgb ?? FALLBACK_RGB;
 /** Wraps a carousel position into (-1.5, 1.5]. */
 const wrap = (v: number): number => ((v + 1.5) % 3 + 3) % 3 - 1.5;
@@ -53,12 +53,12 @@ function initStage(): void {
 
   const rig = $('[data-rig]'), copy = $('[data-copy]'), title = $('[data-title]'), titleMirror = $('[data-title-mirror]'), titleText = $('[data-title-text]');
   const shelf = $('[data-shelf]'), keys = $('[data-keys]'), rigLink = $<HTMLAnchorElement>('[data-rig-link]');
-  const spot = $('.dock-spot'), tip = $('.dock-tip'), lightsEl = $('.stage-lights'), poolsEl = $('.stage-pools'), contact = $('.stage-contact');
+  const spot = $('.dock-spot'), tip = $('.dock-tip'), lightsEl = $('.stage-lights'), poolsEl = $('.stage-pools'), washesEl = $('.stage-washes'), contact = $('.stage-contact');
   const namePool = $('.stage-name-pool'), nameContact = $('.stage-name-contact'), nameWave = $('.stage-name-wave'), nameFlash = $('.stage-name-flash');
   const world = rig && $('.rig-world', rig);
   const phoneEls = [0, 1, 2].map(j => rig && $(`[data-phone="${j}"]`, rig));
   const icons = shelf ? $$<HTMLAnchorElement>('.dock-icon', shelf) : [];
-  if (!rig || !world || !copy || !title || !titleMirror || !titleText || !shelf || !keys || !rigLink || !spot || !tip || !lightsEl || !poolsEl || !contact || !namePool || !nameContact || !nameWave || !nameFlash) return;
+  if (!rig || !world || !copy || !title || !titleMirror || !titleText || !shelf || !keys || !rigLink || !spot || !tip || !lightsEl || !poolsEl || !washesEl || !contact || !namePool || !nameContact || !nameWave || !nameFlash) return;
   if (phoneEls.some(el => !el) || icons.length !== COUNT) return;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -122,7 +122,7 @@ function initStage(): void {
   let direction = 1;      // the way through the apps the last choice went
   let shown = 0;          // the app whose screens are on the phones right now
   let wokeAt = 0;         // when the screens last came back on with a new app
-  const beam = springs.add(1, 44, 1), pool = springs.add(1, 40, 1), mix = springs.add(0, 36, 1);
+  const beam = springs.add(1, 44, 1), pool = springs.add(1, 40, 1), mix = springs.add(1, 36, 1);
   const tiltX = springs.add(0, 26, 1), tiltY = springs.add(0, 26, 1);
   const indicator = springs.add(0, 190, 0.66), tipX = springs.add(0, 420, 1), magnify = springs.add(0, 300, 1);
   const iconScale = icons.map(() => springs.add(1, 430, 0.85));
@@ -131,7 +131,7 @@ function initStage(): void {
   const swing = springs.add(0, 52, 0.6);                        // the beam swinging onto a new app, like a moving head
   const reflections = icons.map(icon => $('.dock-icon-reflection', icon)!);
   let fanOpen = true, intro = false, introStart = 0, introStep = 0;
-  let swingDir = 1, flicker = 1, frameNow = performance.now();
+  let swingDir = 1, frameNow = performance.now();
   // launching: after a swap the screens wait as splashes until their pictures are decoded
   let armed = false, launchHold = false, decoded = true, decodeToken = 0, gateOpenAt = 0;
   let screenW = 247, screenH = 538, screenRadius = 33;
@@ -161,7 +161,7 @@ function initStage(): void {
     iconBase = icons.map(icon => icon.offsetLeft + iconSize / 2);
     iconPitch = iconBase.length > 1 ? iconBase[1] - iconBase[0] : iconSize * 1.36;
     screenW = phones[1].screen.offsetWidth || 247 * rigUnit; screenH = phones[1].screen.offsetHeight || 538 * rigUnit;
-    screenRadius = parseFloat(getComputedStyle(phones[1].screen).borderTopLeftRadius) || screenW * 0.134;
+    screenRadius = screenW * (onAndroid(apps[shown]) ? 0.081 : 0.134);   // (as --r in stage.css)
   }
 
   /* ---------- the name's room, and where the phones stand beside it ---------- */
@@ -203,8 +203,8 @@ function initStage(): void {
       x = (gutter + nameFit.width(apps[scene].slug) * nameUnit + stageWidth - gutter) / 2 - mid - fanX;
       alone = sides === 'none' ? 1 : 0;
     }
-    // on its side in a small window the phones never walk in under the copy: they stop short of its column
-    if (compact && !stacked && sides !== 'both') x = Math.max(x, gutter + copy!.offsetWidth + NAME_AIR * unit + groupWidth(sides) / 2 - mid - fanX);
+    // on its side in a small window two phones keep the places they have among three, and one alone stops short of the copy's column
+    if (compact && !stacked && sides !== 'both') x = sides === 'none' ? Math.max(x, gutter + copy!.offsetWidth + NAME_AIR * unit + groupWidth(sides) / 2 - mid - fanX) : 0;
     shift.target = x; solo.target = alone;
     if (cut) { shift.snap(); solo.snap(); }
     // the link over the phones goes where they go
@@ -229,6 +229,7 @@ function initStage(): void {
     setWanted(index);
     phones.forEach((phone, j) => {
       const screen = screens?.[j] ?? null;
+      for (const el of [phone.el, phone.mirrored]) el.classList.toggle('is-android', onAndroid(app));
       if (screen) {
         phone.shot.innerHTML = shotHtml(app, screen);
         phone.mirrorShot.innerHTML = shotHtml(app, screen, true);
@@ -238,6 +239,7 @@ function initStage(): void {
       } else if (cut) { putAway(phone, true); phone.fan.set(0); }
       phone.place.set(j - 1);
     });
+    screenRadius = screenW * (onAndroid(app) ? 0.081 : 0.134);
     if (entry) stage!.dataset.phones = stageSides(entry);
   }
   /** Puts the screens just set into their splash state; they launch once decoded (see advance). */
@@ -311,9 +313,9 @@ function initStage(): void {
     copy!.appendChild(meta);
     copyHeights.set(apps[index].slug, meta.offsetHeight);
   }
-  function updateName(): void {
+  function updateName(cut = reducedMotion): void {
     const app = apps[current];
-    name.show(current, reducedMotion ? 'cut' : 'swap');
+    name.show(current, cut ? 'cut' : 'swap');
     if (reducedMotion) for (const box of [title!, titleMirror!]) { box.classList.remove('is-cut'); void box.offsetWidth; box.classList.add('is-cut'); }
     titleText!.textContent = app.name;
     rigLink!.href = `/apps/${app.slug}/`;
@@ -351,14 +353,16 @@ function initStage(): void {
   }
 
   /* ---------- choosing an app ---------- */
-  function select(index: number, direction = 0): void {
+  function select(index: number, way = 0): void {
     const i = ((index % COUNT) + COUNT) % COUNT;
     endIntro();
     if (i === current) return;
-    const dir = direction || (i > current ? 1 : -1);
+    const dir = way || (i > current ? 1 : -1);
     if (!frameId) frameNow = performance.now();
+    if (name.eta > 0 && !leaving) { leaving = true; dropMeta(); }   // (choosing on while an icon is in the air: no copy stays behind without its name)
     current = i;
     direction = dir;
+    remember();
     updateShelf();
     updateName();
     preload(current);
@@ -369,6 +373,25 @@ function initStage(): void {
       stage!.classList.remove('is-fading'); void stage!.offsetWidth; stage!.classList.add('is-fading');
     }
     wake();                                   // the rest of the stage changes as the icon lands (see advance)
+  }
+  /** The app on stage is kept with this visit to the page, so coming back to it (or reloading it) finds the same one. */
+  const remember = () => { try { history.replaceState({ ...history.state, app: apps[current].slug }, ''); } catch { /* only the memory is lost */ } };
+  /** Puts the remembered app on stage at once: no jump, no opening. */
+  function restore(index: number): void {
+    current = scene = shown = index;
+    setScreens(index, true);
+    updateName(true);
+    stage!.classList.toggle('has-fine', apps[index].slug === 'daily-llama');
+    $$('.stage-meta', copy!).forEach(meta => meta.remove());
+    swapMeta(index);
+    $('.stage-meta', copy!)?.classList.remove('is-in');
+    colourA = [...rgbOf(index)]; colourB = [...colourA];
+    paintSets('a', colourA); paintSets('b', colourB);
+    stage!.style.setProperty('--rgb', colourA.join(','));
+    indicator.set(index); iconScale.forEach(spring => spring.set(1));
+    updateShelf();
+    settleName();
+    compose(true);
   }
   /** The stage becomes the chosen app's: its light, its copy, and where its phones stand. */
   function setScene(): void {
@@ -495,11 +518,12 @@ function initStage(): void {
     const worldTransform = `translate3d(0,${fixed2(away * 70 * ru)}px,0) rotateX(${fixed2(-tiltY.value * 2.2 * (1 - away))}deg) rotateY(${fixed2(tiltX.value * 4.5 * (1 - away))}deg)`;
     world!.style.transform = worldTransform; mirrorWorld.style.transform = worldTransform;
 
-    const mixed = clamp(mix.value, 0, 1), beamOn = clamp(beam.value, 0, 1) * flicker, poolOn = clamp(pool.value, 0, 1) * (0.4 + 0.6 * flicker);
+    const mixed = clamp(mix.value, 0, 1), beamOn = clamp(beam.value, 0, 1), poolOn = clamp(pool.value, 0, 1);
     // the beam is a follow-spot: it leans after the pointer, and on a switch the old colour swings
     // away while the new one swings in. Each set turns about the top of its cone; its pool on the floor slides with it.
     const follow = tiltX.value * 3.4 * (1 - away);
-    const angleB = follow + swing.value * 15, angleA = follow + (swing.value + swingDir) * 15;
+    const reachOut = compact ? 8 : 15;   // (a narrow screen's light sets are not wide enough to swing further without showing an edge)
+    const angleB = follow + swing.value * reachOut, angleA = follow + (swing.value + swingDir) * reachOut;
     const reach = 864 * u, radians = Math.PI / 180;
     // the light stands over the phones wherever they stand
     const aim = (angle: number) => `translate3d(${along}px,0,0) rotate(${fixed2(angle)}deg)`, slide = (angle: number) => `translate3d(${fixed2(shift.value + Math.tan(angle * radians) * reach)}px,0,0)`;
@@ -507,6 +531,7 @@ function initStage(): void {
     lightSets.b.forEach((set, i) => { set.style.opacity = mixed.toFixed(3); set.style.transform = i ? slide(angleB) : aim(angleB); });
     lightsEl!.style.opacity = (beamOn * (1 - 0.8 * away)).toFixed(3);
     lightsEl!.style.transform = beamOn < 0.999 || away > 0 ? `scale(${(1 + 0.5 * away).toFixed(4)},${((0.62 + 0.38 * beamOn) * (1 + 0.35 * away)).toFixed(4)})` : '';
+    washesEl!.style.opacity = (beamOn * (1 - 0.7 * away)).toFixed(3);
     poolsEl!.style.opacity = (poolOn * (1 - 0.7 * away)).toFixed(3);
     mirror.style.opacity = (0.42 * poolOn * (1 - 0.6 * away)).toFixed(3);
     const copyOpacity = clamp(1 - away * 1.7, 0, 1).toFixed(3);
@@ -586,7 +611,7 @@ function initStage(): void {
     intro = true; introStep = 0; introStart = performance.now(); fanOpen = false;
     stage!.classList.add('is-intro-waiting', 'is-rising');
     root.classList.add('stage-intro-dark');
-    beam.set(0); pool.set(0); flicker = 0;
+    beam.set(0); pool.set(0);
     phones.forEach(phone => { phone.fan.set(0); phone.lit.set(0); phone.rise.set(0); phone.rise.stiffness = 84; phone.rise.damping = 0.72; });
     launchHold = true;
     armLaunch(current);
@@ -605,8 +630,6 @@ function initStage(): void {
   /** Milliseconds into the load sequence: the dock drops in; the app's icon is off out of it with the name behind it; it lands and the centre phone wakes; the apps open; the copy arrives. */
   const DOCK_AT = 220, NAME_UP_AT = 640, WAKE_AT = 1260, OPEN_AT = 1510, COPY_AT = 1380;
   let copyShown = false;
-  /** The light strikes like a lamp: on, one soft dip, then steady. */
-  const strike = (t: number): number => (t < 0 ? 0 : t < 70 ? 0.62 : t < 130 ? 0.4 : 1);
   // One opening, about two and a half seconds, and it shows what the dock does. In the dark, with only a trace of light
   // in the room: the header's wordmark rises, the phones come up out of the floor as dark glass, and the icons drop onto
   // the floor as a wave. Then the first of them jumps out of the row, its name behind it, as any of them does when it is
@@ -618,10 +641,9 @@ function initStage(): void {
     if (introStep < 2 && t >= 120) { introStep = 2; beam.target = 0.16; beam.stiffness = 60; pool.target = 0.1; }
     if (introStep < 3 && t >= 170) { introStep = 3; phones.forEach(phone => { phone.rise.target = 1; }); }
     if (t >= NAME_UP_AT) name.raise();
-    flicker = t < WAKE_AT ? 1 : flicker + (strike(t - WAKE_AT) - flicker) * 0.6;
     if (introStep < 4 && t >= WAKE_AT) {
-      introStep = 4; fanOpen = true; wokeAt = now; flicker = 0;
-      beam.target = 1; beam.stiffness = 120; pool.target = 1; pool.stiffness = 90;
+      introStep = 4; fanOpen = true; wokeAt = now;
+      beam.target = 1; beam.stiffness = 190; pool.target = 1; pool.stiffness = 90;
       phones[1].pop.target = 1;
     }
     if (introStep === 4 && t >= WAKE_AT + 90) { phones[0].pop.target = 1; phones[2].pop.target = 1; }
@@ -629,7 +651,7 @@ function initStage(): void {
     if (t >= DOCK_AT) rowSlide.target = 0;
     if (introStep === 4 && t >= OPEN_AT) { introStep = 5; phones[0].pop.target = 1; phones[2].pop.target = 1; launchHold = false; }
     if (introStep === 5 && !copyShown && t >= COPY_AT) { copyShown = true; revealCopy(true); }
-    if (introStep === 5 && t >= 2300 && !armed) { intro = false; flicker = 1; beam.stiffness = 44; pool.stiffness = 40; stage!.classList.remove('is-rising'); }
+    if (introStep === 5 && t >= 2300 && !armed) { intro = false; beam.stiffness = 44; pool.stiffness = 40; stage!.classList.remove('is-rising'); }
     if (introStep === 5 && t >= 6000) endIntro();     // pictures that never arrive do not hold the page in its opening
   }
   /** Any deliberate input skips what is left of the load sequence. */
@@ -637,7 +659,7 @@ function initStage(): void {
     if (!intro) return;
     intro = false; fanOpen = true;
     root.classList.remove('stage-intro-dark');
-    beam.target = 1; pool.target = 1; beam.snap(); pool.snap(); flicker = 1; beam.stiffness = 44; pool.stiffness = 40;
+    beam.target = 1; pool.target = 1; beam.snap(); pool.snap(); beam.stiffness = 44; pool.stiffness = 40;
     stage!.classList.remove('is-rising');
     launchHold = false;
     arrival.forEach(spring => { spring.target = 1; if (spring.value < 0.7) spring.set(1); });
@@ -709,13 +731,13 @@ function initStage(): void {
   shelf.addEventListener('touchstart', preloadAll, { passive: true, once: true });
   shelf.addEventListener('scroll', fadeShelf, { passive: true });
 
-  // On a touch screen the phones are swiped sideways to the next app or the one before. The link under the finger
-  // takes sideways movement only (touch-action in stage.css): once the page starts to scroll the browser cancels the
-  // pointer and nothing is chosen. A swipe is one quick, mostly level stroke; anything else is still a tap on the link.
+  // On a touch screen the stage is swiped sideways to the next app or the one before, anywhere but on the dock, which
+  // scrolls. It takes sideways movement only (touch-action in stage.css): once the page starts to scroll the browser
+  // cancels the pointer and nothing is chosen. A swipe is one quick, mostly level stroke; anything else is still a tap.
   let swipe: { id: number; x: number; y: number; at: number } | null = null, swipedAt = 0;
-  rigLink.addEventListener('pointerdown', event => { swipe = event.pointerType === 'touch' && event.isPrimary && compact ? { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp } : null; });
-  rigLink.addEventListener('pointercancel', () => { swipe = null; });
-  rigLink.addEventListener('pointerup', event => {
+  stage.addEventListener('pointerdown', event => { swipe = event.pointerType === 'touch' && event.isPrimary && compact && !(event.target as Element).closest('.dock') ? { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp } : null; });
+  stage.addEventListener('pointercancel', () => { swipe = null; });
+  stage.addEventListener('pointerup', event => {
     const from = swipe;
     swipe = null;
     if (!from || from.id !== event.pointerId) return;
@@ -724,8 +746,8 @@ function initStage(): void {
     swipedAt = event.timeStamp;
     select(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   });
-  // (the stroke that changed the app is not also a tap on the link)
-  rigLink.addEventListener('click', event => { if (event.timeStamp - swipedAt < 500) event.preventDefault(); });
+  // (the stroke that changed the app is not also a tap on what is under it)
+  stage.addEventListener('click', event => { if (event.timeStamp - swipedAt < 500) { event.preventDefault(); event.stopPropagation(); } }, true);
 
   stage.addEventListener('pointermove', event => {
     if (reducedMotion || event.pointerType === 'touch') return;
@@ -790,7 +812,11 @@ function initStage(): void {
   fadeShelf();
   // the inline script in StageHero held the stage dark until now; if it gave up waiting, the finished hero is already
   // on show and stays as it is: an opening that started over what the visitor is reading would be a flash of the wrong state
-  if (reducedMotion || root.classList.contains('stage-shown')) render(); else startIntro();
+  // Someone coming back to the page finds it as it was left: the app that was on stage, standing.
+  const kept = apps.findIndex(app => app.slug === (history.state as { app?: string } | null)?.app);
+  const back = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward';
+  if (kept > 0) restore(kept);
+  if (reducedMotion || kept >= 0 || back || root.classList.contains('stage-shown')) render(); else startIntro();
   root.classList.remove('stage-prelude');
   setTimeout(() => stage.classList.remove('is-intro-waiting'), 4000);   // never leave the copy hidden
   stage.dataset.ready = 'true';

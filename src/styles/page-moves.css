@@ -1,0 +1,18 @@
+/* From page to page (components/PageMoves.astro), in browsers that can animate it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.site-header { view-transition-name: site-header; }
+::view-transition-old(root) { animation-duration: .18s; }
+::view-transition-new(root) { animation-duration: .34s; }
+::view-transition-group(app-icon) { animation-duration: .52s; animation-timing-function: var(--ease-glide); }
+/* one picture throughout, not two fading through each other */
+::view-transition-old(app-icon) { animation: none; opacity: 0; }
+::view-transition-new(app-icon) { animation: none; }
+/* what was already on the screen does not arrive again: the header, and the icon that travelled */
+.has-moved .site-header { opacity: 1; transition: none; }
+.has-moved .site-header-mark .standing b { animation: none; }
+.has-moved-icon .app-set .floor-title:not(.is-mirror) .lockup-icon { animation: none; }
+/* and from a stage on the homepage, neither do the lights, the phones and the name */
+.has-moved-stage .app-set :is(.set-light, .set-pool, .phone-body, .phone-dim, .phone-off, .flat-name, .name-pool, .name-contact), .has-moved-stage .app-set .app-phones, .has-moved-stage .app-set .lockup-icon { animation: none !important; }
+.has-moved-stage .app-set .set-above::before { animation: none; }

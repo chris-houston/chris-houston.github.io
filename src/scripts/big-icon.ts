@@ -227,7 +227,8 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
 
   /* ---------- pointer, finger and keyboard ---------- */
   const isSending = () => root.classList.contains('is-sending');
-  icon.addEventListener('pointerover', event => { if (event.pointerType === 'mouse') { under = (event.target as Element).closest<HTMLElement>('.big-tile'); point(under); } });
+  // (a move, not merely being over: when the tiles come back under a mouse at rest, none of them has been pointed at)
+  icon.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') { under = (event.target as Element).closest<HTMLElement>('.big-tile'); point(under); } });
   icon.addEventListener('pointerleave', () => { under = null; point(null); });
   icon.addEventListener('pointerdown', event => { const tile = (event.target as Element).closest<HTMLElement>('.big-tile'); if (tile?.dataset.app) void loadLarge(tile.dataset.app).catch(() => undefined); });
   icon.addEventListener('focusin', event => { const tile = event.target as HTMLElement; if (tile.matches('.big-tile:focus-visible')) point(tile); });
@@ -236,7 +237,14 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
     const tile = (event.target as Element).closest<HTMLElement>('.big-tile');
     if (tile?.dataset.app && !isSending()) { const slug = tile.dataset.app; whenStill(() => choose(slug, true)); }
   });
-  backButton.addEventListener('click', () => { if (!isSending()) whenStill(letGo); });
+  const goBack = () => { if (chosen && !isSending()) whenStill(letGo); };
+  backButton.addEventListener('click', goBack);
+  // so do the chosen icon itself (it is inert: a press on it lands on what holds it) and, with nothing written yet, Escape
+  section.addEventListener('click', event => {
+    const box = icon.getBoundingClientRect();
+    if (chosen && !(event.target as Element).closest('button, a, form') && event.clientX > box.left && event.clientX < box.right && event.clientY > box.top && event.clientY < box.bottom) goBack();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.isComposing && !message.value) goBack(); });
 
   // the icon is one stop in the tab order; the arrow keys go from tile to tile the way they point
   const stopAt = (tile: HTMLElement) => { for (const other of buttons) other.tabIndex = other === tile ? 0 : -1; };

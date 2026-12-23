@@ -1,18 +1,28 @@
 ---
 import '../styles/base.css';
 import '../styles/pages.css';
+import '../styles/page-moves.css';
+import PageMoves from '../components/PageMoves.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 interface Props {
   title?: string;
   description?: string;
+  /** The picture a link to the page is shown with, in public/images/share (scripts/build-share-images.mjs). */
+  share?: string;
+  shareAlt?: string;
   /** `stage` pages draw their own full-bleed hero under the header; `page` is every other page. */
   variant?: 'stage' | 'page';
+  /** False for the page that stands in for a missing one: it has no address of its own. */
+  listed?: boolean;
 }
 const {
-  title = 'Houston Apps · Chris Houston',
-  description = 'iPhone and Android apps by Chris Houston, including Daily Llama.',
+  title = 'Houston Apps · iPhone and Android apps by Chris Houston',
+  description = 'Thirteen iPhone and Android apps and games by Chris Houston, including Daily Llama, Idle Hobo, Idle Harvest and Woof.',
+  share = 'home',
+  shareAlt = 'Houston Apps, beside phones showing Idle Harvest, Idle Hobo and Woof',
   variant = 'page',
+  listed = true,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -23,23 +33,28 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0b0a09" />
-    <link rel="canonical" href={canonical} />
+    {listed ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/images/social-preview.png', Astro.site)} />
+    <meta property="og:site_name" content="Houston Apps" />
+    {listed && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={new URL(`/images/share/${share}.jpg`, Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="/fonts/archivo-condensed-black-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
+    {/* (Safari draws once before the stylesheets are in, and links then fade over from its own blue: they start in ours) */}
+    <style is:inline>html { background: #0b0a09; } a { color: #96938f; }</style>
+    <PageMoves />
     <!-- without scripts nothing can turn the header into its solid band, so it scrolls away with the page -->
-    <noscript><style>.site-header { position: absolute; }</style></noscript>
+    <noscript><style>.site-header { position: absolute !important; }</style></noscript>
   </head>
   <body class={`is-${variant}`}>
     <a class="skip-link" href="#main">Skip to content</a>

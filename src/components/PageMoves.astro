@@ -1,0 +1,53 @@
+---
+/**
+ * Going from one page to another, where the browser can animate it (cross-document view transitions; every other
+ * browser simply loads the page). The header stays where it is and the page fades (styles/page-moves.css). When an
+ * app's page is opened from one of its icons, or left for a page that shows one, the icon travels between the two.
+ * It has to run before the page is first drawn, so it is inline in the <head>.
+ */
+---
+<script is:inline>
+  (function () {
+    if (!('onpagereveal' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var KEY = 'moving-icon', pressed = null;
+    /* (where the browser keeps nothing for a page, no icon travels) */
+    function keep(slug) { try { if (slug) sessionStorage.setItem(KEY, slug); else sessionStorage.removeItem(KEY); return true; } catch (error) { return false; } }
+    function kept() { try { return sessionStorage.getItem(KEY); } catch (error) { return null; } }
+    addEventListener('click', function (event) { pressed = event.target.closest ? event.target.closest('a') : null; }, true);
+    function slugOf(url) { var found = /^\/apps\/([^/]+)\/$/.exec(new URL(url).pathname); return found && found[1]; }
+    /* the app whose icon travels: the one being opened, or else the one being left */
+    function mover(activation) { return activation && activation.from && activation.entry ? slugOf(activation.entry.url) || slugOf(activation.from.url) : null; }
+    /* its icon: in the link that was pressed, beside it, or the first one on the screen (never a reflection) */
+    function iconOf(slug, link) {
+      var query = '[data-app-icon="' + slug + '"]', beside = link && link.closest('section');
+      var all = [].concat(link ? Array.from(link.querySelectorAll(query)) : [], beside ? Array.from(beside.querySelectorAll(query)) : [], Array.from(document.querySelectorAll(query)));
+      return all.find(function (icon) {
+        var box = icon.getBoundingClientRect();
+        return box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth && !icon.closest('.is-mirror, .scene-floor');
+      });
+    }
+    function lift(icon, transition) {
+      icon.style.viewTransitionName = 'app-icon';
+      transition.finished.catch(function () {}).then(function () { icon.style.viewTransitionName = ''; });
+    }
+    addEventListener('pageswap', function (event) {
+      keep(null);
+      var slug = event.viewTransition && mover(event.activation), icon = slug && iconOf(slug, pressed);
+      pressed = null;
+      if (icon && keep(slug)) lift(icon, event.viewTransition);
+    });
+    addEventListener('pagereveal', function (event) {
+      var slug = kept();
+      keep(null);
+      if (!event.viewTransition) return;
+      var root = document.documentElement, icon = slug && slug === mover(window.navigation && navigation.activation) && !root.classList.contains('stage-prelude') && iconOf(slug);
+      root.classList.add('has-moved');
+      if (icon) {
+        root.classList.add('has-moved-icon');
+        /* from the homepage the app is already on a lit stage, and it stays lit */
+        if (new URL(navigation.activation.from.url).pathname === '/') root.classList.add('has-moved-stage');
+        lift(icon, event.viewTransition);
+      }
+    });
+  })();
+</script>
