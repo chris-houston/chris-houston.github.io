@@ -59,10 +59,12 @@
         lift(icon, event.viewTransition);
       }
       if (!flat) return;
-      /* so there the homepage is simply there (from an app's page it is the same stage), and so is an app's page opened from it */
-      if (location.pathname === '/' || root.classList.contains('is-same-stage')) { event.viewTransition.ready.catch(function () {}); event.viewTransition.skipTransition(); return; }
-      /* and on any other page the stage waits in the dark, and comes on once the move is over */
-      root.classList.add('has-moved-flat', 'is-moving-flat');
+      root.classList.add('has-moved-flat');
+      /* so there the homepage is simply there (from an app's page it is the same stage), and so is an app's page opened from it.
+         So is every page no icon travels to: what plays on a page while it moves, Safari starts again when the move is over */
+      if (!icon || location.pathname === '/' || root.classList.contains('is-same-stage')) { event.viewTransition.ready.catch(function () {}); event.viewTransition.skipTransition(); return; }
+      /* and where an icon does travel nothing else moves: an app's stage waits in the dark, and comes on once the move is over */
+      root.classList.add('is-moving-flat');
       event.viewTransition.finished.catch(function () {}).then(function () { root.classList.remove('is-moving-flat'); });
     });
   })();
