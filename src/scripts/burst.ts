@@ -6,7 +6,7 @@
  * The motion is worked out here once, a frame at a time, and played by the browser. Every length is in percent of the
  * icon, whose lower edge, 100, is the floor.
  */
-import { TILES, tileBox, tileRadius } from '../lib/big-icon';
+import { ICON_RADIUS, TILES, tileBox, tileCorners } from '../lib/big-icon';
 
 /** When each thing happens, in ms. */
 const CROUCH = 190, JUMP = 330, BURST = 600, TOP = 900, FALL = 935, LAND = 1095, STILL = 1500;
@@ -15,8 +15,6 @@ const FRAME = 1000 / 60;
 const STANDING = .6, ALOFT = .9;
 /** How low the hero crouches. */
 const LOW = .24;
-/** An app icon's own corner, in percent of its size (as --radius-icon). */
-const CORNER = 23;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const mix = (from: number, to: number, share: number) => from + (to - from) * share;
@@ -30,11 +28,10 @@ const spring = (ms: number) => 1 - Math.exp(-ms * .016) * (Math.cos(ms * .014) +
 type Pose = { x: number; y: number; turn: number; width: number; height: number };
 
 const tiles = TILES.map((place, index) => {
-  const { x, y, size } = tileBox(place), outer = (left: boolean, top: boolean) => (left ? x < 1 : x + size > 99) && (top ? y < 1 : y + size > 99);
+  const { x, y, size } = tileBox(place);
   return {
     size, x: x + size / 2, y: y + size / 2,
-    // in its place it has the shape's own corner where it lies in one (and beside that, no more than there is room for)
-    corners: [outer(true, true), outer(false, true), outer(false, false), outer(true, false)].map(isOuter => isOuter ? CORNER / size * 100 : Math.min(tileRadius(place), 100 - CORNER / size * 100)),
+    corners: tileCorners(place),
     // the burst turns each of them its own way
     spin: (((index * 7) % 13) / 12 - .5) * 150
   };
@@ -67,14 +64,14 @@ function pose(tile: Tile, ms: number): Pose {
   if (tile === hero) at = heroPose(Math.min(ms, TOP));
   else {
     const share = clamp((ms - leaves(tile)) / 320), out = past(share), from = heroPose(leaves(tile)), to = aloft(tile), size = mix(.35, ALOFT, Math.min(1.03, out));
-    at = { x: mix(from.x, to.x, out), y: mix(from.y, to.y, out), turn: tile.spin * (1 - smooth(share)), width: size, height: size };
+    at = { x: mix(from.x, to.x, out), y: mix(from.y, to.y, out), turn: tile.spin * (1 - share) ** 2, width: size, height: size };
   }
   if (ms <= FALL) return at;
   const fall = clamp((ms - FALL) / (LAND - FALL)) ** 2, since = ms - LAND;
   at = { x: mix(at.x, tile.x, fall), y: mix(at.y, tile.y, fall), turn: at.turn, width: mix(at.width, 1, fall), height: mix(at.height, 1, fall) };
   if (since <= 0) return at;
   // the blow presses the whole shape against the floor; it springs back, once clear of it, and is still
-  const press = .07 * Math.exp(-since * .011) * Math.sin(since * .03), wide = 1 + press * .55;
+  const press = .07 * Math.exp(-since * .011) * Math.sin(since * .03) * (1 - smooth((since - 230) / 150)), wide = 1 + press * .55;
   const hop = since > 105 && since < 230 ? 1.4 * Math.sin(Math.PI * (since - 105) / 125) : 0;
   return { x: 50 + (at.x - 50) * wide, y: 100 - (100 - at.y) * (1 - press) - hop, turn: 0, width: wide, height: 1 - press };
 }
@@ -83,7 +80,7 @@ function pose(tile: Tile, ms: number): Pose {
 export function burst(drawings: readonly (readonly HTMLElement[])[], after: () => void): () => void {
   const count = Math.round(STILL / FRAME), timing: KeyframeAnimationOptions = { duration: STILL, fill: 'both' };
   const animations = tiles.flatMap((tile, index) => {
-    const from = leaves(tile), arrives = tile === hero ? TOP - 80 : from + 190;
+    const from = leaves(tile);
     const frames = Array.from({ length: count + 1 }, (_, frame): Keyframe => {
       const ms = frame * STILL / count, { x, y, turn, width, height } = pose(tile, ms);
       return {
@@ -91,11 +88,13 @@ export function burst(drawings: readonly (readonly HTMLElement[])[], after: () =
         transform: `translate(${((x - tile.x) / tile.size * 100).toFixed(2)}%, ${((y - tile.y) / tile.size * 100).toFixed(2)}%) rotate(${turn.toFixed(2)}deg) scale(${width.toFixed(4)}, ${height.toFixed(4)})`
       };
     });
-    // apart from the rest, which can then run without the page's own thread
-    const corners = [{ borderRadius: `${CORNER}%` }, { borderRadius: tile.corners.map(corner => `${corner.toFixed(2)}%`).join(' ') }];
+    // its corners become those of its place at the start of its flight, while it is fast and still turning: once it slows
+    // down its outline is the one it keeps, so nobody sees them change.
+    // Apart from the rest, which can then run without the page's own thread
+    const corners = [{ borderRadius: `${ICON_RADIUS}%` }, { borderRadius: tile.corners.map(corner => `${corner.toFixed(2)}%`).join(' ') }];
     return drawings.flatMap(drawing => [
       drawing[index].animate(frames, timing),
-      drawing[index].animate(corners, { duration: 140, delay: arrives, easing: 'ease-in-out', fill: 'both' })
+      drawing[index].animate(corners, { duration: tile === hero ? 270 : 200, delay: Math.max(from, BURST), easing: tile === hero ? 'ease-in-out' : 'ease-out', fill: 'both' })
     ]);
   });
   let over = false;

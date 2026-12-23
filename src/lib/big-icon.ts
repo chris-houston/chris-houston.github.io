@@ -24,8 +24,22 @@ export type Box = { x: number; y: number; size: number };
 /** A tile's square, in percent of the icon. */
 export const tileBox = ([, column, row, span]: Place): Box =>
   ({ x: column * (CELL + GAP), y: row * (CELL + GAP), size: span * CELL + (span - 1) * GAP });
-/** A tile's corner radius, in percent of the tile: the same corner on a large tile as on a small one. */
-export const tileRadius = ([, , , span]: Place): number => 8 / span;
+/**
+ * A tile's corner radius, in percent of the tile: the same corner on a large tile as on a small one, and as round as
+ * the shape's own corner leaves room for beside it.
+ */
+export const tileRadius = ([, , , span]: Place): number => 5.1 / span;
+/** An app icon's own corner, and so the whole shape's, in percent of its size (as --radius-icon). */
+export const ICON_RADIUS = 23;
+/**
+ * A tile's four corners at rest, clockwise from the top left, in percent of the tile: the shape's own corner where the
+ * tile lies in one. The arrival (scripts/burst.ts) ends on the same.
+ */
+export function tileCorners(place: Place): number[] {
+  const { x, y, size } = tileBox(place);
+  return [[x, y], [100 - x - size, y], [100 - x - size, 100 - y - size], [x, 100 - y - size]]
+    .map(([aside, along]) => aside < .5 && along < .5 ? ICON_RADIUS / size * 100 : tileRadius(place));
+}
 
 /** The app's icon, square and without its corners: large enough for the whole shape, or (`small`) for its tile. */
 export const iconSrc = (slug: string, small = false): string => `/images/app-icons/${slug}${small ? '-small' : ''}.webp`;

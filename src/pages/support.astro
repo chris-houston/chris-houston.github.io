@@ -10,7 +10,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import FloorTitle from '../components/FloorTitle.astro';
 import { apps } from '../data/apps';
 import { appStage } from '../data/app-stage';
-import { NAME_ON_TOP, TILES, headlineHtml, iconSrc, tileBox, tileRadius } from '../lib/big-icon';
+import { NAME_ON_TOP, TILES, headlineHtml, iconSrc, tileBox, tileCorners } from '../lib/big-icon';
 import '../styles/flat-name.css';
 import '../styles/support.css';
 import { SUPPORT_FORM_ENDPOINT } from '../data/site';
@@ -27,7 +27,7 @@ const named = (slug: string) => {
 const rgb = (slug: string) => appStage[slug].rgb.join(',');
 const place = (tile: (typeof TILES)[number]) => {
   const { x, y, size } = tileBox(tile);
-  return `--rgb:${rgb(tile[0])};left:${x}%;top:${y}%;width:${size}%;height:${size}%;border-radius:${tileRadius(tile)}%`;
+  return `--rgb:${rgb(tile[0])};left:${x}%;top:${y}%;width:${size}%;height:${size}%;border-radius:${tileCorners(tile).map(corner => `${corner.toFixed(2)}%`).join(' ')}`;
 };
 ---
 <SiteLayout title="Support · Houston Apps" description="Send me a message about any of my apps. Each app’s privacy policy and terms are here too.">
