@@ -48,8 +48,8 @@ const PLAY_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#12b
 export function storeBadgesHtml(app: App): string {
   const name = escapeHtml(app.name);
   let out = '';
-  if (app.stores.ios) out += `<a class="store-badge is-ios" href="${escapeHtml(app.stores.ios)}" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store: ${name}">${APPLE_GLYPH}<span class="store-badge-text"><b>Download on the</b><span>App Store</span></span></a>`;
-  if (app.stores.android) out += `<a class="store-badge is-play" href="${escapeHtml(app.stores.android)}" target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play: ${name}">${PLAY_GLYPH}<span class="store-badge-text"><b>Get it on</b><span>Google Play</span></span></a>`;
+  if (app.stores.ios) out += `<a class="store-badge is-ios" href="${escapeHtml(app.stores.ios)}" target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store: ${name}">${APPLE_GLYPH}<span class="store-badge-text"><b>Download on the</b> <span>App Store</span></span></a>`;
+  if (app.stores.android) out += `<a class="store-badge is-play" href="${escapeHtml(app.stores.android)}" target="_blank" rel="noopener noreferrer" aria-label="Get it on Google Play: ${name}">${PLAY_GLYPH}<span class="store-badge-text"><b>Get it on</b> <span>Google Play</span></span></a>`;
   return out;
 }
 

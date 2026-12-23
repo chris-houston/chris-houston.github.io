@@ -155,7 +155,10 @@
   .field > textarea { min-height: 104px; }
   .form-act { row-gap: 8px; }
 }
-@media (min-width: 641px) and (max-width: 760px) and (orientation: landscape) { .field-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 641px) and (max-width: 760px) and (orientation: landscape) {
+  .field-pair { grid-template-columns: minmax(0, 1fr); }
+  .big-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 @media (max-width: 990px) and (orientation: portrait), (max-width: 640px) {
   .big { --head: 66px; --floor-h: 64px; --small: 170px; --step: 22px; padding-top: calc(var(--header-h) + 28px); padding-bottom: 24px; }
   .big-grid { max-width: 460px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "row" "icon" "floor" "form"; }

@@ -67,7 +67,7 @@ main:focus { outline: 0; }
 
 /* ---------- a visitor's own few colours (Windows contrast themes): what is drawn rather than typed keeps up with them ---------- */
 @media (forced-colors: active) {
-  .flat-letter, .flat-letter.is-tint { fill: CanvasText; }
+  :root .flat-letter, :root .flat-letter.is-tint, :root .big-letters.is-unlit .flat-letter { fill: CanvasText; }
   .apps-filter button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .apps-filter::before { display: none; }
   .stars { forced-color-adjust: none; background: #000; }

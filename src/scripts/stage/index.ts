@@ -12,7 +12,7 @@ import { apps } from '../../data/apps';
 import { appStage, drawsStatus, stageSides, type Rgb } from '../../data/app-stage';
 import { SCREEN_SIZES, screenSet } from '../../lib/pictures';
 import { metaHtml, onAndroid, shotHtml } from '../../lib/stage-markup';
-import { NARROW, STACKED } from './modes';
+import { LOW, NARROW, STACKED } from './modes';
 import { StageName, type Slot } from './name';
 import { NameFit, type NameRoom } from './name-fit';
 import { clamp, lerp, SpringSet } from './spring';
@@ -34,6 +34,8 @@ const smooth = (v: number): number => { const t = clamp(v, 0, 1); return t * t *
 const SOLO_SCALE = 1.12, FAN_HALF = 330, FAN_HALF_STACKED = 296, CENTRE_HALF = 134;
 /** The air kept between the name and the nearest phone, and between the copy and the name under it (stage units). */
 const NAME_AIR = 65, COPY_AIR = 28;
+/** On a phone on its side: the air between the name and the nearest phone, in px (as in app-page.css). */
+const LOW_AIR = 20;
 /** Stacked, how tall a name may stand: its block (278 name units, see --name-block in stage.css) less a little air over it. */
 const STACKED_BLOCK = 262;
 /** Seconds before the next app's icon lands that the old copy goes, and that the screens go dark (stacked, sooner: the name flies over them). */
@@ -63,7 +65,7 @@ function initStage(): void {
   if (phoneEls.some(el => !el) || icons.length !== COUNT) return;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const compactQuery = window.matchMedia(NARROW), stackedQuery = window.matchMedia(STACKED);
+  const compactQuery = window.matchMedia(NARROW), stackedQuery = window.matchMedia(STACKED), lowQuery = window.matchMedia(LOW);
   let reducedMotion = motionQuery.matches;
   // compact: narrower than 1100px, where the dock is a row to touch; stacked: upright as well, where the hero is one column
   let compact = compactQuery.matches, stacked = stackedQuery.matches;
@@ -173,6 +175,7 @@ function initStage(): void {
   function nameRoom(app: (typeof apps)[number]): NameRoom {
     const column = stageWidth - gutter * 2;
     if (stacked) return { width: column / nameUnit, height: STACKED_BLOCK, stacked: true };
+    if (lowQuery.matches) return { width: (fanX - FAN_HALF * rigUnit - LOW_AIR - gutter) / nameUnit, height: STACKED_BLOCK, stacked: true };
     const entry = appStage[app.slug], sides = entry ? stageSides(entry) : 'both', air = NAME_AIR * unit;
     // beside three phones the name ends short of the left one; beside fewer it shares the column with them, air either side of them
     const width = sides === 'both' ? fanX - FAN_HALF * rigUnit - air - gutter : column - groupWidth(sides) - air * (sides === 'none' ? 2 : 1);
@@ -746,9 +749,9 @@ function initStage(): void {
 
   // On a touch screen the stage is pulled sideways to the next app or the one before, anywhere but on the dock, which
   // scrolls. It follows the finger once the stroke is clearly a level one, and changes the app when it is let go past a
-  // quarter of the screen or with a flick; short of that it springs back. It takes sideways movement only (touch-action
+  // quarter of the screen (110px on a wide one) or with a flick; short of that it springs back. It takes sideways movement only (touch-action
   // in stage.css): once the page starts to scroll the browser cancels the pointer and nothing is chosen.
-  const PULL_FROM = 10, PULL_FAR = 0.25, FLICK = 0.45, FLICK_LEAST = 24;   // px, share of the width, px a millisecond, px
+  const PULL_FROM = 10, PULL_FAR = 0.25, PULL_ENOUGH = 110, FLICK = 0.45, FLICK_LEAST = 24;   // px, share of the width or px, px a millisecond, px
   let swipe: { id: number; x: number; y: number; pulling: boolean; lastX: number; lastAt: number; speed: number } | null = null, swipedAt = 0;
   const letGo = () => { swipe = null; drag.target = 0; wake(); };
   stage.addEventListener('pointerdown', event => {
@@ -779,7 +782,10 @@ function initStage(): void {
     swipedAt = event.timeStamp;
     const dx = event.clientX - from.x, speed = event.timeStamp - from.lastAt > 90 ? 0 : from.speed;
     const flicked = Math.abs(dx) > FLICK_LEAST && Math.abs(speed) > FLICK && Math.sign(speed) === Math.sign(dx);
-    if (Math.abs(dx) > stageWidth * PULL_FAR || flicked) select(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    if (Math.abs(dx) <= Math.min(stageWidth * PULL_FAR, PULL_ENOUGH) && !flicked) return;
+    select(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    // (the pull has already dimmed the old copy: it goes on from there, and does not come back first)
+    if (!reducedMotion && scene !== current && !leaving) { leaving = true; dropMeta(); }
   });
   // (a stroke that pulled the stage is not also a tap on what is under it)
   stage.addEventListener('click', event => { if (event.timeStamp - swipedAt < 500) { event.preventDefault(); event.stopPropagation(); } }, true);

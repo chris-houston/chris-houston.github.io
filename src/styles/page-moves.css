@@ -5,6 +5,8 @@
 .site-header { view-transition-name: site-header; }
 ::view-transition-old(root) { animation-duration: .18s; }
 ::view-transition-new(root) { animation-duration: .34s; }
+/* the homepage's stage and an app's page are one picture: the two fades add up to it all the way */
+.is-same-stage::view-transition-old(root), .is-same-stage::view-transition-new(root) { animation-duration: .28s; animation-timing-function: linear; }
 ::view-transition-group(app-icon) { animation-duration: .52s; animation-timing-function: var(--ease-glide); }
 /* one picture throughout, not two fading through each other */
 ::view-transition-old(app-icon) { animation: none; opacity: 0; }
@@ -15,9 +17,15 @@
 /* the header is the same on both pages: the new one simply stands there */
 ::view-transition-old(site-header) { display: none; }
 ::view-transition-new(site-header) { animation: none; }
+/* (from a page that was scrolled the header is a band over that page's words: it goes with them, and then the new one is there) */
+.has-moved-band::view-transition-old(site-header) { display: block; animation: icon-leaves .16s ease both; }
+.has-moved-band::view-transition-new(site-header) { animation: header-comes .16s ease .14s both; }
+@keyframes header-comes { from { opacity: 0; } }
 /* what was already on the screen does not arrive again: the header, and the icon that travelled */
 .has-moved .site-header { opacity: 1; transition: none; }
 .has-moved .site-header-mark .standing b { animation: none; }
 .has-moved-icon .app-set .stage-title:not(.is-mirror) .lockup-icon { animation: none; }
+/* (the name waits until the icon has passed) */
+.has-moved-icon .app-set .flat-name { animation-delay: .2s; }
 /* and from a stage on the homepage, neither do the lights, the phones and the name */
 .has-moved-stage .app-set :is(.stage-lights, .stage-washes, .stage-pools, .stage-contact, .rig, .phone, .phone-off, .lockup-icon, .flat-name, .stage-name-pool, .stage-name-contact) { animation: none !important; }

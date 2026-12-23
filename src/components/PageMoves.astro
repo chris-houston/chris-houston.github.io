@@ -30,8 +30,11 @@
       icon.style.viewTransitionName = 'app-icon';
       transition.finished.catch(function () {}).then(function () { icon.style.viewTransitionName = ''; });
     }
+    /* (a page that was scrolled has the header as a band: it goes with that page) */
+    function band(set) { try { var was = sessionStorage.getItem('moving-band'); if (set) sessionStorage.setItem('moving-band', '1'); else sessionStorage.removeItem('moving-band'); return was; } catch (error) { return null; } }
     addEventListener('pageswap', function (event) {
       keep(null);
+      band(event.viewTransition && scrollY > 8);
       var slug = event.viewTransition && mover(event.activation), icon = slug && iconOf(slug, pressed);
       pressed = null;
       if (icon && keep(slug)) lift(icon, event.viewTransition);
@@ -39,13 +42,18 @@
     addEventListener('pagereveal', function (event) {
       var slug = kept();
       keep(null);
+      var banded = band(false);
       if (!event.viewTransition) return;
       var root = document.documentElement, icon = slug && slug === mover(window.navigation && navigation.activation) && !root.classList.contains('stage-prelude') && iconOf(slug);
       root.classList.add('has-moved');
+      if (banded) root.classList.add('has-moved-band');
+      if (window.navigation && navigation.activation && navigation.activation.navigationType === 'traverse') root.classList.add('has-come-back');
       if (icon) {
         root.classList.add('has-moved-icon');
         /* from the homepage the app is already on a lit stage, and it stays lit */
         if (new URL(navigation.activation.from.url).pathname === '/') root.classList.add('has-moved-stage');
+        /* (between the two the stage is the same picture, and must not dip as one page fades into the other) */
+        if (root.classList.contains('has-moved-stage') || location.pathname === '/') root.classList.add('is-same-stage');
         lift(icon, event.viewTransition);
       }
     });

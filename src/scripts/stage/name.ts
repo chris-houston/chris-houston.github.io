@@ -27,7 +27,7 @@ const SINK_ICON = 0.26, SINK_LETTER = 0.27, SINK_SPEED = 3600, SINK_ALL = 0.6;
 /** Seconds a name caught in the air takes to go. */
 const LET_GO = 0.14;
 /** The arcs' heights in design pixels; where the way is long (stacked, over the phones) a share of the way instead, so both still come down onto the floor. */
-const ICON_ARC = 235, NAME_ARC = 190, ICON_ARC_SHARE = 0.44, NAME_ARC_SHARE = 0.36;
+const ICON_ARC = 235, NAME_ARC = 190, ICON_ARC_SHARE = 0.37, NAME_ARC_SHARE = 0.32;
 
 const seg = (t: number, from: number, to: number): number => clamp((t - from) / (to - from), 0, 1);
 const smooth = (v: number): number => v * v * (3 - 2 * v);

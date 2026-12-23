@@ -2,16 +2,17 @@
 /**
  * One app, alone on the homepage's stage (styles/stage.css): the same name, copy, phones, floor and light, each where the
  * homepage has it at every size, so coming from there nothing moves. It has no dock and is drawn at rest, and arrives once
- * (styles/pages.css). Under the floor: what it is in a sentence or two, with help and the policies beside it; then, for
- * the apps that have more to show than their phones at the top, a second row on a floor lit in the app's colour
- * (data/app-gallery.ts); and last the next app in the order of src/data/apps.ts, coming up out of the floor: the whole
- * band is the link to it.
+ * (styles/app-page.css). What it is in a sentence or two, with help and the policies (About.astro), is under its stores on
+ * a desktop's stage, and under the floor on anything narrower. An app that has more to show than its phones at the top has
+ * a second row on a floor lit in its colour (data/app-gallery.ts); where that is two pictures the words stand beside them.
+ * Last is the next app in the order of src/data/apps.ts, coming up out of the floor: the whole band is the link to it.
  */
 import '../../styles/flat-name.css';
 import '../../styles/stage.css';
 import '../../styles/show.css';
 import '../../styles/app-page.css';
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import About from '../../components/About.astro';
 import Phone from '../../components/home/Phone.astro';
 import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
 import { appGalleries } from '../../data/app-gallery';
@@ -27,10 +28,13 @@ const slots = stageSlots(stage);
 const nameHtml = lockupHtml(app.slug, app.icon);
 const gallery = appGalleries[app.slug];
 const pictures = gallery ? ('phones' in gallery ? gallery.phones.length : gallery.posters.length) : 0;
+/** What follows the first screen: a full row of pictures, two that share their floor with the words, or nothing but the next app. */
+const second = !gallery ? 'none' : pictures > 2 ? 'row' : 'pair';
 const isLlama = app.slug === 'daily-llama';
 const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[next.slug], nextRgb = nextStage.rgb.join(',');
 ---
 <SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`} share={app.slug} shareAlt={`${app.name}, beside its screens`}>
+  <div class:list={['app-first', `has-${second}`]} style={`--rgb:${rgb}`}>
   <section class="stage app-set" data-phones={stageSides(stage)} style={`--rgb:${rgb};--name-rgb:${rgb};--name-w:${Math.round(lockupWidth(shape))};--name-h:${shape.height}`} aria-labelledby="app-title">
     <div class="stage-lights" aria-hidden="true"><div class="light-set"><i class="light-cone"></i><i class="light-halo"></i></div></div>
     <div class="stage-washes" aria-hidden="true"><div class="light-set"><i class="light-wash"></i></div></div>
@@ -57,20 +61,13 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
     </div></div>
   </section>
 
-  <section class="wrap app-about" aria-label={`About ${app.name}`}>
-    <div class="app-words">
-      <p class="app-lead">{app.description}</p>
-      {isLlama && <p class="app-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
-    </div>
-    <ul class="app-links">
-      <li><a class="text-link" href={`/support/?app=${app.slug}`} aria-label={`Get help with ${app.name}`}>Get help</a></li>
-      {app.privacy && <li><a class="text-link" href={app.privacy}>Privacy policy</a></li>}
-      {app.terms && <li><a class="text-link" href={app.terms}>Terms of service</a></li>}
-    </ul>
-  </section>
+  {second !== 'pair' && <About class="wrap" app={app} />}
+  </div>
+  {isLlama && <p class="wrap app-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
 
   <div class="reveals">
-    {gallery && <section class:list={['show', 'phones' in gallery ? 'is-phones' : 'is-posters']} style={`--rgb:${rgb};--count:${pictures}`} aria-label="Screenshots" data-reveal data-show>
+    {gallery && <section class:list={['show', 'phones' in gallery ? 'is-phones' : 'is-posters', { 'has-words': second === 'pair' }]} style={`--rgb:${rgb};--count:${pictures}`} aria-label="Screenshots" data-reveal data-show>
+      {second === 'pair' && <About class="wrap" app={app} />}
       <div class="wrap show-top">
         <div class="arrow-keys" data-show-keys hidden>
           <button type="button" aria-label="Previous screenshots"><Fragment set:html={ARROW_LEFT} /></button>
@@ -99,7 +96,7 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
       <span class="wrap next-stand">
         <span class="next-copy">
           <span class="next-tag">{next.tagline}<Fragment set:html={ARROW_RIGHT} /></span>
-          <span class="next-name"><span class="lockup" set:html={lockupHtml(next.slug, next.icon)} /></span>
+          <span class="next-name" data-rise><span class="lockup" set:html={lockupHtml(next.slug, next.icon)} /></span>
         </span>
         <span class="next-picture"><Phone app={next} screen={nextStage.screens[1]} decorative loading="lazy" /></span>
       </span>

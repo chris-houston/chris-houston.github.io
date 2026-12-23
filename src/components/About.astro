@@ -1,0 +1,14 @@
+---
+/** What an app is, in a sentence or two, with the way to help and the policies it has (an app's page; styles/app-page.css). */
+import type { App } from '../data/apps';
+interface Props { app: App; class?: string; }
+const { app, class: className } = Astro.props;
+---
+<section class:list={['app-about', className]} aria-label={`About ${app.name}`}>
+  <p class="app-lead">{app.description}</p>
+  <ul class="app-links">
+    <li><a class="text-link" href={`/support/?app=${app.slug}`} aria-label={`Get help with ${app.name}`}>Get help</a></li>
+    {app.privacy && <li><a class="text-link" href={app.privacy}>Privacy policy</a></li>}
+    {app.terms && <li><a class="text-link" href={app.terms}>Terms of service</a></li>}
+  </ul>
+</section>
