@@ -127,21 +127,22 @@
 .stage.is-fading .rig { animation: stage-rig-fade .24s ease-out; }
 @keyframes stage-rig-fade { from { opacity: 0; } }
 
-/* ---------- the app's name: a slab of type standing on the floor beside the phones (markup: slabHtml; drawing: slab.css).
-   Its box is the stage down to the floor line. The line box is exactly the face's ascent above the baseline, so the
-   letters' feet are the bottom edge of the slab: scripts/stage/name stands every letter up about that line, looked at
-   from straight in front of the name with the eye level with the floor. At rest the walls are drawn
-   toward the phones, where the house is looked at from and where the light is. ---------- */
-.stage-title { position: absolute; left: 0; top: 0; width: 100%; height: var(--ny); z-index: 2; pointer-events: none; margin: 0; scroll-margin-top: calc(var(--nu) * 1000);   /* (the name's unit, where scripts/stage reads it) */
- 
-  font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: 0; line-height: .668; white-space: nowrap; text-transform: uppercase; }
-.stage-title .slab { --slab-vp: calc(var(--fx) - max(20px, (100vw - var(--page-u) * 1248) / 2)); position: absolute; left: var(--cx); bottom: 0; font-size: calc(var(--nu) * 191); will-change: transform; }   /* (a layer of its own: nothing else on stage repaints it) */
-/* the floor shows the foot of the lit name and lets go of it fast; it never reaches the shelf or the phones. (The
-   first few pixels are whole: that is where each letter's own dark line lies.) */
-.stage-title.is-mirror { --hold: calc(var(--nu) * 2.6); z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%;
-  -webkit-mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .2) calc(var(--nu) * 20), transparent calc(var(--nu) * 54)); mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .2) calc(var(--nu) * 20), transparent calc(var(--nu) * 54)); }
-/* what the name puts on the floor: the light its lit face sends down in front of it, in the app's colour, and under
-   its feet the short soft shadow of a body standing there. scripts/stage/name fades both with the name's light. */
+/* ---------- the app's icon and its name standing on the floor beside the phones (markup: lockupHtml; drawing:
+   flat-name.css). Their box is the stage down to the line they stand on. scripts/stage/name sends the next ones out of
+   the dock, so the box is over the dock and the phones, and lets the old ones down through the floor, which hides them. ---------- */
+.stage-title { position: absolute; left: 0; top: 0; width: 100%; height: var(--ny); z-index: 9; pointer-events: none; margin: 0; scroll-margin-top: calc(var(--nu) * 1000); }   /* (the name's unit, where scripts/stage reads it) */
+.stage-title .lockup { position: absolute; left: var(--cx); bottom: 0; font-size: calc(var(--nu) * 100); }
+.stage-title .is-moving :is(.lockup-icon, .flat-letter) { will-change: transform; }
+.stage-title .is-sinking { clip-path: inset(-100vh -100vw 0 -100vw); }
+/* the floor shows the foot of them and lets go of it fast; it never reaches the shelf or the phones */
+.stage-title.is-mirror { z-index: 1; transform: scaleY(-1); transform-origin: 50% 100%; --reach: calc(var(--nu) * 74);
+  -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .17) calc(var(--reach) * .45), transparent var(--reach)); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .17) calc(var(--reach) * .45), transparent var(--reach)); }
+/* the landing: a wave of the app's colour along the floor, and a flash in the air behind the icon (scripts/stage/name) */
+.stage-name-wave, .stage-name-flash { --name-rgb: var(--rgb); position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; will-change: transform, opacity; }
+.stage-name-wave { width: 1000px; height: 500px; margin-left: -500px; transform-origin: 50% 0; background: radial-gradient(500px 500px at 50% 0, transparent 62%, rgb(var(--name-rgb)) 90%, transparent); }
+.stage-name-flash { width: 660px; height: 500px; margin: -250px 0 0 -330px; background: radial-gradient(closest-side, rgb(var(--name-rgb)), rgba(var(--name-rgb), .3) 50%, rgba(var(--name-rgb), .08) 75%, transparent); }
+/* what the name puts on the floor: a pool of the app's colour in front of it, and under its feet the short soft shadow
+   of a body standing there. scripts/stage/name fades both while a name is on its way. */
 .stage-name-pool, .stage-name-contact { --name-rgb: var(--rgb); position: absolute; z-index: 1; pointer-events: none; will-change: opacity; }
 .stage-name-pool { left: calc(var(--cx) - var(--nu) * 90); top: var(--ny); width: calc(var(--nu) * (var(--name-w, 524) + 180)); height: calc(var(--nu) * 104);
   background: radial-gradient(50% 100% at 50% 0, rgba(var(--name-rgb), .56), rgba(var(--name-rgb), .15) 46%, transparent 74%); }
@@ -372,11 +373,8 @@
   .light-pool::before { left: calc(var(--lfx) - var(--ru) * 430); width: calc(var(--ru) * 860); }
   /* the reflection lets go of the phones inside the band */
   .rig.is-mirror { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .36) 6%, transparent 17%); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .9), rgba(0, 0, 0, .36) 6%, transparent 17%); }
-  /* stacked, the name runs the width of the screen and is looked at from straight in front, with the phones' light
-     coming up from below it: no wall shows and the face falls off toward its top. */
-  .stage-title .slab { --slab-k: 0; --slab-fall: 180deg; }
-  .stage-title .slab i { --s0: var(--v0); --s1: var(--v1); }
-  .stage-title .slab i, .stage-title .slab b::before { text-shadow: none; }
+  /* stacked, the icon and the name are as wide as the column, or as tall as the name's block (scripts/stage/name-fit) */
+  .stage-title .lockup { font-size: min(calc(var(--col) * 100 / var(--name-w)), calc(var(--name-block) * 94 / var(--name-h))); }
   /* it stands on a line of its own, a step above the phones' floor: the line, a breath of the app's colour under it
      and the foot of the name in it, all let go of before the phones begin */
   .stage-title.is-mirror { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .16) calc(var(--gap-b) * .4), transparent calc(var(--gap-b) * .85)); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .16) calc(var(--gap-b) * .4), transparent calc(var(--gap-b) * .85)); }

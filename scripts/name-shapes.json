@@ -1,0 +1,22 @@
+{
+  "height": 180,
+  "names": {
+    "daily-llama": { "lines": ["DAILY", "LLAMA"], "widest": 603 },
+    "unblock-me-colors": { "lines": ["UNBLOCK ME", "COLORS"], "widest": 604 },
+    "gel-glide": { "lines": ["GEL", "GLIDE"], "widest": 568 },
+    "idle-harvest": { "lines": ["IDLE", "HARVEST"], "widest": 603 },
+    "idle-hobo": { "lines": ["IDLE", "HOBO"], "widest": 603 },
+    "grade-pal": { "lines": ["GRADE", "PAL"], "widest": 603 },
+    "elementals-alchemy": { "lines": ["ELEMENTALS", "ALCHEMY"], "widest": 704 },
+    "stack-em": { "lines": ["STACK", "EM"], "widest": 602 },
+    "woof": { "lines": ["WOOF"], "widest": 602 },
+    "north-pole": { "lines": ["NORTH", "POLE"], "widest": 601 },
+    "jokes": { "lines": ["JOKES!"], "widest": 629 },
+    "52-card-workout": { "lines": ["52 CARD", "WORKOUT"], "widest": 601 },
+    "i-dont-care": { "lines": ["I DON’T", "CARE"], "widest": 603 }
+  },
+  "pages": {
+    "support": { "lines": ["SUPPORT"], "widest": 9999, "height": 100 },
+    "apps": { "lines": ["APPS"], "widest": 9999, "height": 100 }
+  }
+}

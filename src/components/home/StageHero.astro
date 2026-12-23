@@ -4,26 +4,25 @@
  * honest screens for: `data-phones` on the stage says which sides are standing), lit in the
  * current app's colour, the app's name standing on the floor and a dock of every app's icon.
  *
- * This renders the complete default state (Daily Llama) as plain HTML, the name included: a slab of type standing on
- * the floor in the phones' light (slabHtml, slab.css), named for assistive tech by the <h1> that holds it, with its
- * pool of colour and its contact shadow on the floor. scripts/stage takes it over to switch apps.
+ * This renders the complete default state (Daily Llama) as plain HTML, the name included: the app's icon at the height
+ * of the text and the name in flat lettering beside it (lockupHtml, flat-name.css), named for assistive tech by the
+ * <h1> that holds them, with a pool of colour and a contact shadow on the floor. scripts/stage takes it over to switch apps.
  */
-import '../../styles/slab.css';
+import '../../styles/flat-name.css';
 import '../../styles/stage.css';
 import Phone from './Phone.astro';
 import { apps } from '../../data/apps';
 import { appStage, stageSides } from '../../data/app-stage';
-import { ARROW_LEFT, ARROW_RIGHT, metaHtml, nameLayout, slabHtml } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, metaHtml } from '../../lib/stage-markup';
+import { lockupHtml, lockupWidth, shapeOf } from '../../lib/flat-name';
 const app = apps[0];
 const stage = appStage[app.slug];
-const name = nameLayout(app);
-const nameHtml = slabHtml(name.lines);
+const shape = shapeOf(app.slug);
+const nameHtml = lockupHtml(app.slug, app.icon);
 const rgb = stage.rgb.join(',');
-// The default name as the script sizes it with the shipped display face (font size and width in name units), so the
-// page is laid out correctly before the script runs or without it.
-const ssrFit = { size: name.size, width: Math.round(name.width) };
-const nameStyle = `font-size:calc(var(--nu) * ${ssrFit.size});--name-rgb:${rgb}`;
-const floorStyle = `--name-rgb:${rgb};--name-w:${ssrFit.width}`;
+// (--name-w and --name-h size the name to its column in the stacked hero until the script has measured the stage)
+const nameStyle = `--name-rgb:${rgb};--name-w:${lockupWidth(shape)};--name-h:${shape.height}`;
+const floorStyle = `--name-rgb:${rgb};--name-w:${Math.round(lockupWidth(shape))}`;
 // the phones are painted back to front: left, right, then the centre one on top
 const order = [0, 2, 1] as const;
 ---
@@ -51,8 +50,10 @@ const order = [0, 2, 1] as const;
   </div>
 
   <i class="stage-name-pool" aria-hidden="true" style={floorStyle}></i>
-  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror><span class="slab is-floor" style={nameStyle} set:html={nameHtml}></span></div>
-  <h1 class="stage-title" aria-label={app.name} data-title><span class="slab" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
+  <i class="stage-name-flash" aria-hidden="true" style="display:none"></i>
+  <i class="stage-name-wave" aria-hidden="true" style="display:none"></i>
+  <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror><span class="lockup" style={nameStyle} set:html={nameHtml}></span></div>
+  <h1 class="stage-title" aria-label={app.name} data-title><span class="lockup" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
 
   <i class="stage-name-contact" aria-hidden="true" style={floorStyle}></i>
 
