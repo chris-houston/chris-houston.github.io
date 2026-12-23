@@ -73,7 +73,7 @@ const order = [0, 2, 1] as const;
 
   <div class="rig" data-rig>
     <div class="rig-world">
-      {order.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}${slot === 1 ? '' : ' is-side'}`} position={slot} depth loading={slot === 1 ? 'first' : undefined} />)}
+      {order.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}${slot === 1 ? '' : ' is-side'}`} position={slot} depth drawn loading={slot === 1 ? 'first' : undefined} />)}
     </div>
   </div>
 
