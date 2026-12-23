@@ -10,6 +10,9 @@
   (function () {
     if (!('onpagereveal' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var KEY = 'moving-icon', pressed = null;
+    /* (where the browser keeps nothing for a page, no icon travels) */
+    function keep(slug) { try { if (slug) sessionStorage.setItem(KEY, slug); else sessionStorage.removeItem(KEY); return true; } catch (error) { return false; } }
+    function kept() { try { return sessionStorage.getItem(KEY); } catch (error) { return null; } }
     addEventListener('click', function (event) { pressed = event.target.closest ? event.target.closest('a') : null; }, true);
     function slugOf(url) { var found = /^\/apps\/([^/]+)\/$/.exec(new URL(url).pathname); return found && found[1]; }
     /* the app whose icon travels: the one being opened, or else the one being left */
@@ -28,18 +31,23 @@
       transition.finished.catch(function () {}).then(function () { icon.style.viewTransitionName = ''; });
     }
     addEventListener('pageswap', function (event) {
-      sessionStorage.removeItem(KEY);
+      keep(null);
       var slug = event.viewTransition && mover(event.activation), icon = slug && iconOf(slug, pressed);
       pressed = null;
-      if (icon) { lift(icon, event.viewTransition); sessionStorage.setItem(KEY, slug); }
+      if (icon && keep(slug)) lift(icon, event.viewTransition);
     });
     addEventListener('pagereveal', function (event) {
-      var slug = sessionStorage.getItem(KEY);
-      sessionStorage.removeItem(KEY);
+      var slug = kept();
+      keep(null);
       if (!event.viewTransition) return;
       var root = document.documentElement, icon = slug && slug === mover(window.navigation && navigation.activation) && !root.classList.contains('stage-prelude') && iconOf(slug);
       root.classList.add('has-moved');
-      if (icon) { root.classList.add('has-moved-icon'); lift(icon, event.viewTransition); }
+      if (icon) {
+        root.classList.add('has-moved-icon');
+        /* from the homepage the app is already on a lit stage, and it stays lit */
+        if (new URL(navigation.activation.from.url).pathname === '/') root.classList.add('has-moved-stage');
+        lift(icon, event.viewTransition);
+      }
     });
   })();
 </script>

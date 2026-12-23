@@ -11,7 +11,6 @@
 /* the column: every page's left edge, and the header's */
 .wrap { position: relative; width: min(calc(var(--u) * 1248), calc(100% - var(--page-edge) * 2)); margin-inline: auto; }
 .display { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; letter-spacing: 0; color: var(--c-ink-display); }
-.grey { color: var(--c-ink-grey); }
 .band { padding-bottom: var(--space-section); }
 .lead { max-width: 34em; font-size: max(19px, calc(var(--u) * 23)); line-height: 1.42; letter-spacing: -.014em; text-wrap: pretty; }
 /* previous and next: the hero's two arrow buttons */
@@ -62,7 +61,9 @@
 /* ---------- a page's title (Support, not found): one size, one floor. The caps start
    64 design pixels under the header and the reflection is as short as the room under the line. ---------- */
 .page-set { --floor: calc(var(--u) * 216); --lx: calc(var(--u) * 150); }
+.page-set .floor-title { font-size: min(calc(var(--u) * var(--size)), calc((100vw - var(--page-edge) * 2) / 6)); }
 .page-set .floor-title.is-mirror { --fade: calc(var(--u) * 50); }
+.empty-body .btn { --btn-h: max(48px, calc(var(--u) * 50)); --btn-pad: calc(var(--u) * 24); --btn-text: max(16px, calc(var(--u) * 17)); }
 .page-body { padding-top: var(--space-inner); }
 
 /* ---------- an app's page: the homepage's stage for one app. The copy is at the top of the left column, the same
@@ -181,8 +182,8 @@
   .set-above { padding-top: calc(var(--header-h) + 40px); min-height: 0; }
   .set-below { min-height: 44px; }
   .floor-title { font-size: calc(var(--size-narrow) * 1px); }
-  /* (the longest title, NOTHING HERE, is 5.5 of its ems wide: on the narrowest screens it is as large as fits) */
-  .page-set .floor-title { font-size: min(calc(var(--size-narrow) * 1px), calc((100vw - 40px) / 5.6)); }
+  /* (the longest title, NOTHING HERE, is 5.9 of its ems wide: on the narrowest screens it is as large as fits) */
+  .page-set .floor-title { font-size: min(calc(var(--size-narrow) * 1px), calc((100vw - 40px) / 6)); }
   /* an app's name is sized for a 350px column and shrinks with a narrower one */
   .app-set .floor-title { font-size: calc(var(--size-narrow) * min(1px, (100vw - 40px) / 350)); }
   .page-set .floor-title.is-mirror { --fade: 40px; }

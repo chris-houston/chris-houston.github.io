@@ -89,6 +89,7 @@ const nextPoster = appPosters(next.slug)[0];
           {onAndroid(next) ? <Phone app={next} screen={nextStage.screens[1]} decorative /> : <img src={nextPoster.src} width={nextPoster.width} height={nextPoster.height} alt="" loading="lazy" />}
         </span>
       </span>
+      <i class="next-floor" data-floor></i>
     </a>
   </div>
 </SiteLayout>

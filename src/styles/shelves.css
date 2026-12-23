@@ -1,5 +1,5 @@
 /* Apps standing on a line (components/ShelfItem.astro): each icon has a short reflection under it, then its name and
-   tagline. The same in the homepage's last row (.more-row) and on /apps/ (wall.css). The page it is on sets the design
+   tagline. The same in the homepage's last row (.more-row) and on /apps/ (apps.css). The page it is on sets the design
    pixel (--u); the list sets the icon's size (--icon) and how deep its reflection is (--dip). */
 .shelf-title { margin: 0; font-size: max(30px, calc(var(--u) * 40)); line-height: .92; font-weight: var(--display-weight); }
 .shelf-item { position: relative; display: block; border-radius: calc(var(--u) * 10); -webkit-tap-highlight-color: transparent; }
@@ -11,8 +11,8 @@
 .shelf-item-reflection img { transform: scaleY(-1); }
 .shelf-item-name { position: relative; display: block; margin-top: calc(var(--dip) + var(--u) * 8); font-size: max(15px, calc(var(--u) * 16)); line-height: 1.2; font-weight: 600; letter-spacing: -.018em; color: var(--c-ink); }
 .shelf-item-tagline { position: relative; display: block; margin-top: calc(var(--u) * 4); font-size: max(14px, calc(var(--u) * 14)); line-height: 1.32; color: var(--c-ink-grey); text-wrap: balance; }
-/* the app's own light on the line, under a pointer or the keyboard */
-.shelf-item-light { position: absolute; left: calc(var(--icon) * -.4); top: var(--icon); width: calc(var(--icon) * 1.8); height: calc(var(--icon) * .34); opacity: 0; pointer-events: none; transition: opacity .3s ease;
+/* the app's own light on the line: faint, and full under a pointer or the keyboard */
+.shelf-item-light { position: absolute; left: calc(var(--icon) * -.4); top: var(--icon); width: calc(var(--icon) * 1.8); height: calc(var(--icon) * .34); opacity: .26; pointer-events: none; transition: opacity .3s ease;
   background: radial-gradient(50% 100% at 50% 0, rgb(var(--c)), rgba(var(--c), .72) 30%, rgba(var(--c), .22) 66%, rgba(var(--c), 0)); }
 @media (hover: hover) { .shelf-item:hover > .shelf-item-light { opacity: 1; } }
 .shelf-item:focus-visible > .shelf-item-light { opacity: 1; }
@@ -33,7 +33,7 @@
   .more-row .shelf-item-name { margin: 0; align-self: end; }
   .more-row .shelf-item-tagline { display: block; }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
   .more-row { --gap: 20px; --icon: calc((100vw - var(--page-edge) * 2 - var(--gap) * 2) / 3); --dip: calc(var(--icon) * .2); gap: 24px var(--gap); }
   .more-row .shelf-item { display: block; }
   .more-row .shelf-item-reflection { display: block; }

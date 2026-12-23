@@ -203,8 +203,8 @@ function initStage(): void {
       x = (gutter + nameFit.width(apps[scene].slug) * nameUnit + stageWidth - gutter) / 2 - mid - fanX;
       alone = sides === 'none' ? 1 : 0;
     }
-    // on its side in a small window the phones never walk in under the copy: they stop short of its column
-    if (compact && !stacked && sides !== 'both') x = Math.max(x, gutter + copy!.offsetWidth + NAME_AIR * unit + groupWidth(sides) / 2 - mid - fanX);
+    // on its side in a small window two phones keep the places they have among three, and one alone stops short of the copy's column
+    if (compact && !stacked && sides !== 'both') x = sides === 'none' ? Math.max(x, gutter + copy!.offsetWidth + NAME_AIR * unit + groupWidth(sides) / 2 - mid - fanX) : 0;
     shift.target = x; solo.target = alone;
     if (cut) { shift.snap(); solo.snap(); }
     // the link over the phones goes where they go
@@ -353,11 +353,11 @@ function initStage(): void {
   }
 
   /* ---------- choosing an app ---------- */
-  function select(index: number, direction = 0): void {
+  function select(index: number, way = 0): void {
     const i = ((index % COUNT) + COUNT) % COUNT;
     endIntro();
     if (i === current) return;
-    const dir = direction || (i > current ? 1 : -1);
+    const dir = way || (i > current ? 1 : -1);
     if (!frameId) frameNow = performance.now();
     if (name.eta > 0 && !leaving) { leaving = true; dropMeta(); }   // (choosing on while an icon is in the air: no copy stays behind without its name)
     current = i;
@@ -386,6 +386,7 @@ function initStage(): void {
     swapMeta(index);
     $('.stage-meta', copy!)?.classList.remove('is-in');
     colourA = [...rgbOf(index)]; colourB = [...colourA];
+    paintSets('a', colourA); paintSets('b', colourB);
     stage!.style.setProperty('--rgb', colourA.join(','));
     indicator.set(index); iconScale.forEach(spring => spring.set(1));
     updateShelf();

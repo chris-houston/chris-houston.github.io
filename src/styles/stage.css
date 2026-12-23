@@ -2,12 +2,13 @@
    board and scales to whatever frame it is given. scripts/stage reads the same units back
    from the DOM, so the layout below is the single source of truth for positions. */
 .stage {
-  --u: min(calc(100vw / 1440), calc(100vh / 900));
+  --u: min(calc(100vw / 1440), calc(100vh / 900), 1.36px);   /* (it stops growing where the page's column does, or a little after) */
   --xw: calc(100vw - var(--u) * 1440);
   --xh: calc(100vh - var(--u) * 900);
   --cx: var(--gutter);                                    /* copy column left edge: the page's gutter, as the header's */
   --cu: max(var(--u), .82px);                             /* the copy's own unit: it stops shrinking before its text is too small to read */
-  --fx: calc(100vw - var(--u) * 385 - var(--xw) * .36);   /* fan centre: the fan of three ends on the page's right edge */
+  /* fan centre: the fan of three ends on the page's right edge (the gutter again, as a length: --fx is used where a percentage would be of something else) */
+  --fx: calc(100vw - max(var(--page-edge), (100vw - var(--page-u) * 1248) / 2) - var(--ru) * 314);
   --fy: calc(var(--u) * 684 + var(--xh) * .5);            /* floor line */
   --ny: var(--fy);                                        /* the line the name stands on */
   --cy: calc(var(--header-h) + var(--u) * 56);            /* the copy's top edge: the same place for every app */
@@ -20,7 +21,7 @@
   font-size: calc(var(--u) * 16); line-height: normal; user-select: none; -webkit-user-select: none;
 }
 @supports (height: 100dvh) {
-  .stage { --u: min(calc(100vw / 1440), calc(100dvh / 900)); --xh: calc(100dvh - var(--u) * 900); height: 100dvh; min-height: 100dvh; }
+  .stage { --u: min(calc(100vw / 1440), calc(100dvh / 900), 1.36px); --xh: calc(100dvh - var(--u) * 900); height: 100dvh; min-height: 100dvh; }
 }
 .stage ul { list-style: none; padding: 0; }
 .stage button { background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -404,6 +405,8 @@
      Daily Llama's rating stands beside it */
   .meta-cta { margin-top: calc(var(--cu) * 16); display: grid; grid-template-columns: auto auto 1fr; justify-items: start; gap: calc(var(--cu) * 8); }
   .meta-cta .btn { --btn-pad: 0; --btn-text: max(15px, calc(var(--bu) * 15.5)); grid-row: 2; grid-column: 1 / -1; width: calc(var(--cu) * 122); }
+  /* (an app in one store has room for it on the first row) */
+  .meta-cta:not(:has(.is-ios + .is-play)) .btn { grid-row: 1; grid-column: 2; }
   /* (the badges are drawn in their own unit, --bu) */
   .stage .store-badge { flex: none; padding: 0 calc(var(--bu) * 14) 0 calc(var(--bu) * 11); gap: calc(var(--bu) * 8); border-radius: calc(var(--bu) * 10); }
   .stage .store-badge svg { width: calc(var(--bu) * 23); height: calc(var(--bu) * 23); }

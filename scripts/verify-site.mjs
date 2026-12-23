@@ -43,7 +43,7 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
   if (!legacy) {
     if ((html.match(/<h1(?:\s|>)/g) ?? []).length !== 1) failures.push(`${page}: expected one main heading`);
     if (!/<meta name="description" content="[^"]+"/.test(html)) failures.push(`${page}: missing description`);
-    if (!/<link rel="canonical"/.test(html)) failures.push(`${page}: missing canonical URL`);
+    if (page !== '404.html' && !/<link rel="canonical"/.test(html)) failures.push(`${page}: missing canonical URL`);
     if (/<(?:a|link)[^>]+href="[^"]*\/resume(?:\/|\.)/.test(html)) failures.push(`${page}: links to retired résumé`);
     for (const image of html.matchAll(/<img\b[^>]*>/g)) if (!/\balt=/.test(image[0])) failures.push(`${page}: image without alt attribute`);
   }

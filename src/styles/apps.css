@@ -24,10 +24,11 @@
 
 /* ---------- the wall: every app in one order, two rows of six beside the first, which is as tall as both rows. The
    first icon's foot is on the second row's line. --icon is sized so that all of it is exactly the column's width:
-   the first is 2 icons and the text between the rows (--text) wide, then come 6 icons and 6 gaps. ---------- */
+   the first is 2 icons and the text between the rows (--text) wide, then come --n icons and as many gaps. The filter
+   gives the wall fewer columns (the page's script sets --n), so what is left still fills two rows. ---------- */
 .apps-body { padding-top: calc(var(--u) * 26); padding-bottom: calc(var(--u) * 70); }
-.wall { --gap: calc(var(--u) * 30); --text: max(132px, calc(var(--u) * 124)); --col: min(calc(var(--u) * 1248), calc(100vw - var(--page-edge) * 2)); --icon: calc((var(--col) - var(--text) - var(--gap) * 6) / 8); --first: calc(var(--icon) * 2 + var(--text)); --dip: calc(var(--icon) * .2);
-  position: relative; display: grid; grid-template-columns: var(--first) repeat(6, var(--icon)); grid-auto-rows: calc(var(--icon) + var(--text)); column-gap: var(--gap); margin: 0; }
+.wall { --gap: calc(var(--u) * 30); --n: 6; --text: max(134px, calc(var(--u) * 134)); --col: min(calc(var(--u) * 1248), calc(100vw - var(--page-edge) * 2)); --icon: calc((var(--col) - var(--text) - var(--gap) * var(--n)) / (var(--n) + 2)); --first: calc(var(--icon) * 2 + var(--text)); --dip: calc(var(--icon) * .2);
+  position: relative; display: grid; grid-template-columns: var(--first) repeat(var(--n), var(--icon)); grid-auto-rows: calc(var(--icon) + var(--text)); column-gap: var(--gap); margin: 0; }
 .wall::before, .wall::after { content: ""; position: absolute; left: calc(var(--first) + var(--gap)); right: 0; top: var(--icon); height: 1px; background: rgba(255, 255, 255, .12); pointer-events: none; }
 .wall::after { left: 0; top: var(--first); }
 .wall li { position: relative; min-width: 0; }
@@ -38,8 +39,8 @@
 .wall .is-first .shelf-item-tagline { font-size: max(16px, calc(var(--u) * 17)); }
 .wall .is-first .shelf-item-light { left: calc(var(--icon) * -.2); width: calc(var(--icon) * 1.4); height: calc(var(--u) * 80); }
 
-/* (the last in a row ends inside the page's margin) */
-@media (min-width: 1100px) { .wall li:is(:nth-child(7), :nth-child(13)) .shelf-item-tagline { width: 100%; } }
+/* (the longest one, 52 Card Workout's, at the end of its row: set a hair tighter it stays inside the page's margin on two lines) */
+@media (min-width: 1100px) { .wall li:nth-child(7) .shelf-item-tagline { width: calc(100% + 6px); letter-spacing: -.025em; } }
 
 /* ---------- on load, once: the letters rise through the floor line, the filter fades in ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -67,9 +68,11 @@
 /* a phone on its side: six, so that the first is not the whole screen */
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .apps-top { --cap: 72px; padding-top: calc(var(--header-h) + 32px); }
-  .wall { --gap: 20px; --cell: calc((var(--col) - var(--gap) * 5) / 6); --text: 104px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .wall { --gap: 20px; --cell: calc((var(--col) - var(--gap) * 5) / 6); --text: 96px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .wall .shelf-item-name { font-size: 14px; }
-  .wall .shelf-item-tagline { font-size: 13px; }
+  .wall li:not(.is-first) .shelf-item-tagline { display: none; }
+  .wall .is-first .shelf-item-name { margin-top: 26px; font-size: 18px; }
+  .wall .is-first .shelf-item-tagline { margin-top: 2px; font-size: 13px; letter-spacing: -.01em; white-space: nowrap; }
 }
 
 /* ---------- a phone: the filter is under the title, as wide as the column, and stands on the line alone. The first app

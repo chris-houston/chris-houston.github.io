@@ -1,13 +1,13 @@
 /* The lower half of an app's page: its store posters standing on a floor lit in its colour, then the next app coming up
    out of the floor. Both arrive once as they come into view (scripts/reveal.ts). */
-.is-page main .app-about { padding-bottom: calc(var(--u) * 64); }
+.is-page main .app-about { padding-bottom: calc(var(--u) * 40); }
 
 /* ---------- the posters. Up to five fill the page's column or stand in its middle; more run off the right edge and
    scroll sideways, starting at the column's left edge, with two arrow buttons over the row's right end ---------- */
 .show { --under: calc(var(--u) * 112); --gap: calc(var(--u) * 24); --n: clamp(4, var(--count), 5); --w: calc((min(var(--u) * 1248, 100vw - var(--page-edge) * 2) - var(--gap) * (var(--n) - 1)) / var(--n)); position: relative; isolation: isolate; overflow: clip; padding-top: calc(var(--u) * 16); }
 .show::before { content: ""; position: absolute; inset: 0 0 var(--under); z-index: -1; background: radial-gradient(75% 88% at 50% 100%, rgba(var(--rgb), .5), rgba(var(--rgb), .16) 55%, transparent 85%); }
 .show::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: var(--under); border-top: 1px solid rgba(var(--rgb), .7); background: linear-gradient(rgba(var(--rgb), .34), transparent); -webkit-mask-image: linear-gradient(#000 20%, transparent); mask-image: linear-gradient(#000 20%, transparent); }
-.show-top { height: calc(var(--u) * 60); }
+.show-top { height: max(52px, calc(var(--u) * 52)); }
 .show-top .arrow-keys { position: absolute; right: 0; top: 0; }
 .is-page main .show-row { display: flex; gap: var(--gap); margin: 0; padding: 0 var(--gutter); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; }
 .show-row::-webkit-scrollbar { display: none; }
@@ -18,12 +18,13 @@
 .show-stand { position: relative; }
 .show-stand img { width: 100%; height: auto; border-radius: calc(var(--w) * .075); background: rgba(var(--rgb), .22); }
 .show-stand img:first-child { box-shadow: 0 0 calc(var(--u) * 40) rgba(0, 0, 0, .35); }
-.show-stand .show-mirror { position: absolute; left: 0; top: calc(100% + 1px); transform: scaleY(-1); opacity: .3; -webkit-mask-image: linear-gradient(0deg, #000, transparent 22%); mask-image: linear-gradient(0deg, #000, transparent 22%); }
+.show-stand .show-mirror { position: absolute; left: 0; top: calc(100% + 1px); transform: scaleY(-1); opacity: .3; -webkit-mask-image: linear-gradient(0deg, #000, transparent calc(var(--under) * .9)); mask-image: linear-gradient(0deg, #000, transparent calc(var(--under) * .9)); }
 
 /* ---------- the next app: its line and its name at the left, its first picture coming up out of the floor at the right ---------- */
-.next { --light: 76%; position: relative; isolation: isolate; display: block; margin-top: calc(var(--u) * 72); overflow: clip; border-bottom: 1px solid rgba(var(--rgb), .8); -webkit-tap-highlight-color: transparent; }
+.next { --light: 76%; position: relative; isolation: isolate; display: block; margin-top: calc(var(--u) * 28); overflow: clip; border-bottom: 1px solid rgba(var(--rgb), .8); -webkit-tap-highlight-color: transparent; }
 .next::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 120% at var(--light) 100%, rgba(var(--rgb), .6), rgba(var(--rgb), .18) 55%, transparent 85%); }
 .next:focus-visible { outline-offset: -4px; }
+.next-floor { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; }
 .next-stand { display: flex; justify-content: space-between; align-items: flex-end; height: calc(var(--u) * 400); }
 .next-copy { display: flex; flex-direction: column; gap: calc(var(--u) * 40); }
 .next-tag { display: block; text-wrap: balance; font-size: max(22px, calc(var(--u) * 28)); line-height: 1.14; font-weight: 600; letter-spacing: -.028em; }
@@ -40,13 +41,13 @@
 .is-live .show::before, .is-live .show::after, .is-live .next::before { opacity: 0; transition: opacity .9s ease; }
 .is-live .is-shown::before, .is-live .is-shown::after { opacity: 1; }
 .is-live .show-stand { opacity: 0; transform: translateY(calc(var(--u) * 90)); }
-.is-live .is-shown .show-stand { opacity: 1; transform: none; transition: opacity .4s ease, transform .8s var(--ease-out); transition-delay: calc(min(var(--k), 5) * 60ms); }
+.is-live .is-standing .show-stand { opacity: 1; transform: none; transition: opacity .4s ease, transform .8s var(--ease-out); transition-delay: calc(min(var(--k), 5) * 60ms); }
 .is-live .next-picture { translate: 0 100%; }
-.is-live .is-shown .next-picture { translate: 0 0; transition: translate .9s var(--ease-out) .06s, transform .5s var(--ease-out); }
+.is-live .is-standing .next-picture { translate: 0 0; transition: translate .9s var(--ease-out) .06s, transform .5s var(--ease-out); }
 .is-live .next-name { clip-path: inset(-20px -100vw 0); }
 .is-live .next-name :is(.lockup-icon, .flat-name) { transform: translateY(110%); }
-.is-live .is-shown .next-name :is(.lockup-icon, .flat-name) { transform: none; transition: transform .75s var(--ease-out) .1s; }
-.is-live .is-shown .next-name .flat-name { transition-delay: .18s; }
+.is-live .is-standing .next-name :is(.lockup-icon, .flat-name) { transform: none; transition: transform .75s var(--ease-out) .1s; }
+.is-live .is-standing .next-name .flat-name { transition-delay: .18s; }
 .is-live .next-tag { opacity: 0; }
 .is-live .is-shown .next-tag { opacity: 1; transition: opacity .5s ease .25s; }
 
@@ -54,12 +55,12 @@
   .show { --n: clamp(3, var(--count), 3.4); }
 }
 /* a phone: about one and a third posters across; the next app is one column, its picture in the middle */
-@media (max-width: 760px) {
+@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
   .show { --under: 88px; --gap: 14px; --w: 68vw; }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
-  .is-page main .app-about { padding-bottom: 40px; }
-  .next { --light: 50%; margin-top: 52px; }
+  .is-page main .app-about { padding-bottom: 28px; }
+  .next { --light: 50%; margin-top: 28px; }
   .next-stand { display: block; height: auto; padding-top: 34px; }
   .next-copy { gap: 26px; }
   .next-tag { font-size: 25px; }
@@ -69,7 +70,7 @@
 }
 /* a phone on its side */
 @media (min-width: 541px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .show { --w: 190px; --gap: 16px; }
+  .show { --w: min(190px, calc((100vh - var(--header-h) - 40px) / 2.164)); --gap: 16px; }   /* (a whole poster fits under the header) */
   .next-stand { height: 240px; }
   .next-picture { --w: 170px; height: 200px; margin-right: 40px; }
   .next-picture .phone { --w: 170px; }

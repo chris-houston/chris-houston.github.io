@@ -47,27 +47,34 @@
 .is-live .scene :is(.lockup-icon, .flat-name) { transform: translateY(125%); }
 .is-live .scene .scene-pictures > * { translate: 0 105%; }
 .is-live .scene.is-shown .scene-wash, .is-live .scene.is-shown .scene-floor { opacity: 1; }
-.is-live .scene.is-shown .scene-pictures > * { translate: 0 0; transition: translate .9s var(--ease-out) .16s, transform .6s var(--ease-out); }
-.is-live .scene.is-shown .scene-pictures > .at-1 { transition-delay: .06s, 0s; }
-.is-live .scene.is-shown :is(.lockup-icon, .flat-name) { transform: none; transition: transform .75s var(--ease-out) .1s; }
-.is-live .scene.is-shown .flat-name { transition-delay: .18s; }
+.is-live .scene.is-standing .scene-pictures > * { translate: 0 0; transition: translate .9s var(--ease-out) .16s, transform .6s var(--ease-out); }
+.is-live .scene.is-standing .scene-pictures > .at-1 { transition-delay: .06s, 0s; }
+.is-live .scene.is-standing :is(.lockup-icon, .flat-name) { transform: none; transition: transform .75s var(--ease-out) .1s; }
+.is-live .scene.is-standing .flat-name { transition-delay: .18s; }
 .is-live .scene.is-shown :is(.scene-tag, .scene-get) { opacity: 1; transform: none; transition: opacity .5s ease .22s, transform .7s var(--ease-out) .22s; }
 .is-live .scene.is-shown .scene-get { transition-delay: .3s; }
 
 /* narrower than a desktop the stores leave no room for the button: the name and the pictures are the way to the app's page */
 @media (max-width: 1099px) { .scene-get .btn { display: none; } }
 
-/* ---------- a phone: one column. The line, the stores, the name as wide as the column, then the pictures on the floor ---------- */
-@media (max-width: 760px) {
+/* ---------- a phone: one column. The name as wide as the column, the line, the stores, then the pictures on the floor ---------- */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 540px) {
   .scene, .scene.is-flipped { --s: min(.72px, calc((100vw - 40px) / 485)); --under: 88px; --light: 50%; padding-top: 44px; }
   .scene-above, .is-flipped .scene-above { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 28px; width: calc(100% - var(--page-edge) * 2); height: auto; }
   .scene-copy { width: auto; height: auto; }
-  .scene-tag { font-size: 25px; }
+  .scene-tag { margin-top: 20px; font-size: 25px; }
   .scene-get { gap: 8px; margin-top: 16px; }
-  .home-sections .scene-name { margin-top: 26px; font-size: min(calc((100vw - var(--page-edge) * 2) * 100 / var(--name-w)), calc(11200px / var(--name-h))); }
+  .home-sections .scene-name { order: 0; margin-top: 0; font-size: min(calc((100vw - var(--page-edge) * 2) * 100 / var(--name-w)), calc(11200px / var(--name-h))); }
   .scene-pictures { width: 100%; height: calc(var(--s) * 584); }
   .scene-floor .scene-above { position: absolute; left: var(--page-edge); top: 0; }
   .scene-floor .scene-copy { display: none; }
+}
+/* a small phone on its side: type and buttons as small as they may be, so the copy still ends above the name */
+@media (min-width: 541px) and (max-width: 760px) and (orientation: landscape) {
+  .scene { --u: .86px; }
+  .scene-tag { font-size: 20px; }
+  .scene-get { gap: 6px; margin-top: 12px; }
+  .scene-copy { height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-pictures > * { transition: none; }

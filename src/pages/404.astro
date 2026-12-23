@@ -6,7 +6,7 @@ import ShelfItem from '../components/ShelfItem.astro';
 import { apps } from '../data/apps';
 import '../styles/shelves.css';
 ---
-<SiteLayout title="Page not found · Houston Apps" description="There is no page at this address. The link may be old.">
+<SiteLayout title="Page not found · Houston Apps" description="There is no page at this address. The link may be old." listed={false}>
   <section class="set page-set is-plain" aria-labelledby="empty-title">
     <div class="wrap set-above"><FloorTitle lines={['Nothing here']} id="empty-title" /></div>
     <div class="wrap set-below" aria-hidden="true"><i class="set-pool"></i><FloorTitle lines={['Nothing here']} mirror /></div>

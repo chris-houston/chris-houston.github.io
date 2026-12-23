@@ -1,5 +1,5 @@
 // Draws the pictures a link to the site is shown with (public/images/share/<page>.jpg, 1200 x 630): each app's own stage
-// with its name and its phones, and for every other page the site's name beside Daily Llama's phones.
+// with its name and its phones, and for every other page the site's name beside the phones of three apps.
 // Run it after an app's name, icon, colour or screens change. It photographs the built site, so first:
 //   npm run build && npm run preview
 // then, with Playwright installed anywhere Node can find it (it is not one of the site's own dependencies):
@@ -32,9 +32,17 @@ const style = `
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
 for (const slug of ['home', ...apps.map(app => app.slug)]) {
-  await page.goto(`${site}/apps/${slug === 'home' ? 'daily-llama' : slug}/`);
+  await page.goto(`${site}/apps/${slug === 'home' ? 'idle-hobo' : slug}/`);
   await page.addStyleTag({ content: style });
   await page.evaluate(async home => {
+    if (home) for (const [side, slug] of [['s0', 'idle-harvest'], ['s2', 'woof']]) {
+      const other = new DOMParser().parseFromString(await (await fetch(`/apps/${slug}/`)).text(), 'text/html');
+      for (const old of document.querySelectorAll(`.app-phones .${side}`)) {
+        const phone = document.importNode(other.querySelector('.app-phones .s1'), true);
+        phone.classList.replace('s1', side);
+        old.replaceWith(phone);
+      }
+    }
     if (home) for (const title of document.querySelectorAll('.app-set .floor-title')) title.outerHTML = '<div class="card-title" style="margin-top:auto"><span>Houston</span><b>Apps</b></div>';
     // the name is as wide as the room beside the phones, and at most as large as on the page
     const lockup = document.querySelector('.app-copy .lockup'), left = Math.min(...Array.from(document.querySelectorAll('.app-phones .phone'), phone => phone.getBoundingClientRect().left));

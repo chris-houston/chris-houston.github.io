@@ -40,7 +40,7 @@ const order = [0, 2, 1] as const;
         : <span class={`poster at-${at}`}><img src={pictures[at].src} width={pictures[at].width} height={pictures[at].height} alt="" loading="lazy" draggable="false" /></span>)}
     </a>
   </div>
-  <div class="scene-floor" aria-hidden="true">
+  <div class="scene-floor" aria-hidden="true" data-floor>
     <div class="scene-above">
       <div class="scene-copy"><div class="scene-name"><span class="lockup" set:html={name} /></div></div>
       <div class:list={['scene-pictures', { 'is-phones': phones }]}>
