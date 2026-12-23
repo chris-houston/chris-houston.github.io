@@ -8,6 +8,7 @@
  * from where it was to where the new layout puts it. Only transforms, opacity and the growing icon's corners move.
  */
 import { TILES, headlineHtml, iconSrc, tileBox, tileRadius } from '../lib/big-icon';
+import { burst } from './burst';
 
 export type ChosenApp = { slug: string; name: string; rgb: string };
 
@@ -265,7 +266,7 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
     buttons[to].focus();
   });
 
-  /* ---------- on load: an app the address names is already chosen; else the icon is put together from its tiles ---------- */
+  /* ---------- on load: an app the address names is already chosen; else the icon arrives (scripts/burst.ts) ---------- */
   if (requested && buttons.some(button => button.dataset.app === requested)) {
     choose(requested, false);
     return;
@@ -276,11 +277,19 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
     section.classList.add('is-ready');
     if (chosen || calm.matches) return;
     headline(null, 'stand');
-    for (const { tiles } of drawings) tiles.forEach((tile, index) => {
-      const box = tileBox(TILES[index]), dx = box.x + box.size / 2 - 50, dy = box.y + box.size / 2 - 50, out = 55 / box.size;
-      tile.animate([{ transform: `translate(${dx * out}%, ${dy * out}%) scale(.86)`, opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'none', opacity: 1 }],
-        { duration: 720, delay: Math.hypot(dx, dy) * 5, easing: EASE, fill: 'backwards' });
+    section.classList.add('is-arriving');
+    const arrive = burst(drawings.map(({ tiles }) => tiles), () => {
+      section.classList.remove('is-arriving');
+      icon.removeEventListener('click', early);
+      icon.removeEventListener('focusin', arrive);
     });
+    // nobody has to wait for it: a press ends it and goes to the tile whose place that is, and so does the keyboard
+    const early = (event: MouseEvent) => {
+      arrive();
+      if (event.target === icon) document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.big-tile')?.click();
+    };
+    icon.addEventListener('click', early);
+    icon.addEventListener('focusin', arrive);
   };
   // it waits for its pictures and its lettering, but not for long
   const pictures = buttons.map(button => button.querySelector('img')?.decode().catch(() => undefined));

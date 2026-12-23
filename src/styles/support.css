@@ -42,8 +42,13 @@
 /* the chosen app's icon, growing out of its tile until it is the whole shape */
 .big-full { position: absolute; z-index: 3; inset: 0; overflow: hidden; visibility: hidden; transform-origin: 0 0; }
 .is-filled .big-full { visibility: visible; }
-/* nothing is shown until the script has the pictures: then the tiles come together (or the address's app is there) */
+/* nothing is shown until the script has the pictures: then the icon arrives (or the address's app is there) */
 .big:not(.is-ready) .big-tile, .big:not(.is-ready) .big-letters { opacity: 0; }
+/* the arrival (scripts/burst.ts): the tiles leave the shape's outline, but come up only from behind the floor line. The
+   icon itself takes a press meanwhile. Daily Llama is in front of those that burst from behind it. */
+.is-arriving .big-icon { overflow: visible; border-radius: 0; clip-path: inset(-60% -60% 0); }
+.is-arriving .big-tile { pointer-events: none; will-change: transform, opacity; }
+.is-arriving .big-tile[data-app="daily-llama"] { z-index: 1; }
 
 /* (one column: the page went back to its top for the move) */
 .big-moving .site-header { background-color: var(--c-bg); transition: none; }
