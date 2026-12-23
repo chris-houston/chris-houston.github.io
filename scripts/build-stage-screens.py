@@ -29,17 +29,10 @@ The only fill there is: one flat colour.
     white navigation bar above and below the yellow app), `system` gives that colour and both zones take it, as
     on the pictured phone, rather than a colour continued out of the app's patterned background.
 
-The centre screen of each app (screen-2) also gets a small copy, rank.webp (300 x 654), for the
-line-up of small phones on /apps/. It is always made from the written screen-2.webp, so it comes out
-the same whether the screens were just rebuilt from the archive or only the thumbnails are remade.
-Its mean brightness goes into src/data/rank-light.json, from which the line-up stops down its
-brightest screens so that the mostly white ones do not wash out one end of it.
-
 stage-screens.json lists, per app, the screens by slot: "1" the left phone, "2" the centre one, "3" the
 right one. An app has a centre screen and may have none, one or both of the others.
 
 usage: python3 -I build-stage-screens.py <store-archive-dir> <out-dir> [slug ...]
-       python3 -I build-stage-screens.py --thumbs <out-dir> [slug ...]    (no archive needed)
 """
 import json, os, sys
 import numpy as np
@@ -117,27 +110,9 @@ def compose(src_dir, spec):
     info['status_lum'] = round(float(lum[:STATUS].mean())); info['home_lum'] = round(float(lum[-40:-14, 180:420].mean()))
     return Image.fromarray(res), info
 
-RANK_W, RANK_H = W // 2, H // 2    # a line-up phone is at most 150px wide: enough for a dense screen
-
-LIGHT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'data', 'rank-light.json')
-
-def thumb(out_dir, slug):
-    """The line-up's small copy of the centre screen, and its mean brightness (0 to 255)."""
-    path = os.path.join(out_dir, slug, 'rank.webp')
-    Image.open(os.path.join(out_dir, slug, 'screen-2.webp')).convert('RGB').resize((RANK_W, RANK_H), Image.LANCZOS).save(path, 'WEBP', quality=60, method=6)
-    light = json.load(open(LIGHT)) if os.path.exists(LIGHT) else {}
-    light[slug] = round(float(np.asarray(Image.open(path).convert('L')).mean()))
-    json.dump(light, open(LIGHT, 'w'), indent=1); open(LIGHT, 'a').write('\n')
-    print(slug, 'rank', os.path.getsize(path) // 1024, 'KB', 'brightness', light[slug])
-
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
     specs = json.load(open(os.path.join(here, 'stage-screens.json')))
-    if sys.argv[1] == '--thumbs':
-        out_dir, only = sys.argv[2], sys.argv[3:]
-        for slug in specs:
-            if not only or slug in only: thumb(out_dir, slug)
-        sys.exit(0)
     src_dir, out_dir = sys.argv[1], sys.argv[2]
     only = sys.argv[3:]
     for slug, screens in specs.items():
@@ -152,4 +127,3 @@ if __name__ == '__main__':
             im, info = compose(src_dir, screens[slot])
             im.save(path, 'WEBP', quality=84, method=6)
             print(slug, slot, screens[slot]['src'], info, os.path.getsize(path) // 1024, 'KB')
-        thumb(out_dir, slug)

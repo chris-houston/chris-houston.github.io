@@ -8,8 +8,7 @@
  * at a boundary of its own (between two cards or rows) above whatever the poster lays over it or where the poster cuts
  * it off, and continued below in the one flat colour of its own background. An app whose posters still do not give three
  * screens shows fewer phones: the centre and the right one. `null` is a phone the app does not have.
- * scripts/build-stage-screens.py makes the images from the full-size store originals (and rank.webp, the centre screen's
- * small copy); scripts/stage-screens.json holds the measured rectangle for each one.
+ * scripts/build-stage-screens.py makes the images from the full-size store originals; scripts/stage-screens.json holds the measured rectangle for each one.
  */
 export type Rgb = readonly [number, number, number];
 /** Ink that reads on the picture: `dark` on a light screen, `light` on a dark one. */
@@ -28,8 +27,6 @@ export const drawsStatus = (status: Status): status is Ink => status === 'dark' 
 
 export type StageScreen = {
   src: string;
-  /** The same screen at 300 x 654, for a small phone; only the centre screen has one (the line-up on /apps/). */
-  small?: string;
   /** What the screen shows, for the alt text. */
   label: string;
   status: Status;
@@ -52,7 +49,7 @@ export const stageSides = (stage: AppStage): 'both' | 'right' | 'left' | 'none' 
   stage.screens[0] ? (stage.screens[2] ? 'both' : 'left') : stage.screens[2] ? 'right' : 'none';
 
 const screen = (slug: string, index: number, label: string, status: Status, home?: Ink): StageScreen =>
-  ({ src: `/images/app-stage/${slug}/screen-${index}.webp`, small: index === 2 ? `/images/app-stage/${slug}/rank.webp` : undefined, label, status, home });
+  ({ src: `/images/app-stage/${slug}/screen-${index}.webp`, label, status, home });
 
 export const appStage: Record<string, AppStage> = {
   'daily-llama': {
