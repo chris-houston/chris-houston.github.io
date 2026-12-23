@@ -131,7 +131,7 @@ function initStage(): void {
   const swing = springs.add(0, 52, 0.6);                        // the beam swinging onto a new app, like a moving head
   const reflections = icons.map(icon => $('.dock-icon-reflection', icon)!);
   let fanOpen = true, intro = false, introStart = 0, introStep = 0;
-  let swingDir = 1, flicker = 1, frameNow = performance.now();
+  let swingDir = 1, frameNow = performance.now();
   // launching: after a swap the screens wait as splashes until their pictures are decoded
   let armed = false, launchHold = false, decoded = true, decodeToken = 0, gateOpenAt = 0;
   let screenW = 247, screenH = 538, screenRadius = 33;
@@ -518,7 +518,7 @@ function initStage(): void {
     const worldTransform = `translate3d(0,${fixed2(away * 70 * ru)}px,0) rotateX(${fixed2(-tiltY.value * 2.2 * (1 - away))}deg) rotateY(${fixed2(tiltX.value * 4.5 * (1 - away))}deg)`;
     world!.style.transform = worldTransform; mirrorWorld.style.transform = worldTransform;
 
-    const mixed = clamp(mix.value, 0, 1), beamOn = clamp(beam.value, 0, 1) * flicker, poolOn = clamp(pool.value, 0, 1) * (0.4 + 0.6 * flicker);
+    const mixed = clamp(mix.value, 0, 1), beamOn = clamp(beam.value, 0, 1), poolOn = clamp(pool.value, 0, 1);
     // the beam is a follow-spot: it leans after the pointer, and on a switch the old colour swings
     // away while the new one swings in. Each set turns about the top of its cone; its pool on the floor slides with it.
     const follow = tiltX.value * 3.4 * (1 - away);
@@ -611,7 +611,7 @@ function initStage(): void {
     intro = true; introStep = 0; introStart = performance.now(); fanOpen = false;
     stage!.classList.add('is-intro-waiting', 'is-rising');
     root.classList.add('stage-intro-dark');
-    beam.set(0); pool.set(0); flicker = 0;
+    beam.set(0); pool.set(0);
     phones.forEach(phone => { phone.fan.set(0); phone.lit.set(0); phone.rise.set(0); phone.rise.stiffness = 84; phone.rise.damping = 0.72; });
     launchHold = true;
     armLaunch(current);
@@ -630,8 +630,6 @@ function initStage(): void {
   /** Milliseconds into the load sequence: the dock drops in; the app's icon is off out of it with the name behind it; it lands and the centre phone wakes; the apps open; the copy arrives. */
   const DOCK_AT = 220, NAME_UP_AT = 640, WAKE_AT = 1260, OPEN_AT = 1510, COPY_AT = 1380;
   let copyShown = false;
-  /** The light strikes like a lamp: on, one soft dip, then steady. */
-  const strike = (t: number): number => (t < 0 ? 0 : t < 70 ? 0.62 : t < 130 ? 0.4 : 1);
   // One opening, about two and a half seconds, and it shows what the dock does. In the dark, with only a trace of light
   // in the room: the header's wordmark rises, the phones come up out of the floor as dark glass, and the icons drop onto
   // the floor as a wave. Then the first of them jumps out of the row, its name behind it, as any of them does when it is
@@ -643,10 +641,9 @@ function initStage(): void {
     if (introStep < 2 && t >= 120) { introStep = 2; beam.target = 0.16; beam.stiffness = 60; pool.target = 0.1; }
     if (introStep < 3 && t >= 170) { introStep = 3; phones.forEach(phone => { phone.rise.target = 1; }); }
     if (t >= NAME_UP_AT) name.raise();
-    flicker = t < WAKE_AT ? 1 : flicker + (strike(t - WAKE_AT) - flicker) * 0.6;
     if (introStep < 4 && t >= WAKE_AT) {
-      introStep = 4; fanOpen = true; wokeAt = now; flicker = 0;
-      beam.target = 1; beam.stiffness = 120; pool.target = 1; pool.stiffness = 90;
+      introStep = 4; fanOpen = true; wokeAt = now;
+      beam.target = 1; beam.stiffness = 190; pool.target = 1; pool.stiffness = 90;
       phones[1].pop.target = 1;
     }
     if (introStep === 4 && t >= WAKE_AT + 90) { phones[0].pop.target = 1; phones[2].pop.target = 1; }
@@ -654,7 +651,7 @@ function initStage(): void {
     if (t >= DOCK_AT) rowSlide.target = 0;
     if (introStep === 4 && t >= OPEN_AT) { introStep = 5; phones[0].pop.target = 1; phones[2].pop.target = 1; launchHold = false; }
     if (introStep === 5 && !copyShown && t >= COPY_AT) { copyShown = true; revealCopy(true); }
-    if (introStep === 5 && t >= 2300 && !armed) { intro = false; flicker = 1; beam.stiffness = 44; pool.stiffness = 40; stage!.classList.remove('is-rising'); }
+    if (introStep === 5 && t >= 2300 && !armed) { intro = false; beam.stiffness = 44; pool.stiffness = 40; stage!.classList.remove('is-rising'); }
     if (introStep === 5 && t >= 6000) endIntro();     // pictures that never arrive do not hold the page in its opening
   }
   /** Any deliberate input skips what is left of the load sequence. */
@@ -662,7 +659,7 @@ function initStage(): void {
     if (!intro) return;
     intro = false; fanOpen = true;
     root.classList.remove('stage-intro-dark');
-    beam.target = 1; pool.target = 1; beam.snap(); pool.snap(); flicker = 1; beam.stiffness = 44; pool.stiffness = 40;
+    beam.target = 1; pool.target = 1; beam.snap(); pool.snap(); beam.stiffness = 44; pool.stiffness = 40;
     stage!.classList.remove('is-rising');
     launchHold = false;
     arrival.forEach(spring => { spring.target = 1; if (spring.value < 0.7) spring.set(1); });

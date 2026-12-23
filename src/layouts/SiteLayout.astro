@@ -50,6 +50,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="preload" href="/fonts/archivo-condensed-black-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
+    {/* (Safari draws once before the stylesheets are in, and links then fade over from its own blue: they start in ours) */}
+    <style is:inline>html { background: #0b0a09; } a { color: #96938f; }</style>
     <PageMoves />
     <!-- without scripts nothing can turn the header into its solid band, so it scrolls away with the page -->
     <noscript><style>.site-header { position: absolute !important; }</style></noscript>

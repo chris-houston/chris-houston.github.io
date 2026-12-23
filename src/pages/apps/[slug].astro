@@ -99,5 +99,14 @@ const nextPoster = appPosters(next.slug)[0];
   const show = document.querySelector<HTMLElement>('[data-show]');
   const row = show?.querySelector<HTMLElement>('[data-show-row]'), keys = show?.querySelector<HTMLElement>('[data-show-keys]');
   // (a row that scrolls can be reached and scrolled with the keyboard)
+  // the row starts at its first picture (Safari sometimes opens it at the last): it is held there until it is seen or touched
+  if (show && row) {
+    const hold = () => { if (row.scrollLeft) row.scrollLeft = 0; };
+    const release = () => { row.removeEventListener('scroll', hold); seen.disconnect(); };
+    const seen = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { hold(); setTimeout(release, 400); } }, { threshold: .2 });
+    row.addEventListener('scroll', hold);
+    seen.observe(row);
+    for (const type of ['pointerdown', 'wheel', 'keydown', 'focusin']) show.addEventListener(type, release, { once: true, passive: true });
+  }
   if (row && keys) arrowScroll(row, keys, (before, after) => { if (before || after) row.tabIndex = 0; else row.removeAttribute('tabindex'); });
 </script>

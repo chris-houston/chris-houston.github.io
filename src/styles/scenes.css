@@ -6,7 +6,7 @@
 /* the air behind it, in the app's colour, strongest behind the pictures and on the floor line */
 .scene-wash { position: absolute; inset: 0 0 var(--under); z-index: -1; background:
   radial-gradient(70% 95% at var(--light) 100%, rgba(var(--rgb), .6), rgba(var(--rgb), .2) 55%, transparent 82%), linear-gradient(transparent, rgba(var(--rgb), .13) 45%, rgba(var(--rgb), .2)); }
-.scene-above { position: relative; display: flex; justify-content: space-between; align-items: flex-end; width: min(calc(var(--s) * 1248), calc(100% - var(--page-edge) * 2)); height: calc(var(--s) * 600); margin: 0 auto; }
+.scene-above { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; width: min(calc(var(--s) * 1248), calc(100% - var(--page-edge) * 2)); height: calc(var(--s) * 600); margin: 0 auto; }
 .is-flipped .scene-above { flex-direction: row-reverse; }
 
 /* the copy, as in the hero: the line and the stores at the top, the name on the floor */
@@ -42,7 +42,9 @@
 
 /* ---------- it arrives once: the light comes up, the name and the pictures rise through the floor line ---------- */
 .is-live .scene-wash, .is-live .scene-floor { opacity: 0; transition: opacity .9s ease; }
-.is-live .scene-above > * { clip-path: inset(-100vh -100vw 0); }
+/* (each is cut off at its own feet; round letters reach a hair below the line) */
+.is-live .scene-pictures { clip-path: inset(-100vh -100vw 0); }
+.is-live .scene-name { clip-path: inset(-100vh -100vw -.025em); }
 .is-live .scene :is(.scene-tag, .scene-get) { opacity: 0; transform: translateY(calc(var(--u) * 18)); }
 .is-live .scene :is(.lockup-icon, .flat-name) { transform: translateY(125%); }
 .is-live .scene .scene-pictures > * { translate: 0 105%; }
@@ -68,6 +70,9 @@
   .scene-pictures { width: 100%; height: calc(var(--s) * 584); }
   .scene-floor .scene-above { position: absolute; left: var(--page-edge); top: 0; }
   .scene-floor .scene-copy { display: none; }
+  /* (here the name stands over the words, far above the floor: it comes with them) */
+  .is-live .scene.is-shown :is(.lockup-icon, .flat-name) { transform: none; transition: transform .75s var(--ease-out) .1s; }
+  .is-live .scene.is-shown .flat-name { transition-delay: .18s; }
 }
 /* a small phone on its side: type and buttons as small as they may be, so the copy still ends above the name */
 @media (min-width: 541px) and (max-width: 760px) and (orientation: landscape) {

@@ -138,7 +138,7 @@
   .app-phones .s0 .phone-off { animation-delay: calc(var(--on) + .06s); }
   .app-phones .s2 .phone-off { animation-delay: calc(var(--on) + .11s); }
   .app-phones.is-mirror { animation: set-mirror-in .6s ease calc(var(--on) - .1s) both; }
-  .app-set .floor-title { clip-path: inset(-100vh -100vw 0 -100vw); }
+  .app-set .floor-title { clip-path: inset(-100vh -100vw -.025em -100vw); }
   .app-set .lockup-icon { animation: name-up .62s var(--ease-out) both; }
   .app-set .flat-name { animation: name-up .62s var(--ease-out) .09s both; }
   .name-pool { transform-origin: 100% 0; animation: name-pool-in .32s cubic-bezier(.3, 0, .35, 1) calc(var(--on) + .13s) both; }
