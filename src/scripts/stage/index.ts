@@ -35,8 +35,8 @@ const SOLO_SCALE = 1.12, FAN_HALF = 330, CENTRE_HALF = 134;
 const NAME_AIR = 65, COPY_AIR = 28;
 /** Stacked, how tall a name may stand: its block (278 name units, see --name-block in stage.css) less a little air over it. */
 const STACKED_BLOCK = 262;
-/** Seconds before the next app's icon lands that the old copy goes, and that the screens go dark. */
-const COPY_OUT = 0.26, DARK = 0.17;
+/** Seconds before the next app's icon lands that the old copy goes, and that the screens go dark (stacked, sooner: the name flies over them). */
+const COPY_OUT = 0.26, DARK = 0.17, DARK_STACKED = 0.36;
 const sidesOf = (index: number) => { const entry = appStage[apps[index].slug]; return entry ? stageSides(entry) : 'both'; };
 /** How much larger than the others the selected icon stands in the dock that is touched (stage.css leaves it the room: --dock-up). */
 const CURRENT_UP_TOUCH = 0.2;
@@ -51,14 +51,14 @@ function initStage(): void {
   const $ = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = stage) => root.querySelector<T>(selector);
   const $$ = <T extends HTMLElement = HTMLElement>(selector: string, root: ParentNode = stage) => Array.from(root.querySelectorAll<T>(selector));
 
-  const rig = $('[data-rig]'), copy = $('[data-copy]'), title = $('[data-title]'), titleMirror = $('[data-title-mirror]');
+  const rig = $('[data-rig]'), copy = $('[data-copy]'), title = $('[data-title]'), titleMirror = $('[data-title-mirror]'), titleText = $('[data-title-text]');
   const shelf = $('[data-shelf]'), keys = $('[data-keys]'), rigLink = $<HTMLAnchorElement>('[data-rig-link]');
   const spot = $('.dock-spot'), tip = $('.dock-tip'), lightsEl = $('.stage-lights'), poolsEl = $('.stage-pools'), contact = $('.stage-contact');
   const namePool = $('.stage-name-pool'), nameContact = $('.stage-name-contact'), nameWave = $('.stage-name-wave'), nameFlash = $('.stage-name-flash');
   const world = rig && $('.rig-world', rig);
   const phoneEls = [0, 1, 2].map(j => rig && $(`[data-phone="${j}"]`, rig));
   const icons = shelf ? $$<HTMLAnchorElement>('.dock-icon', shelf) : [];
-  if (!rig || !world || !copy || !title || !titleMirror || !shelf || !keys || !rigLink || !spot || !tip || !lightsEl || !poolsEl || !contact || !namePool || !nameContact || !nameWave || !nameFlash) return;
+  if (!rig || !world || !copy || !title || !titleMirror || !titleText || !shelf || !keys || !rigLink || !spot || !tip || !lightsEl || !poolsEl || !contact || !namePool || !nameContact || !nameWave || !nameFlash) return;
   if (phoneEls.some(el => !el) || icons.length !== COUNT) return;
 
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -315,7 +315,7 @@ function initStage(): void {
     const app = apps[current];
     name.show(current, reducedMotion ? 'cut' : 'swap');
     if (reducedMotion) for (const box of [title!, titleMirror!]) { box.classList.remove('is-cut'); void box.offsetWidth; box.classList.add('is-cut'); }
-    title!.setAttribute('aria-label', app.name);
+    titleText!.textContent = app.name;
     rigLink!.href = `/apps/${app.slug}/`;
     rigLink!.setAttribute('aria-label', `View app: ${app.name}`);
   }
@@ -390,7 +390,7 @@ function initStage(): void {
       if (eta <= 0) setScene();
       else if (eta < COPY_OUT && !leaving) { leaving = true; dropMeta(); }
     }
-    const swapping = shown !== current && eta < DARK, awake = !intro || introStep >= 4;
+    const swapping = shown !== current && eta < (stacked ? DARK_STACKED : DARK), awake = !intro || introStep >= 4;
     phones.forEach((phone, j) => {
       // a side phone the app has no screen for steps back behind the centre one, and is put away once it is there
       const out = fanOpen && phone.wanted ? 1 : 0;
@@ -570,6 +570,7 @@ function initStage(): void {
     if (intro || shown !== current || springs.busy || name.busy || (armed && decoded && !launchHold)) { frameId = requestAnimationFrame(tick); return; }
     // at rest: settle everything exactly, draw once more, and stop
     frameId = 0;
+    if (refitLater) { refitLater = false; measure(); settleName(); }
     springs.snap();
     phones.forEach(phone => phone.place.set(wrap(phone.place.target)));
     render();
@@ -664,7 +665,7 @@ function initStage(): void {
     if (!heroVisible || (!compact && scrolled > 0.6)) return;
     event.preventDefault();
     const now = performance.now();
-    if (event.repeat && now - lastKey < 110) return;   // a held key steps at a readable pace
+    if (event.repeat && now - lastKey < 700) return;   // a held key steps once an icon has landed
     lastKey = now;
     const inDock = icons.includes(document.activeElement as HTMLAnchorElement);
     select(current + dir, dir);
@@ -750,7 +751,16 @@ function initStage(): void {
     if (reducedMotion) { endIntro(); tiltX.target = 0; tiltY.target = 0; name.finish(); }
     wake();
   });
-  const relayout = () => { compact = compactQuery.matches; stacked = stackedQuery.matches; measure(); nameFloor = title.offsetHeight; nameFit.layout(); name.refit(); compose(true); if (compact) centreCurrent(false); fadeShelf(); onScroll(); wake(); if (!frameId) render(); };
+  // Sizes the name for the stage as it is now. A resize that changes nothing for it (a phone's address bar) leaves a name in the air alone.
+  let nameSet = '', refitLater = false;
+  function settleName(): void {
+    nameFloor = title!.offsetHeight; nameFit.layout();
+    const next = [stageWidth, gutter, nameUnit, nameFloor, ...apps.map(app => nameFit.scale(app.slug))].join();
+    if (next === nameSet) return;
+    nameSet = next;
+    name.refit(); compose(true);
+  }
+  const relayout = () => { compact = compactQuery.matches; stacked = stackedQuery.matches; measure(); settleName(); if (compact) centreCurrent(false); fadeShelf(); onScroll(); wake(); if (!frameId) render(); };
   let resizeTimer = 0;
   window.addEventListener('resize', () => { relayout(); clearTimeout(resizeTimer); resizeTimer = window.setTimeout(relayout, 160); });
 
@@ -772,10 +782,10 @@ function initStage(): void {
 
   /* ---------- go ---------- */
   measure();
-  nameFit.layout(); name.refit(); compose(true);
+  settleName();
   paintSets('a', colourA); paintSets('b', colourB);
   // (the copy's own height depends on its font)
-  document.fonts?.ready.then(() => { if (name.busy || intro) return; measure(); nameFit.layout(); name.refit(); compose(true); wake(); });
+  document.fonts?.ready.then(() => { refitLater = true; wake(); });
   onScroll();
   fadeShelf();
   // the inline script in StageHero held the stage dark until now; if it gave up waiting, the finished hero is already

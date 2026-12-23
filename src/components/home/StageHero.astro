@@ -5,7 +5,7 @@
  * current app's colour, the app's name standing on the floor and a dock of every app's icon.
  *
  * This renders the complete default state (Daily Llama) as plain HTML, the name included: the app's icon at the height
- * of the text and the name in flat lettering beside it (lockupHtml, flat-name.css), named for assistive tech by the
+ * of the text and the name in flat lettering beside it (lockupHtml, flat-name.css), named by plain text in the
  * <h1> that holds them, with a pool of colour and a contact shadow on the floor. scripts/stage takes it over to switch apps.
  */
 import '../../styles/flat-name.css';
@@ -53,7 +53,7 @@ const order = [0, 2, 1] as const;
   <i class="stage-name-flash" aria-hidden="true" style="display:none"></i>
   <i class="stage-name-wave" aria-hidden="true" style="display:none"></i>
   <div class="stage-title is-mirror" aria-hidden="true" data-title-mirror><span class="lockup" style={nameStyle} set:html={nameHtml}></span></div>
-  <h1 class="stage-title" aria-label={app.name} data-title><span class="lockup" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
+  <h1 class="stage-title" data-title><span class="sr-only" data-title-text>{app.name}</span><span class="lockup" aria-hidden="true" style={nameStyle} set:html={nameHtml}></span></h1>
 
   <i class="stage-name-contact" aria-hidden="true" style={floorStyle}></i>
 

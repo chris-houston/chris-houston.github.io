@@ -4,7 +4,7 @@
  * and once flipped under the line as its reflection (`mirror`, hidden from assistive tech).
  * A page's title (Apps, Support, not found) is plain text, 96 design pixels. An app's name (`slug`) is the homepage's:
  * its icon at the height of the text and the name in flat lettering (lockupHtml, flat-name.css), as large as on the
- * homepage's board, and in one column as large as the column allows. The heading carries the name for assistive tech and
+ * homepage's board, and in one column as large as the column allows. The heading holds the name as plain text and
  * the drawing is hidden from it; its reflection comes with the light it puts on the floor and its contact shadow.
  */
 import '../styles/flat-name.css';
@@ -23,7 +23,7 @@ const floorStyle = `--name-w:${Math.round(width)}`;
 ---
 {app && mirror && <><i class="name-pool" style={floorStyle}></i><i class="name-contact" style={floorStyle}></i></>}
 {app
-  ? <Tag class:list={['floor-title kind-app', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} aria-label={mirror ? undefined : app.name} id={id}><span class="lockup" aria-hidden="true" set:html={lockupHtml(app.slug, app.icon)}></span></Tag>
+  ? <Tag class:list={['floor-title kind-app', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} id={id}>{!mirror && <span class="sr-only">{app.name}</span>}<span class="lockup" aria-hidden="true" set:html={lockupHtml(app.slug, app.icon)}></span></Tag>
   : <Tag class:list={['floor-title display kind-page', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} id={id}>
       {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
     </Tag>}

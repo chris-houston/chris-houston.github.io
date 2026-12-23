@@ -29,6 +29,8 @@ export const lineInset = (line: string): number => glyph(Array.from(line)[0] ?? 
 export function lineBearings(line: string): number { const chars = Array.from(line); return lineInset(line) + glyph(chars[chars.length - 1] ?? ' ')[2]; }
 /** A line's width from the first letter's ink to the last letter's, in ems. */
 export const lineInk = (line: string): number => Array.from(line).reduce((sum, char) => sum + capAdvance(char), 0) - lineBearings(line);
+/** The display face's cap height, in ems. */
+export const NAME_CAP = 0.69;
 
 /**
  * The drawn status bar: clock, signal, wifi and battery either side of the island. One SVG the width of the screen, so it

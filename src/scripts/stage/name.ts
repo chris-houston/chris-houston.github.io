@@ -27,7 +27,7 @@ const SINK_ICON = 0.26, SINK_LETTER = 0.27, SINK_SPEED = 3600, SINK_ALL = 0.6;
 /** Seconds a name caught in the air takes to go. */
 const LET_GO = 0.14;
 /** The arcs' heights in design pixels; where the way is long (stacked, over the phones) a share of the way instead, so both still come down onto the floor. */
-const ICON_ARC = 235, NAME_ARC = 190, ICON_ARC_SHARE = 0.44, NAME_ARC_SHARE = 0.42;
+const ICON_ARC = 235, NAME_ARC = 190, ICON_ARC_SHARE = 0.44, NAME_ARC_SHARE = 0.36;
 
 const seg = (t: number, from: number, to: number): number => clamp((t - from) / (to - from), 0, 1);
 const smooth = (v: number): number => v * v * (3 - 2 * v);
@@ -109,8 +109,10 @@ export class StageName {
   show(index: number, motion: 'swap' | 'cut'): void {
     const old = this.body;
     if (motion === 'cut') { this.finish(); if (old.index !== index) { this.drop(this.body); this.body = this.make(index); this.dressFloor(); } return; }
-    if (old.phase === 'fly' && old.t < TAKEOFF) { this.drop(old); this.slots.delete(old.index); }
-    else {
+    let t = 0;
+    if (old.phase === 'fly' && old.t < TAKEOFF) {         // not off yet: the new choice goes in its place, on time, so fast choices still show names
+      t = old.t; this.drop(old); this.slots.delete(old.index);
+    } else {
       old.phase = 'sink';
       old.hidden = old.t > 0 && old.t < ALL_DOWN;       // caught in the air: it fades where it is
       if (!old.hidden) this.pose(old, STILL);
@@ -118,12 +120,12 @@ export class StageName {
       old.from = null; old.t = 0;
       while (this.leaving.length > 2) this.drop(this.leaving.shift()!);
     }
-    this.fly(index);
+    this.fly(index, t);
   }
-  private fly(index: number): void {
-    this.slots.set(index, { t: 0, from: clamp(this.slot(index).size, 0, 1) });
+  private fly(index: number, t = 0): void {
+    this.slots.set(index, { t, from: clamp(this.slot(index).size, 0, 1) });
     this.body = this.make(index);
-    this.body.phase = 'fly';
+    this.body.phase = 'fly'; this.body.t = t;
     for (const root of this.body.roots) { root.classList.add('is-moving'); root.style.visibility = 'hidden'; }
   }
 
@@ -190,7 +192,9 @@ export class StageName {
     if (t < LANDING) {
       const u = seg(t, TAKEOFF, LANDING), size = lerp(from.size, icon.width, smooth(u)), turn = -2 * Math.PI * u, half = size / 2;
       const rise = way + half, arc = Math.max(ICON_ARC * e, ICON_ARC_SHARE * rise);
-      const x = lerp(slotX, icon.x, u), y = lerp(way - from.size / 2, -icon.height / 2, u) - 4 * arc * u * (1 - u);
+      // (where the dock is at the screen's edge, its corners keep off that edge as it turns)
+      const reach = half * (Math.abs(Math.cos(turn)) + Math.abs(Math.sin(turn)));
+      const x = Math.max(lerp(slotX, icon.x, u), reach + 4 - left), y = lerp(way - from.size / 2, -icon.height / 2, u) - 4 * arc * u * (1 - u);
       this.put(icon, x - Math.sin(turn) * half, y + Math.cos(turn) * half, turn, size / icon.width);
     } else {
       const j = jolt(t - LANDING, 9, 21) * 0.2;
@@ -201,12 +205,16 @@ export class StageName {
     const start = way - 10 * e, away = slotX - middle, k = clamp(away / (220 * e), -1, 1);
     // (the further it has to go, the faster, and the closer together its letters leave, so it stays one name)
     const stagger = SPREAD * Math.min(1, 250 * e / Math.max(1, Math.abs(away), start * 0.9)), arc = Math.max(NAME_ARC * e, NAME_ARC_SHARE * start);
+    // flying up a phone's screen it turns less and is level sooner: the copy is close above it
+    const steep = clamp((start / e - 200) / 300, 0, 1), bend = lerp(0.6, 0.2, steep), level = lerp(1, 0.8, steep);
     for (const letter of letters) {
       const along = (letter.x - x0) / (end - x0), leave = LEAVE + stagger * (k >= 0 ? along * k : (1 - along) * -k), u = seg(t, leave, leave + FLIGHT);
       if (u < 1) {
-        const size = lerp(0.16, 1, smooth(Math.min(1, u * 1.06))), turn = 0.6 * k * Math.cos(Math.PI * Math.min(1, u * 1.15)) * (1 - smooth(seg(u, 0.6, 1)));
+        const size = lerp(0.16, 1, smooth(Math.min(1, u * 1.06))), turn = bend * k * Math.cos(Math.PI * Math.min(1, u * 1.15)) * (1 - smooth(seg(u, 0.6 * level, level)));
         const side = (letter.x - middle) * size, up = letter.up * size, cos = Math.cos(turn), sin = Math.sin(turn);
-        this.put(letter, lerp(slotX, middle, u) + side * cos + up * sin, lerp(start, 0, u) - 4 * arc * u * (1 - u) + side * sin - up * cos, turn, u > 0 ? size : 0);
+        // it comes down beside the icon, never across it
+        const x = lerp(slotX, middle, u) + side * cos + up * sin, clear = icon.width + 12 * e + (letter.x - x0) * size;
+        this.put(letter, x + Math.max(0, clear - x) * smooth(seg(u, 0.3, 0.62)), lerp(start, 0, u) - 4 * arc * u * (1 - u) + side * sin - up * cos, turn, u > 0 ? size : 0);
       } else {
         const j = jolt(t - leave - FLIGHT, 12, 23) * 0.12;
         this.put(letter, letter.x, -letter.up * (1 - j), 0, 1 + j * 0.5, 1 - j);
