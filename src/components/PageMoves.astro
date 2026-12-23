@@ -10,6 +10,8 @@
   (function () {
     if (!('onpagereveal' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var KEY = 'moving-icon', pressed = null;
+    /* Safari's pictures of a page have no depth: phones that stand at an angle go flat for as long as pages move */
+    var flat = /^Apple/.test(navigator.vendor);
     /* (where the browser keeps nothing for a page, no icon travels) */
     function keep(slug) { try { if (slug) sessionStorage.setItem(KEY, slug); else sessionStorage.removeItem(KEY); return true; } catch (error) { return false; } }
     function kept() { try { return sessionStorage.getItem(KEY); } catch (error) { return null; } }
@@ -56,6 +58,12 @@
         if (root.classList.contains('has-moved-stage') || location.pathname === '/') root.classList.add('is-same-stage');
         lift(icon, event.viewTransition);
       }
+      if (!flat) return;
+      /* so there the homepage is simply there (from an app's page it is the same stage), and so is an app's page opened from it */
+      if (location.pathname === '/' || root.classList.contains('is-same-stage')) { event.viewTransition.ready.catch(function () {}); event.viewTransition.skipTransition(); return; }
+      /* and on any other page the phones come up once the move is over */
+      root.classList.add('is-moving-flat');
+      event.viewTransition.finished.catch(function () {}).then(function () { root.classList.remove('is-moving-flat'); });
     });
   })();
 </script>

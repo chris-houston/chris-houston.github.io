@@ -29,3 +29,6 @@
 .has-moved-icon .app-set .flat-name { animation-delay: .2s; }
 /* and from a stage on the homepage, neither do the lights, the phones and the name */
 .has-moved-stage .app-set :is(.stage-lights, .stage-washes, .stage-pools, .stage-contact, .rig, .phone, .phone-off, .lockup-icon, .flat-name, .stage-name-pool, .stage-name-contact) { animation: none !important; }
+/* Safari (see PageMoves): the page that is left goes at once, and the phones wait for the move to be over */
+.is-moving-flat::view-transition-old(root) { display: none; }
+.is-moving-flat .rig, .is-moving-flat .rig * { visibility: hidden; animation: none !important; }

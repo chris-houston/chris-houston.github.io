@@ -552,6 +552,7 @@ function initStage(): void {
         phone.launchValue = launchValue;
         const cut = launchValue.indexOf('|');
         phone.launcher.style.opacity = cut < 0 ? '0' : launchValue.slice(0, cut);
+        phone.launcher.style.display = cut < 0 ? 'none' : 'block';   // (left lying over the screen, unseen, it cost the centre phone its camera in Safari)
         if (cut >= 0) phone.launcher.style.transform = launchValue.slice(cut + 1);
       }
       if (phone.splashValue !== splashValue) { phone.splashValue = splashValue; phone.splash.style.opacity = splashValue; phone.splash.style.display = splashValue === '0' ? 'none' : ''; }   // gone entirely when unused, so its waiting pulse costs nothing
