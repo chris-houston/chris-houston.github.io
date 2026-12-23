@@ -296,6 +296,11 @@
 .dock-keys { transition: opacity var(--dur-slow) ease; }
 .stage.is-intro-waiting .dock-keys { transition: none; }
 
+/* a wide window that is hardly open: the board keeps a height it can be read at, and the page scrolls */
+@media (min-width: 1100px) and (max-height: 499px) {
+  .stage { --u: min(calc(100vw / 1440), calc(500px / 900)); --xh: calc(500px - var(--u) * 900); height: 500px; min-height: 500px; }
+}
+
 /* ---------- narrower than 1100px the hero is composed for the screen it is on, in one of two ways (scripts/stage and
    scripts/stage/modes.ts ask the same questions). Both share a dock that is touched: icons never under 44px, in a row
    that scrolls sideways when it does not fit and fades out at whichever end has more of it (scripts/stage keeps
@@ -377,7 +382,7 @@
     --cy: calc(var(--ny) + var(--gap-a));
     --bu: min(var(--u), calc(var(--col) / 300)); --bh: max(44px, calc(var(--bu) * 44));   /* the store badges' unit: two of them are one row */
     --tag: min(calc(var(--u) * 21), calc(var(--col) / 17.4));   /* the line's size: the longest of them is one row */
-    --copy-h: calc(var(--tag) * 1.14 + 14px + var(--bh) + 27px);   /* (the line, the stores, the rating) */
+    --copy-h: calc(var(--tag) * 1.14 + 14px + var(--bh) + 27px + var(--copy-more, 0px));   /* (the line, the stores, the rating) */
     --dock-i: clamp(44px, calc(var(--u) * 46), 52px);
     --dock-gap: max(6px, calc(var(--u) * 7));
     --dock-up: calc(var(--dock-i) * .2);                 /* (the selected icon is that much taller than the row) */
@@ -470,7 +475,7 @@
     --cu: min(clamp(1.2px, calc(100vw / 640), 1.5px), var(--u));
     --pad: calc(var(--cu) * 20);
     --tag: calc(var(--cu) * 25);
-    --copy-h: calc(var(--tag) * 1.14 + 16px + var(--bh) + 32px);
+    --copy-h: calc(var(--tag) * 1.14 + 16px + var(--bh) + 32px + var(--copy-more, 0px));
     /* all thirteen icons stand in the row wherever they fit at a size that can be touched (from about 730px wide) */
     --dock-gap: clamp(10px, 1.4vw, 16px);
     --dock-i: clamp(44px, calc((100vw - var(--cx) - var(--keys-in) - 12 * var(--dock-gap) - 5px) / 13.1), 60px);   /* (13 icons and the row's own margin, a tenth of an icon at each end) */

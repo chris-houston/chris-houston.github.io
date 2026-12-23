@@ -11,7 +11,7 @@ type Place = readonly [slug: string, column: number, row: number, span: number];
 export const TILES: readonly Place[] = [
   ['daily-llama', 0, 0, 2], ['jokes', 2, 0, 1], ['gel-glide', 3, 0, 1],
   ['idle-hobo', 2, 1, 1], ['idle-harvest', 3, 1, 1],
-  ['grade-pal', 0, 2, 1], ['stack-em', 1, 2, 1], ['elementals-alchemy', 2, 2, 1], ['north-pole', 3, 2, 1],
+  ['grade-pal', 0, 2, 1], ['elementals-alchemy', 1, 2, 1], ['stack-em', 2, 2, 1], ['north-pole', 3, 2, 1],
   ['unblock-me-colors', 0, 3, 1], ['i-dont-care', 1, 3, 1], ['52-card-workout', 2, 3, 1], ['woof', 3, 3, 1]
 ];
 /** Tiles whose own artwork carries lettering along its foot: their name is set at the top instead. */

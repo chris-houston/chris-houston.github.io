@@ -32,12 +32,12 @@ const order = [0, 2, 1] as const;
      flashes ahead of it. scripts/stage lifts this as it starts; the timer lifts it if that script never arrives. */
   (function () {
     try {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var root = document.documentElement, from = document.referrer && new URL(document.referrer), seen = null;
       /* (come home from an app's page, that app is on stage, standing; and the opening is for the first time in a visit) */
       try { seen = sessionStorage.getItem('opening-seen'); sessionStorage.setItem('opening-seen', '1'); } catch (error) { /* it plays again */ }
       var app = from && from.origin === location.origin && (/^\/apps\/([^/]+)\/$/.exec(from.pathname) || [])[1];
       if (app || (seen && from && from.origin === location.origin)) root.dataset.returnTo = app || '';
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       /* (the page as it is written has the first app on stage: nothing to wait for) */
       var kept = (history.state && history.state.app) || root.dataset.returnTo;
       if (kept === 'daily-llama' || kept === '') return;

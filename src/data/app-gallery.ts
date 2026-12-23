@@ -7,13 +7,14 @@
 import { appPreviews, type AppPreview } from './app-previews';
 import { appStage, screen, type StageScreen } from './app-stage';
 
-export type AppGallery = { phones: readonly StageScreen[] } | { posters: readonly AppPreview[] };
+export type AppGallery = { phones: readonly StageScreen[]; /** The screens are empty further down: the phones are larger, and only their upper part is out of the floor. */ sunk?: true } | { posters: readonly AppPreview[] };
 
 const posters = (slug: string, ...numbers: number[]): AppGallery => ({ posters: numbers.map(number => appPreviews[slug][number - 1]) });
 
 const more: Record<string, AppGallery> = {
   'daily-llama': { phones: [screen('daily-llama', 5, 'Weapon stats', 'dark'), screen('daily-llama', 4, 'Item details', 'dark')] },
-  'grade-pal': { phones: [screen('grade-pal', 4, 'New course', 'dark', 'dark'), screen('grade-pal', 5, 'Add a grade', 'dark', 'dark')] },
+  'grade-pal': { phones: [screen('grade-pal', 4, 'New course', 'dark', 'dark'), screen('grade-pal', 5, 'Add a grade', 'dark', 'dark')], sunk: true },
+  '52-card-workout': { phones: [screen('52-card-workout', 1, 'Home', 'dark', 'dark'), screen('52-card-workout', 3, 'Workout history', 'dark', 'dark')], sunk: true },
   'idle-hobo': posters('idle-hobo', 3, 4),
   'idle-harvest': posters('idle-harvest', 3, 5),
   'elementals-alchemy': posters('elementals-alchemy', 3, 4),

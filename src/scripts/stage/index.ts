@@ -12,6 +12,7 @@ import { apps } from '../../data/apps';
 import { appStage, drawsStatus, stageSides, type Rgb } from '../../data/app-stage';
 import { SCREEN_SIZES, screenSet } from '../../lib/pictures';
 import { metaHtml, onAndroid, shotHtml } from '../../lib/stage-markup';
+import { copyRoom } from '../copy-room';
 import { LOW, NARROW, STACKED } from './modes';
 import { StageName, type Slot } from './name';
 import { NameFit, type NameRoom } from './name-fit';
@@ -121,6 +122,7 @@ function initStage(): void {
   /* ---------- state ---------- */
   let current = 0;        // the app that is chosen (shelf, links)
   let scene = 0;          // the app the stage is lit and laid out for: it follows when the chosen app's icon lands
+  let hurried = false;    // another app was chosen before the last one's icon was down: the old screens go dark at once
   let leaving = false;    // the copy has gone, ahead of that landing
   let dark = false;       // the screens are off, or going off, for the app on its way: they stay off until it is on them
   let direction = 1;      // the way through the apps the last choice went
@@ -309,6 +311,7 @@ function initStage(): void {
       setTimeout(() => old.remove(), 240);
     });
   }
+  const watchCopy = copyRoom(stage, () => { relayout(); });
   function swapMeta(index: number): void {
     dropMeta();
     const meta = document.createElement('div');
@@ -318,6 +321,7 @@ function initStage(): void {
     meta.innerHTML = metaHtml(apps[index]);
     copy!.appendChild(meta);
     copyHeights.set(apps[index].slug, meta.offsetHeight);
+    watchCopy(meta);
   }
   function updateName(cut = reducedMotion): void {
     const app = apps[current];
@@ -365,7 +369,7 @@ function initStage(): void {
     if (i === current) return;
     const dir = way || (i > current ? 1 : -1);
     if (!frameId) frameNow = performance.now();
-    if (name.eta > 0 && !leaving) { leaving = true; dropMeta(); }   // (choosing on while an icon is in the air: no copy stays behind without its name)
+    if (name.eta > 0) { hurried = true; if (!leaving) { leaving = true; dropMeta(); } }   // (choosing on while an icon is in the air: no copy stays behind without its name)
     current = i;
     direction = dir;
     remember();
@@ -401,7 +405,7 @@ function initStage(): void {
   }
   /** The stage becomes the chosen app's: its light, its copy, and where its phones stand. */
   function setScene(): void {
-    scene = current; leaving = false;
+    scene = current; leaving = hurried = false;
     // Daily Llama's rating and notice are the hero's last lines: it is taller by them while that app is on stage (stage.css)
     stage!.classList.toggle('has-fine', apps[scene].slug === 'daily-llama');
     swapMeta(scene);
@@ -420,7 +424,7 @@ function initStage(): void {
       if (eta <= 0) setScene();
       else if (eta < COPY_OUT && !leaving) { leaving = true; dropMeta(); }
     }
-    dark = shown !== current && (dark || eta < (stacked ? DARK_STACKED : DARK));
+    dark = shown !== current && (dark || hurried || eta < (stacked ? DARK_STACKED : DARK));
     const swapping = dark, awake = !intro || introStep >= 4;
     phones.forEach((phone, j) => {
       // a side phone the app has no screen for steps back behind the centre one, and is put away once it is there
@@ -880,6 +884,7 @@ function initStage(): void {
   paintSets('a', colourA); paintSets('b', colourB);
   // (the copy's own height depends on its font)
   document.fonts?.ready.then(() => { refitLater = true; wake(); });
+  watchCopy($('.stage-meta', copy)!);
   onScroll();
   fadeShelf();
   // the inline script in StageHero held the stage dark until now; if it gave up waiting, the finished hero is already

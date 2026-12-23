@@ -59,9 +59,9 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
 
 
   <div class="reveals">
-    <section class:list={['show', 'phones' in gallery ? 'is-phones' : 'is-posters']} style={`--rgb:${rgb};--count:${pictures}`} data-reveal data-show>
+    <section class:list={['show', 'phones' in gallery ? 'is-phones' : 'is-posters', { 'is-sunk': 'sunk' in gallery }]} style={`--rgb:${rgb};--count:${pictures}`} data-reveal data-show>
       <About class="wrap" app={app} notice={isLlama ? `${DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.` : undefined} />
-      <ul class="show-row" data-show-row data-rise>
+      <ul class="show-row" data-show-row data-rise aria-label="Screenshots">
         {'phones' in gallery
           ? gallery.phones.map((screen, index) => (
             <li style={`--k:${index}`}><div class="show-stand">
@@ -72,8 +72,8 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
           ))
           : gallery.posters.map((poster, index) => (
             <li style={`--k:${index}`}><div class="show-stand">
-              <img srcset={posterSet(poster.src)} sizes="(max-width: 760px) 260px, 23vw" src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" />
-              <img class="show-mirror" srcset={posterSet(poster.src)} sizes="(max-width: 760px) 260px, 23vw" src={poster.src} width={poster.width} height={poster.height} alt="" loading="lazy" />
+              <img srcset={posterSet(poster.src)} sizes="(max-width: 760px) 240px, 23vw" src={poster.src} width={poster.width} height={poster.height} alt={poster.alt} loading="lazy" />
+              <img class="show-mirror" srcset={posterSet(poster.src)} sizes="(max-width: 760px) 240px, 23vw" src={poster.src} width={poster.width} height={poster.height} alt="" loading="lazy" />
             </div></li>
           ))}
       </ul>
@@ -93,6 +93,9 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
 </SiteLayout>
 <script>
   import '../../scripts/reveal';
+  import { copyRoom } from '../../scripts/copy-room';
+  const stage = document.querySelector<HTMLElement>('.app-set'), words = stage?.querySelector<HTMLElement>('.stage-meta');
+  if (stage && words) copyRoom(stage)(words);
   const show = document.querySelector<HTMLElement>('[data-show]');
   const row = show?.querySelector<HTMLElement>('[data-show-row]');
   // the row starts at its first picture (Safari sometimes opens it at the last): it is held there until it is seen or touched

@@ -28,7 +28,7 @@ const title = flatNameHtml(pageShapes.apps);
     </div>
     <div class="wrap apps-under" aria-hidden="true">
       <div class="apps-title" data-apps-title><span class="apps-word" set:html={title} /></div>
-      <div class="apps-filter is-mirror"></div>
+      <div class="apps-filter is-mirror">{filters.map(filter => <span class:list={{ 'is-on': !filter.value }}>{filter.label}</span>)}</div>
     </div>
   </section>
   <div class="wrap apps-body">
@@ -45,6 +45,7 @@ const title = flatNameHtml(pageShapes.apps);
   // (/apps/?platform=iphone or android; ios is still accepted for older links).
   const top = document.querySelector<HTMLElement>('[data-apps-top]');
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-platform]'));
+  const mirrored = document.querySelectorAll<HTMLElement>('.apps-filter.is-mirror span');
   const wall = document.querySelector<HTMLElement>('.wall');
   const items = Array.from(document.querySelectorAll<HTMLElement>('.wall li'));
   const status = document.querySelector<HTMLElement>('[data-platform-status]');
@@ -93,6 +94,7 @@ const title = flatNameHtml(pageShapes.apps);
     buttons.forEach((button, index) => {
       const chosen = button.dataset.platform === platform;
       button.setAttribute('aria-pressed', String(chosen));
+      mirrored[index]?.classList.toggle('is-on', chosen);
       if (chosen) top?.style.setProperty('--at', String(index));
     });
     point(null);

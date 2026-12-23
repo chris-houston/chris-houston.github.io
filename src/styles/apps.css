@@ -31,6 +31,8 @@
 @media (hover: hover) { .apps-filter button:hover { color: var(--c-ink); } }
 .apps-filter button[aria-pressed="true"] { color: var(--c-bg); }
 .apps-filter button:focus-visible { outline-offset: 2px; z-index: 1; }
+.apps-filter span { position: relative; display: grid; place-items: center; color: #b9b5ae; transition: color .2s ease; }
+.apps-filter span.is-on { color: var(--c-bg); }
 /* its reflection starts as far below the line as the filter is above it */
 .apps-filter.is-mirror { margin: var(--lift) 0 0; transform: scaleY(-1); opacity: .34; -webkit-mask-image: linear-gradient(0deg, #000, transparent 80%); mask-image: linear-gradient(0deg, #000, transparent 80%); }
 
@@ -54,7 +56,7 @@
 .wall .is-first .shelf-item-tagline { width: 100%; font-size: max(16px, calc(var(--u) * 17)); }
 .wall .is-first .shelf-item-light { left: calc(var(--icon) * -.2); width: calc(var(--icon) * 1.4); height: calc(var(--u) * 80); }
 
-.wall [data-app="52-card-workout"] .shelf-item-name { letter-spacing: -.05em; }
+.wall [data-app="52-card-workout"] .shelf-item-name { letter-spacing: -.055em; font-size: max(15px, calc(var(--u) * 16.2)); }
 /* the app pointed at steps up off its line and the others step back, so it, its light and the title are one move */
 .wall li { transition: opacity .25s ease; }
 @media (hover: hover) {
