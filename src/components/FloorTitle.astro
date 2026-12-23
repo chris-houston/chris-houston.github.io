@@ -2,30 +2,28 @@
 /**
  * Display type standing on a floor line. Rendered twice by a set: once as the page's <h1>,
  * and once flipped under the line as its reflection (`mirror`, hidden from assistive tech).
- * A page's title (Apps, Support, not found) is plain text, 96 design pixels. An app's name is the homepage's slab at
- * rest (slabHtml, slab.css), sized as the homepage's stage sizes it: one of the two sizes on a desktop (`size`, with
- * `width`: how wide its ink stands, both from nameLayout), and in one column as large as the column and a block of two
- * lines allow. The heading carries the name for assistive tech and the drawing is hidden from it; its reflection comes
- * with the light it puts on the floor and its contact shadow. pages.css stands its letters up once on load.
+ * A page's title (Apps, Support, not found) is plain text, 96 design pixels. An app's name (`slug`) is the homepage's:
+ * its icon at the height of the text and the name in flat lettering (lockupHtml, flat-name.css), as large as on the
+ * homepage's board, and in one column as large as the column allows. The heading holds the name as plain text and
+ * the drawing is hidden from it; its reflection comes with the light it puts on the floor and its contact shadow.
  */
-import '../styles/slab.css';
-import { NAME_SIZES, lineInk, nameRise, slabHtml } from '../lib/stage-markup';
-interface Props { lines: readonly string[]; mirror?: boolean; kind?: 'page' | 'app'; size?: number; width?: number; id?: string; label?: string; }
-const { lines, mirror = false, kind = 'page', size = NAME_SIZES[0], width = 530, id, label } = Astro.props;
-const isApp = kind === 'app';
-const fitted = isApp ? size : 96;
-// In one column (a 350px column on a 390px screen): a page's title is 60px; an app's name is the homepage's stacked
-// name, whose unit is .63px: as wide as the column, as tall as two lines of the large size, one line a little larger.
-const ink = Math.max(...lines.map(lineInk));
-const narrow = isApp ? Math.floor(Math.min(NAME_SIZES[0] * (lines.length === 1 ? 1.22 : 1), 350 / 0.63 / ink, nameRise(2) * NAME_SIZES[0] / nameRise(lines.length))) * 0.63 : 60;
+import '../styles/flat-name.css';
+import { apps } from '../data/apps';
+import { lockupHtml, lockupWidth, shapeOf } from '../lib/flat-name';
+interface Props { lines?: readonly string[]; mirror?: boolean; slug?: string; id?: string; }
+const { lines = [], mirror = false, slug, id } = Astro.props;
+const app = apps.find(item => item.slug === slug);
+const shape = app && shapeOf(app.slug), width = shape ? lockupWidth(shape) : 0;
+// In one column (a 350px column on a 390px screen) a page's title is 60px; an app's icon and name are as wide as the column, and no taller than 112px.
+const narrow = shape ? Math.min(35000 / width, 11200 / shape.height) : 60;
 const Tag = mirror ? 'div' : 'h1';
-const style = `--size:${fitted};--size-narrow:${narrow.toFixed(1)}`;
+const style = `--size:${shape ? 100 : 96};--size-narrow:${narrow.toFixed(1)}`;
 // how wide the name stands, for what it puts on the floor
 const floorStyle = `--name-w:${Math.round(width)}`;
 ---
-{isApp && mirror && <><i class="name-pool" style={floorStyle}></i><i class="name-contact" style={floorStyle}></i></>}
-{isApp
-  ? <Tag class:list={['floor-title display kind-app', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} aria-label={mirror ? undefined : label ?? lines.join(' ')} id={id}><span class:list={['slab', { 'is-floor': mirror }]} aria-hidden="true" set:html={slabHtml(lines)}></span></Tag>
+{app && mirror && <><i class="name-pool" style={floorStyle}></i><i class="name-contact" style={floorStyle}></i></>}
+{app
+  ? <Tag class:list={['floor-title kind-app', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} id={id}>{!mirror && <span class="sr-only">{app.name}</span>}<span class="lockup" aria-hidden="true" set:html={lockupHtml(app.slug, app.icon)}></span></Tag>
   : <Tag class:list={['floor-title display kind-page', { 'is-mirror': mirror }]} style={style} aria-hidden={mirror ? 'true' : undefined} id={id}>
       {lines.map((line, index) => <span>{line}{!mirror && index < lines.length - 1 ? ' ' : ''}</span>)}
     </Tag>}

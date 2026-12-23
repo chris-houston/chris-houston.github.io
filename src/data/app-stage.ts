@@ -1,5 +1,5 @@
 /**
- * Per-app data for the stage: the light colour, optional line breaks for the big name, and what each of the phones
+ * Per-app data for the stage: the light colour, and what each of the phones
  * shows ([left, centre, right]).
  *
  * Every screen is its own image in public/images/app-stage/<slug>/, exactly the drawn screen's shape (600 x 1308). Every
@@ -40,12 +40,6 @@ export type StageScreen = {
 export type AppStage = {
   /** Stage light colour, sampled from the app's icon or artwork. */
   rgb: Rgb;
-  /** Line breaks for the big name, when one word to a line reads badly or does not fit beside the phones. */
-  lines?: readonly string[];
-  /** The breaks where the name has a narrow column of its own (the hero narrower than 1100px), when they differ. */
-  linesNarrow?: readonly string[];
-  /** The breaks where the hero is one column (stacked), when they differ again: there a name has a block two lines tall to itself. */
-  linesStacked?: readonly string[];
   /** [left, centre, right]. Every app has the centre screen; a side it has no honest screen for is `null`. */
   screens: readonly [StageScreen | null, StageScreen, StageScreen | null];
 };
@@ -70,7 +64,7 @@ export const appStage: Record<string, AppStage> = {
     ],
   },
   'unblock-me-colors': {
-    rgb: [168, 85, 255], lines: ['Unblock', 'Me', 'Colors'], linesNarrow: ['Unblock Me', 'Colors'],
+    rgb: [168, 85, 255],
     screens: [
       screen('unblock-me-colors', 1, 'Level 1', 'own', 'light'),
       screen('unblock-me-colors', 2, 'Level 2993', 'own', 'light'),
@@ -106,7 +100,7 @@ export const appStage: Record<string, AppStage> = {
   },
   // one line: on two, "Em" stands alone with a hole beside it
   'stack-em': {
-    rgb: [96, 120, 255], lines: ['Stack Em'], linesStacked: ['Stack', 'Em'],
+    rgb: [96, 120, 255],
     screens: [
       screen('stack-em', 1, 'A short tower', 'own'),
       screen('stack-em', 2, 'Start screen', 'own'),
@@ -135,7 +129,7 @@ export const appStage: Record<string, AppStage> = {
     screens: [null, screen('jokes', 2, 'Categories', 'dark', 'dark'), screen('jokes', 3, 'A joke', 'dark', 'dark')],
   },
   '52-card-workout': {
-    rgb: [28, 150, 230], lines: ['52 Card', 'Workout'],
+    rgb: [28, 150, 230],
     screens: [
       screen('52-card-workout', 1, 'Home', 'dark', 'dark'),
       screen('52-card-workout', 2, 'A workout in progress', 'dark', 'dark'),
@@ -144,7 +138,7 @@ export const appStage: Record<string, AppStage> = {
   },
   // the posters cut every screen off a little above its bottom edge; the list ends after its fifth place
   'i-dont-care': {
-    rgb: [236, 64, 88], lines: ['I Don’t', 'Care'],
+    rgb: [236, 64, 88],
     screens: [screen('i-dont-care', 1, 'Places near you', 'dark', 'dark'), screen('i-dont-care', 2, 'The wheel', 'dark', 'dark'), screen('i-dont-care', 3, 'The place it picked', 'light', 'light')],
   },
 };

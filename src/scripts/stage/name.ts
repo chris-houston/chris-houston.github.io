@@ -1,317 +1,254 @@
 /**
- * The app's name on the homepage stage: a slab of type standing on the floor, every letter a block of its own
- * (markup: slabHtml; drawing: slab.css).
+ * The app's name on the homepage stage: its icon at the height of the text, and the name in flat lettering beside it,
+ * standing on the floor (markup: lib/flat-name.ts).
  *
- * A block only ever turns about the line the name stands on, looked at from straight in front of the name with the eye
- * at floor height, and its reflection is the same block in a flipped box, so the two open and close like a book. The
- * name is stood up as a run of blocks, one after another from one end to the other, each quick up and settling once
- * with its weight; on load from lying on their backs in the dark, from the end away from the phones toward them. The
- * stage then tells the name how much light it stands in (`light`): when the centre phone's glass comes on, its light
- * crosses the name from the phones' end outward (each block's lit drawing comes up as the light reaches it), and the
- * pool of colour on the floor in front of it follows. On a switch the light goes, the standing blocks are toppled in a
- * run, and only once they are flat (the eye is at floor height, so a flat block is edge-on and gone) the next name is
- * stood up from the other side, in the direction of travel. There is one body: a new name is new letters put in it
- * while it is down, so two names are never on stage together, and stepping fast never queues: whatever is wanted when
- * the body is down is what stands up.
+ * When another app is chosen its icon dips in its place in the dock, jumps out of it, turns over once in the air and
+ * lands beside the name, squashing with its weight; the name follows it out of the same place along the same arc, as
+ * one block that bends: small at first, the end nearest its landing place leading, straightening as it comes down. The
+ * old icon and the old name sink into the floor as this starts. The stage changes with the landing: it reads `eta`, the
+ * seconds until the icon is down, and swaps the light, the phones and the copy on it.
  *
- * Nothing here is written every frame: a move is a set of transform and opacity animations made once, when it starts,
- * and left to the browser. What a block's angle is at any moment is known from the same curves, so a move can be
- * turned around from wherever it has got to. Angles are in degrees: 0 upright, negative leaning back, positive
- * leaning toward the audience.
+ * Every pose is a function of the seconds since the app was chosen, so nothing drifts and nothing is queued: choosing
+ * again lets go of a name still in the air (it fades where it is) and sends the next one. Lengths are the drawing's
+ * design pixels, scaled as the name itself is.
  */
 import type { App } from '../../data/apps';
 import { appStage } from '../../data/app-stage';
-import { NAME_PITCH, nameLetters, nameRise, slabHtml, wallKeep, type NameLetter } from '../../lib/stage-markup';
-import { STACKED } from './modes';
+import { ICON_GAP, lockupHtml, lockupWidth, shapeOf } from '../../lib/flat-name';
 import type { NameFit } from './name-fit';
+import { clamp, lerp } from './spring';
 
-/** A run of blocks: seconds from the first block starting to the last one starting (`run`), and each block's own turn. */
-type Run = { run: number; turn: number; carry: number };
-/** Standing up on load and on a switch (`carry`: degrees past upright a block swings before it comes back, once), and going down. */
-const RISE_LOAD: Run = { run: 0.25, turn: 0.5, carry: 3 }, RISE_SWITCH: Run = { run: 0.1, turn: 0.24, carry: 2.4 }, FALL: Run = { run: 0.06, turn: 0.115, carry: 0 };
-/** Seconds the phones' light takes to cross the name, on load and on a switch; and to leave it. */
-const WASH_LOAD = 0.32, WASH_SWITCH = 0.24, DOUSE = 0.11;
-/** The light's edge is this soft (ems: about two letters, so no letter is ever cut in two by it), and a block's mask
-    slides this far to bring it across (the widest block's box is under one em: a clear em, the edge, a solid em). */
-const EDGE = 1.15, TRAVEL = 1 + EDGE;
-/** The edge is not a ramp but an S: light arriving has no line where it starts or where it is all there (a mask along `deg`). */
-const washMask = (deg: number): string => `linear-gradient(${deg}deg, transparent 1em, ${[[0.12, 0.04], [0.25, 0.16], [0.38, 0.34], [0.5, 0.54], [0.62, 0.72], [0.75, 0.87], [0.88, 0.96]].map(([at, alpha]) => `rgba(0, 0, 0, ${alpha}) ${(1 + EDGE * at).toFixed(3)}em`).join(', ')}, #000 ${1 + EDGE}em)`;
-/** The eye's distance from the name while a block turns, in name units (the stage's 1440-wide board). */
-const EYE = 1300;
+/** Seconds from the choice: the icon leaves the dock, and lands; a new icon comes up in its place there; everything is still. */
+const TAKEOFF = 0.14, LANDING = 0.62, REFILL = 0.72, STILL = 1.55;
+/** Seconds a letter is in the air, and the first and last moments one leaves. */
+const FLIGHT = 0.56, LEAVE = 0.23, SPREAD = 0.13, ALL_DOWN = LEAVE + SPREAD + FLIGHT;
+/** Seconds the old icon and one old letter take to sink, and how fast that wave runs along the name (design pixels a second). */
+const SINK_ICON = 0.26, SINK_LETTER = 0.27, SINK_SPEED = 3600, SINK_ALL = 0.6;
+/** Seconds a name caught in the air takes to go. */
+const LET_GO = 0.14;
+/** The arcs' heights in design pixels; where the way is long (stacked, over the phones) a share of the way instead, so both still come down onto the floor. */
+const ICON_ARC = 235, NAME_ARC = 190, ICON_ARC_SHARE = 0.44, NAME_ARC_SHARE = 0.36;
 
-type Phase = 'rest' | 'held' | 'fall' | 'rise';
+const seg = (t: number, from: number, to: number): number => clamp((t - from) / (to - from), 0, 1);
+const smooth = (v: number): number => v * v * (3 - 2 * v);
+/** A knock that dies away. */
+const jolt = (t: number, decay: number, rate: number): number => (t <= 0 ? 0 : Math.exp(-decay * t) * Math.sin(rate * t));
+const px = (v: number): string => v.toFixed(2);
 
-/**
- * Standing up: a decaying swing about upright, so the block starts at once, slows as it comes up, carries a little past
- * and comes back once. `p` runs 0 to 1; the result is the share of the starting angle that is left (negative: carried past).
- */
-function swing(p: number, carry: number): number {
-  if (p <= 0) return 1;
-  if (p >= 1) return 0;
-  const ratio = 1.35 + (0.03 - carry / 90) * 11.6;            // decay against swing: 1.35 leaves 3% of a right angle on the far side
-  const turn = 4.7 * Math.pow(p, 1.22);                       // to the end of the one return; eased in, as the weight is taken
-  return Math.exp(-ratio * turn) * Math.cos(turn) * (1 - p * p * p * p);   // and exactly upright at the end
-}
-/** Going down: a breath the other way, then gravity. `p` runs 0 to 1; the result is the share of the way down. */
-function topple(p: number): number {
-  if (p <= 0) return 0;
-  if (p >= 1) return 1;
-  return Math.pow(p, 2.2) - 0.022 * Math.sin(Math.PI * Math.pow(p, 0.6)) * Math.pow(1 - p, 3);
-}
+/** Where an icon stands in the dock, in the stage's pixels: its middle, its foot, and its size. */
+export type Slot = { x: number; foot: number; size: number };
+/** What the stage tells the name about itself: the lockup's left edge and the floor it stands on, and a design pixel, in the stage's pixels. */
+export type NameGround = { left: number; floor: number; unit: number };
+/** What the name puts on the floor: its pool of light and its contact shadow; and, as it lands, a wave of light along the floor and a flash behind the icon. */
+export type NameFloor = { pool: HTMLElement; contact: HTMLElement; wave: HTMLElement; flash: HTMLElement };
+
+type Part = { els: (HTMLElement | SVGElement)[]; x: number; up: number; width: number; height: number };
+type Body = {
+  index: number; phase: 'rest' | 'fly' | 'sink' | 'gone'; t: number;
+  roots: HTMLElement[]; icon: Part; letters: Part[]; e: number; from: Slot | null; hidden: boolean;
+};
 
 export class StageName {
-  /** How much of the stage's light reaches the name, 0 to 1: the stage sets it every frame. */
-  light = 1;
-  private lit = true;           // whether that light is on the name
-  private index = 0;            // the name in the body now
-  private want = 0;             // the name that should stand
-  private phase: Phase = 'rest';
-  private to = 0;               // the side a fall goes to
-  private side = -90;           // the side a rise comes from
-  private along = 1;            // the way a run goes through the blocks: 1 from the left end, -1 from the right
-  private spec: Run = RISE_SWITCH;
-  private total = 0;            // seconds the move takes, first block to last
-  private begins: number[] = [];   // each block's start, seconds into the move
-  private froms: number[] = [];    // each block's angle when the move began
-  private spans: number[] = [];    // each block's own seconds
-  private moves: Animation[] = [];
-  private lights: Animation[] = [];
-  private letters: NameLetter[] = [];
-  private slabs: HTMLElement[];
-  private blocks: HTMLElement[][] = [];   // per slab: its letters
-  /** Stacked (stage.css), the phones stand under the name and their light comes up it. */
-  private readonly stacked = window.matchMedia(STACKED);
-  private written = '';         // the lines in the body now
+  private body: Body;                          // the name that stands, or is on its way
+  private leaving: Body[] = [];
+  private slots = new Map<number, { t: number; from: number }>();   // dock places whose icon has jumped
+  private held = false;
+  private glow = 1;                            // the pool of light and the shadow under the name
 
-  /** `boxes`: the heading and its reflection, each holding the slab. `floor`: what the name puts on the floor (its pool of light, then its contact shadow). */
-  constructor(private readonly apps: readonly App[], boxes: readonly HTMLElement[], private readonly fit: NameFit, private readonly floor: readonly HTMLElement[]) {
-    this.slabs = boxes.map((box, n) => {
-      let el = box.querySelector<HTMLElement>('.slab');
-      if (!el) {
-        el = document.createElement('span');
-        el.className = n ? 'slab is-floor' : 'slab'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = slabHtml(fit.lines(apps[0]));
-        box.appendChild(el);
-      }
-      return el;
-    });
-    this.written = fit.lines(apps[0]).join('/');
-    this.dress();
+  /** `boxes`: the heading and its reflection. `slotOf`: where an app's icon stands in the dock now. */
+  constructor(private readonly apps: readonly App[], private readonly boxes: readonly HTMLElement[], private readonly fit: NameFit,
+    private readonly floor: NameFloor, private readonly ground: () => NameGround, private readonly slotOf: (index: number) => Slot) {
+    this.body = this.adopt(0, boxes.map(box => box.querySelector<HTMLElement>('.lockup')!));
+    this.dressFloor();
   }
 
-  /** Puts a name's letters in the body. Only ever called while it cannot be seen, or for a plain cut. */
-  private letter(index: number): void {
-    this.index = index;
-    this.stop(this.moves);
-    const lines = this.fit.lines(this.apps[index]), html = slabHtml(lines);
-    this.written = lines.join('/');
-    for (const el of this.slabs) el.innerHTML = html;
-    this.dress();
+  private adopt(index: number, roots: HTMLElement[]): Body {
+    const slug = this.apps[index].slug, shape = shapeOf(slug), e = this.ground().unit * this.fit.scale(slug);
+    for (const root of roots) root.style.fontSize = `${(100 * e).toFixed(3)}px`;
+    const letters = roots.map(root => Array.from(root.querySelectorAll<SVGElement>('.flat-letter')));
+    return {
+      index, roots, e, phase: 'rest', t: 0, from: null, hidden: false,
+      icon: { els: roots.map(root => root.querySelector<HTMLElement>('.lockup-icon')!), x: shape.height / 2 * e, up: 0, width: shape.height * e, height: shape.height * e },
+      letters: shape.letters.map(([, middle, up, width, height], i) => ({
+        els: letters.map(list => list[i]), x: (shape.height + ICON_GAP + middle) * e, up: up * e, width: width * e, height: height * e,
+      })),
+    };
   }
-  private dress(): void {
-    const slug = this.apps[this.index].slug, colour = appStage[slug]?.rgb ?? [200, 200, 200], rgb = colour.join(',');
-    for (const el of this.slabs) {
-      el.style.fontSize = `calc(var(--nu) * ${this.fit.size(slug)})`;
-      el.style.setProperty('--name-rgb', rgb);
-      el.style.setProperty('--wall', String(wallKeep(colour)));
+  private make(index: number): Body {
+    const app = this.apps[index], html = lockupHtml(app.slug, app.icon), rgb = (appStage[app.slug]?.rgb ?? [200, 200, 200]).join(',');
+    return this.adopt(index, this.boxes.map(box => {
+      const root = document.createElement('span');
+      root.className = 'lockup'; root.setAttribute('aria-hidden', 'true');
+      root.style.setProperty('--name-rgb', rgb);
+      root.innerHTML = html;
+      box.appendChild(root);
+      return root;
+    }));
+  }
+  private drop(body: Body): void { body.phase = 'gone'; for (const root of body.roots) root.remove(); }
+  private dressFloor(): void {
+    const slug = this.apps[this.body.index].slug, rgb = (appStage[slug]?.rgb ?? [200, 200, 200]).join(',');
+    for (const el of Object.values(this.floor)) el.style.setProperty('--name-rgb', rgb);
+    for (const el of [this.floor.pool, this.floor.contact]) el.style.setProperty('--name-w', String(Math.round(this.fit.width(slug))));
+  }
+
+  /** Seconds until the icon on its way is down; 0 when none is. */
+  get eta(): number { return this.held ? Infinity : this.body.phase === 'fly' ? Math.max(0, LANDING - this.body.t) : 0; }
+  get busy(): boolean { return this.body.phase === 'fly' || this.leaving.length > 0 || this.slots.size > 0 || (!this.held && this.glow < 1); }
+
+  /** How an app's place in the dock looks while its icon is out: how far it is pressed down (design pixels), and its size. */
+  slot(index: number): { dip: number; size: number } {
+    const slot = this.slots.get(index);
+    if (!slot) return { dip: 0, size: 1 };
+    if (slot.t < TAKEOFF) return { dip: 7 * Math.sin(Math.PI * slot.t / TAKEOFF), size: lerp(slot.from, 1, smooth(slot.t / TAKEOFF)) };
+    const back = slot.t - REFILL;
+    return { dip: 0, size: back <= 0 ? 0 : 1 - Math.exp(-11 * back) * Math.cos(16 * back) };
+  }
+
+  /** Changes the name: 'swap' sends the new one out of the dock, 'cut' just replaces it. */
+  show(index: number, motion: 'swap' | 'cut'): void {
+    const old = this.body;
+    if (motion === 'cut') { this.finish(); if (old.index !== index) { this.drop(this.body); this.body = this.make(index); this.dressFloor(); } return; }
+    let t = 0;
+    if (old.phase === 'fly' && old.t < TAKEOFF) {         // not off yet: the new choice goes in its place, on time, so fast choices still show names
+      t = old.t; this.drop(old); this.slots.delete(old.index);
+    } else {
+      old.phase = 'sink';
+      old.hidden = old.t > 0 && old.t < ALL_DOWN;       // caught in the air: it fades where it is
+      if (!old.hidden) this.pose(old, STILL);
+      this.leaving.push(old);
+      old.from = null; old.t = 0;
+      while (this.leaving.length > 2) this.drop(this.leaving.shift()!);
     }
-    for (const el of this.floor) {
-      el.style.setProperty('--name-rgb', rgb);
-      el.style.setProperty('--name-w', String(Math.round(this.fit.width(slug))));
-    }
-    this.letters = nameLetters(this.fit.lines(this.apps[this.index]));
-    this.blocks = this.slabs.map(el => Array.from(el.querySelectorAll<HTMLElement>('i')));
+    this.fly(index, t);
   }
-  private stop(list: Animation[]): void { for (const animation of list.splice(0)) animation.cancel(); }
-
-  /** After the font's measure changed: the name takes its new size. */
-  refit(): void {
-    // (a window that changed shape can change where the name breaks: then the body is written again, where it stands)
-    const lines = this.fit.lines(this.apps[this.index]).join('/');
-    if (this.written && lines !== this.written && this.phase === 'rest') this.letter(this.index); else this.dress();
+  private fly(index: number, t = 0): void {
+    this.slots.set(index, { t, from: clamp(this.slot(index).size, 0, 1) });
+    this.body = this.make(index);
+    this.body.phase = 'fly'; this.body.t = t;
+    for (const root of this.body.roots) { root.classList.add('is-moving'); root.style.visibility = 'hidden'; }
   }
 
-  /** Lays the name on its back, out of sight and unlit, to wait for `raise` (the load sequence). */
-  lay(): void {
-    this.phase = 'held'; this.stop(this.moves); this.stop(this.lights);
-    this.lit = false;
-    this.show_(false);
-  }
-  /** Stands the waiting name up. */
+  /** Takes the name off the stage, to wait for `raise` (the load sequence). */
+  lay(): void { this.held = true; this.glow = 0; for (const root of this.body.roots) root.style.visibility = 'hidden'; }
+  /** Sends the waiting name out of the dock. */
   raise(): void {
-    if (this.phase !== 'held') return;
-    this.show_(true);
-    this.rise(-90, 1, RISE_LOAD);
+    if (!this.held) return;
+    this.held = false;
+    const index = this.body.index;
+    this.drop(this.body);
+    this.fly(index);
   }
   /** Everything where it ends up, now. */
   finish(): void {
-    this.stop(this.moves); this.stop(this.lights);
-    if (this.index !== this.want) this.letter(this.want);
-    this.phase = 'rest'; this.lit = true; this.light = 1;
-    this.show_(true);
+    this.held = false; this.glow = 1;
+    for (const body of this.leaving.splice(0)) this.drop(body);
+    this.slots.clear();
+    this.land();
+    this.dressFloor();
   }
-  /** Whether the body is on stage at all, and what it has on the floor with it. */
-  private show_(standing: boolean): void {
-    for (const el of this.slabs) { el.style.visibility = standing ? '' : 'hidden'; el.classList.toggle('is-unlit', !this.lit); }
-    if (this.floor[0]) this.floor[0].style.opacity = standing && this.lit ? '' : '0';
-    if (this.floor[1]) this.floor[1].style.opacity = standing ? '' : '0';
+  private land(): void {
+    const body = this.body;
+    body.phase = 'rest'; body.t = 0;
+    for (const part of [body.icon, ...body.letters]) for (const el of part.els) el.style.transform = '';
+    for (const root of body.roots) { root.style.visibility = ''; root.classList.remove('is-moving'); }
   }
-
-  /**
-   * Changes the name. 'swap' takes the old one down and stands the new one up (`dir`: 1 going forward through the
-   * apps, -1 going back); 'cut' just replaces it.
-   */
-  show(index: number, motion: 'swap' | 'cut', dir = 1): void {
-    this.want = index;
-    if (motion === 'cut' || this.phase === 'held') { this.finish(); return; }
-    if (this.phase === 'fall') return;                                  // already on its way down: the latest name is the one that stands up
-    const t = this.clock();
-    if (this.phase === 'rise' && t < 0.07) { this.letter(index); this.rise(this.side, this.along, this.spec); return; }   // barely off the floor and still unreadable: it comes up as the new name
-    if (index === this.index && this.phase === 'rest') return;
-    // forward: it falls away from the audience; back: toward them. A name caught on its way up goes back down the way it came.
-    const angles = this.letters.map((_, i) => this.angle(i, t));
-    const caught = this.phase === 'rise' && angles.some(angle => Math.abs(angle) > 8);
-    this.fall(angles, caught ? this.side : dir < 0 ? 90 : -90, dir < 0 ? -1 : 1);
+  /** The stage changed size: everything lands, and the name takes its new one. */
+  refit(): void {
+    if (this.held) { this.body = this.adopt(this.body.index, this.body.roots); return; }
+    this.finish();
+    this.body = this.adopt(this.body.index, this.body.roots);
   }
 
-  get busy(): boolean { return this.phase === 'fall' || this.phase === 'rise'; }
-
-  /** Seconds into the move, by the browser's own clock for it. */
-  private clock(): number {
-    const time = this.moves[0]?.currentTime;
-    return typeof time === 'number' ? time / 1000 : this.moves.length ? 0 : Infinity;
-  }
-  /** A block's angle `t` seconds into the move. */
-  private angle(i: number, t: number): number {
-    if (this.phase === 'rest') return 0;
-    if (this.phase === 'held') return this.side;
-    const p = (t - this.begins[i]) / this.spans[i];
-    return this.phase === 'rise' ? this.froms[i] * swing(p, this.spec.carry) : this.froms[i] + (this.to - this.froms[i]) * topple(p);
-  }
-  /** Where a block is in a run that goes `along` the name, 0 first to 1 last. */
-  private place(i: number, along: number): number { return along > 0 ? this.letters[i].u : 1 - this.letters[i].u; }
-  /**
-   * A block turned to `angle` about the line the name stands on (its transform's origin is its own foot on that line,
-   * slab.css). Each block is looked at from straight in front of itself: its top goes away or comes forward evenly, both
-   * sides alike, so it reads as a slab tilting on its foot. (Looked at from one point in front of the middle of the
-   * name, the blocks at its ends lean toward that point as they tilt, and a flat letter leaning reads as an italic.)
-   */
-  private pose(angle: number, eye: number): string { return `perspective(${eye}em) rotateX(${(-angle).toFixed(2)}deg)`; }
-  /** Sets every block moving: `curve` gives a block's angle for its own progress 0 to 1. */
-  private move(fill: FillMode, curve: (i: number, p: number) => number): void {
-    const old = this.moves; this.moves = [];
-    const eye = +(EYE / this.fit.size(this.apps[this.index].slug)).toFixed(2);
-    const STEPS = 20;
-    this.letters.forEach((_, i) => {
-      const begin = this.begins[i] / this.total, span = this.spans[i] / this.total;
-      const frames: Keyframe[] = [];
-      if (begin > 0.0005) frames.push({ offset: 0, transform: this.pose(curve(i, 0), eye) });
-      for (let k = 0; k <= STEPS; k++) frames.push({ offset: Math.min(1, begin + span * k / STEPS), transform: this.pose(curve(i, k / STEPS), eye) });
-      if (begin + span < 0.9995) frames.push({ offset: 1, transform: this.pose(curve(i, 1), eye) });
-      for (const blocks of this.blocks) if (blocks[i]) this.moves.push(blocks[i].animate(frames, { duration: this.total * 1000, fill }));
+  step(dt: number): void {
+    if (this.held) return;
+    for (const [index, slot] of this.slots) { slot.t += dt; if (slot.t > STILL) this.slots.delete(index); }
+    this.leaving = this.leaving.filter(body => {
+      body.t += dt;
+      if (body.t < (body.hidden ? LET_GO : SINK_ALL)) return true;
+      this.drop(body);
+      return false;
     });
-    for (const animation of old) animation.cancel();
+    const body = this.body;
+    if (body.phase !== 'fly') { this.glow = 1; return; }
+    const before = body.t;
+    body.t += dt;
+    if (before < TAKEOFF && body.t >= TAKEOFF) { body.from = this.slotOf(body.index); for (const root of body.roots) root.style.visibility = ''; }
+    if (body.t < LANDING) this.glow = Math.min(this.glow, 1 - seg(body.t, 0.02, 0.24));
+    else { if (before < LANDING) this.dressFloor(); this.glow = seg(body.t, LANDING, LANDING + 0.3); }
+    if (body.t >= STILL) this.land();
   }
 
-  private rise(side: number, along: number, spec: Run): void {
-    this.phase = 'rise'; this.side = side; this.along = along; this.spec = spec;
-    this.total = spec.run + spec.turn;
-    this.begins = this.letters.map((_, i) => spec.run * this.place(i, along));
-    this.spans = this.letters.map(() => spec.turn);
-    this.froms = this.letters.map(() => side);
-    this.move('backwards', (_, p) => side * swing(p, spec.carry));
-    for (const el of this.slabs) el.classList.toggle('is-unlit', !this.lit);
-    // the floor takes the weight as the run passes: the shadow under the feet spreads from the end the run starts at,
-    // loose while the blocks are still coming up, and is tight and dark once they are down on it
-    const contact = this.floor[1];
-    if (contact) {
-      const land = (spec.run + spec.turn * 0.4) / this.total, first = spec.turn * 0.3 / this.total;
-      contact.style.opacity = '';
-      contact.style.transformOrigin = `${along > 0 ? 0 : 100}% 50%`;
-      this.moves.push(contact.animate([
-        { offset: 0, opacity: 0, transform: 'scale(0.05, 2.4)' }, { offset: first, opacity: 0.12, transform: 'scale(0.12, 2.4)' },
-        { offset: land, opacity: 0.5, transform: 'scale(1, 2.2)' }, { offset: Math.min(0.98, land + 0.1 / this.total), opacity: 1, transform: 'scale(1, 1)' }, { offset: 1, opacity: 1, transform: 'scale(1, 1)' },
-      ], { duration: this.total * 1000, fill: 'backwards' }));
+  /** Writes a part's pose: its foot at (x, y) in the lockup's own pixels (y up is negative, 0 the floor), turned and scaled about that foot. */
+  private put(part: Part, x: number, y: number, turn: number, sx: number, sy = sx): void {
+    const value = `translate3d(${px(x - part.x)}px,${px(y + part.up)}px,0) rotate(${turn.toFixed(4)}rad) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+    for (const el of part.els) el.style.transform = value;
+  }
+  private pose(body: Body, t: number): void {
+    const { icon, letters, from, e } = body, { left, floor } = this.ground();
+    if (!from) return;
+    const slotX = from.x - left, way = Math.max(0, from.foot - floor);
+    // the icon: out of the dock, once over, and down
+    if (t < LANDING) {
+      const u = seg(t, TAKEOFF, LANDING), size = lerp(from.size, icon.width, smooth(u)), turn = -2 * Math.PI * u, half = size / 2;
+      const rise = way + half, arc = Math.max(ICON_ARC * e, ICON_ARC_SHARE * rise);
+      // (where the dock is at the screen's edge, its corners keep off that edge as it turns)
+      const reach = half * (Math.abs(Math.cos(turn)) + Math.abs(Math.sin(turn)));
+      const x = Math.max(lerp(slotX, icon.x, u), reach + 4 - left), y = lerp(way - from.size / 2, -icon.height / 2, u) - 4 * arc * u * (1 - u);
+      this.put(icon, x - Math.sin(turn) * half, y + Math.cos(turn) * half, turn, size / icon.width);
+    } else {
+      const j = jolt(t - LANDING, 9, 21) * 0.2;
+      this.put(icon, icon.x, 0, 0, 1 + j * 0.75, 1 - j);
+    }
+    // the name: one block that bends, its middle on the arc
+    const x0 = icon.width + ICON_GAP * e, end = lockupWidth(shapeOf(this.apps[body.index].slug)) * e, middle = (x0 + end) / 2;
+    const start = way - 10 * e, away = slotX - middle, k = clamp(away / (220 * e), -1, 1);
+    // (the further it has to go, the faster, and the closer together its letters leave, so it stays one name)
+    const stagger = SPREAD * Math.min(1, 250 * e / Math.max(1, Math.abs(away), start * 0.9)), arc = Math.max(NAME_ARC * e, NAME_ARC_SHARE * start);
+    // flying up a phone's screen it turns less and is level sooner: the copy is close above it
+    const steep = clamp((start / e - 200) / 300, 0, 1), bend = lerp(0.6, 0.2, steep), level = lerp(1, 0.8, steep);
+    for (const letter of letters) {
+      const along = (letter.x - x0) / (end - x0), leave = LEAVE + stagger * (k >= 0 ? along * k : (1 - along) * -k), u = seg(t, leave, leave + FLIGHT);
+      if (u < 1) {
+        const size = lerp(0.16, 1, smooth(Math.min(1, u * 1.06))), turn = bend * k * Math.cos(Math.PI * Math.min(1, u * 1.15)) * (1 - smooth(seg(u, 0.6 * level, level)));
+        const side = (letter.x - middle) * size, up = letter.up * size, cos = Math.cos(turn), sin = Math.sin(turn);
+        // it comes down beside the icon, never across it
+        const x = lerp(slotX, middle, u) + side * cos + up * sin, clear = icon.width + 12 * e + (letter.x - x0) * size;
+        this.put(letter, x + Math.max(0, clear - x) * smooth(seg(u, 0.3, 0.62)), lerp(start, 0, u) - 4 * arc * u * (1 - u) + side * sin - up * cos, turn, u > 0 ? size : 0);
+      } else {
+        const j = jolt(t - leave - FLIGHT, 12, 23) * 0.12;
+        this.put(letter, letter.x, -letter.up * (1 - j), 0, 1 + j * 0.5, 1 - j);
+      }
     }
   }
-  private fall(angles: number[], to: number, along: number): void {
-    this.phase = 'fall'; this.to = to; this.along = along; this.spec = FALL;
-    this.froms = angles;
-    this.begins = this.letters.map((_, i) => FALL.run * this.place(i, along));
-    this.spans = angles.map(angle => Math.max(0.02, FALL.turn * Math.sqrt(Math.abs(to - angle) / 90)));
-    this.total = Math.max(...this.begins.map((begin, i) => begin + this.spans[i]));
-    this.move('both', (i, p) => angles[i] + (to - angles[i]) * topple(p));
-    if (this.lit) this.douse();                                         // the glass beside it is going dark: a block does not go down lit
-    const contact = this.floor[1];
-    if (contact) { this.moves.push(contact.animate([{ opacity: 1 }, { opacity: 0 }], { duration: this.total * 1000, fill: 'both' })); }
-  }
-
-  /**
-   * The phones' light reaches the name: it crosses from their end outward with a soft edge, and the floor in front
-   * follows. Each block's lit drawing is let through a mask that slides off it once, at the moment the edge passes
-   * (a clear part, the edge, then a solid part: the block's box is under the clear part before and the solid one after).
-   */
-  private strike(): void {
-    this.lit = true;
-    this.stop(this.lights);
-    const wash = this.spec === RISE_LOAD ? WASH_LOAD : WASH_SWITCH, up = this.stacked.matches;
-    const lines = this.fit.lines(this.apps[this.index]), slug = this.apps[this.index].slug;
-    // how far the edge has to go, in ems: across the name (or up it), and then off the last block
-    const span = up ? nameRise(lines.length) : this.fit.width(slug) / this.fit.size(slug), speed = (span + TRAVEL) / wash;
-    const image = washMask(up ? 180 : 90), size = up ? `100% ${TRAVEL + 1}em` : `${TRAVEL + 1}em 100%`;
-    const from = '0 0', to = up ? `0 ${-TRAVEL}em` : `${-TRAVEL}em 0`;
-    const frames: Keyframe[] = [0, 1].map(end => {
-      const position = end ? to : from;
-      return { maskImage: image, maskSize: size, maskRepeat: 'no-repeat', maskPosition: position, webkitMaskImage: image, webkitMaskSize: size, webkitMaskRepeat: 'no-repeat', webkitMaskPosition: position };
-    });
-    this.letters.forEach((letter, i) => {
-      // where the edge meets the block first: its side by the phones (or its foot)
-      const far = up ? letter.up * NAME_PITCH : Math.max(0, span - letter.x - 0.4);
-      this.blocks.forEach((blocks, n) => {
-        const lit = blocks[i]?.firstElementChild;
-        if (!lit) return;
-        const duration = TRAVEL / speed * 1000, delay = far / speed * 1000;
-        // the floor shows it a moment after the body does, and only the foot of it: there the block's light simply comes up as the edge passes
-        if (n) this.lights.push(lit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration * 0.5, delay: delay + duration * 0.35 + 30, fill: 'backwards' }));
-        else this.lights.push(lit.animate(frames, { duration, delay, fill: 'backwards' }));
-      });
-    });
-    for (const el of this.slabs) el.classList.remove('is-unlit');
-    const pool = this.floor[0];
-    if (pool && this.phase !== 'held') {
-      pool.style.opacity = '';
-      pool.style.transformOrigin = up ? '50% 0' : '100% 0';
-      this.lights.push(pool.animate([{ opacity: 0, transform: up ? 'scale(1, 0.4)' : 'scale(0.5, 1)' }, { opacity: 1, transform: 'scale(1, 1)' }], { duration: wash * 1000, delay: wash * 220, fill: 'backwards', easing: 'cubic-bezier(.3, 0, .35, 1)' }));
-    }
-  }
-  /** The light leaves the name, all at once, as the glass goes dark. */
-  private douse(): void {
-    this.lit = false;
-    this.stop(this.lights);
-    for (const blocks of this.blocks) for (const block of blocks) {
-      const lit = block.firstElementChild;
-      if (lit) this.lights.push(lit.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DOUSE * 1000, fill: 'backwards' }));
-    }
-    for (const el of this.slabs) el.classList.add('is-unlit');
-    const pool = this.floor[0];
-    if (pool) { this.lights.push(pool.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DOUSE * 1000, fill: 'backwards' })); pool.style.opacity = '0'; }
-  }
-
-  step(_dt: number): void {
-    if (this.phase === 'held') return;
-    // the light: on once the glass beside it is, off once that is dark
-    const on = this.light > (this.lit ? 0.07 : 0.14);
-    if (on !== this.lit && (on ? this.phase !== 'fall' : true)) { if (on) this.strike(); else this.douse(); }
-    if (this.phase === 'fall' && this.clock() >= this.total - 0.0005) {
-      // down and out of sight: the body becomes the next name and comes up from the other side, the way the run was going
-      const to = this.to, along = this.along;
-      this.letter(this.want);
-      this.rise(-to, along, RISE_SWITCH);
-    } else if (this.phase === 'rise' && this.clock() >= this.total - 0.0005) {
-      this.phase = 'rest';
-      this.stop(this.moves);
+  private sink(body: Body): void {
+    const { icon, letters, t, e } = body;
+    if (body.hidden) { for (const root of body.roots) root.style.opacity = px(1 - t / LET_GO); return; }
+    this.put(icon, icon.x, (icon.height + 6 * e) * Math.pow(seg(t, 0, SINK_ICON), 2.2), 0, 1);
+    const x0 = icon.width + ICON_GAP * e;
+    for (const letter of letters) {
+      const begin = 0.03 + (letter.x - x0) / (SINK_SPEED * e);
+      this.put(letter, letter.x, -letter.up + (icon.height + 8 * e) * Math.pow(seg(t, begin, begin + SINK_LETTER), 2.1), 0, 1);
     }
   }
 
-  /** Nothing is drawn by hand: the moves are the browser's. (The stage calls this every frame it draws.) */
-  render(): void { /* see step */ }
+  private lastGlow = -1;
+  render(): void {
+    for (const body of this.leaving) {
+      for (const root of body.roots) root.classList.add('is-moving', ...(body.hidden ? [] : ['is-sinking']));
+      this.sink(body);
+    }
+    const body = this.body, { pool, contact, wave, flash } = this.floor;
+    if (body.phase === 'fly' && body.t >= TAKEOFF) this.pose(body, body.t);
+    if (this.glow !== this.lastGlow) { this.lastGlow = this.glow; pool.style.opacity = contact.style.opacity = px(this.glow); }
+    // the landing: a wave of the app's colour runs out along the floor, and the air behind the icon flashes
+    const since = body.phase === 'fly' ? body.t - LANDING : 0, on = since > 0;
+    wave.style.display = flash.style.display = on ? '' : 'none';
+    if (!on) return;
+    const { left, floor, unit } = this.ground(), x = left + body.icon.x;
+    wave.style.transform = `translate3d(${px(x)}px,${px(floor)}px,0) scale(${((1350 * since * unit + 30 * unit) / 500).toFixed(4)},${((1350 * since * unit + 30 * unit) / 5000).toFixed(4)})`;
+    wave.style.opacity = (0.5 * Math.exp(-4.2 * since)).toFixed(3);
+    flash.style.transform = `translate3d(${px(x)}px,${px(floor - body.icon.height / 2)}px,0) scale(${body.e.toFixed(4)})`;
+    flash.style.opacity = (0.22 * Math.exp(-5 * since)).toFixed(3);
+  }
 }

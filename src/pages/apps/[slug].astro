@@ -16,15 +16,14 @@ import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
 import { appPosters } from '../../data/app-previews';
 import { appStage, stageSides, stageSlots } from '../../data/app-stage';
 import { shelves } from '../../data/shelves';
-import { ARROW_LEFT, ARROW_RIGHT, nameLayout, ratingHtml, storeBadgesHtml, wallKeep } from '../../lib/stage-markup';
+import { ARROW_LEFT, ARROW_RIGHT, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
+import { lockupWidth, shapeOf } from '../../lib/flat-name';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
 const { app } = Astro.props;
 const stage = appStage[app.slug];
 const slots = stageSlots(stage);
-// the name as the homepage's stage sets it: its lines, one of the two sizes, and how wide it stands
-const name = nameLayout(app);
-const lines = name.lines;
+const nameWidth = Math.round(lockupWidth(shapeOf(app.slug)));
 const posters = appPosters(app.slug);
 // the tallest poster's height over its width: the row's height is capped by it
 const tallest = Math.max(1, ...posters.map(poster => poster.height / poster.width)).toFixed(3);
@@ -36,11 +35,11 @@ const related = sameShelf.length >= 2 ? sameShelf : others;
 const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category === app.category)!.more : 'More apps';
 ---
 <SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`}>
-  <section class="set app-set" data-phones={stageSides(stage)} style={`--rgb:${stage.rgb.join(',')};--name-w:${Math.round(name.width)};--wall:${wallKeep(stage.rgb)}`} aria-labelledby="app-title">
+  <section class="set app-set" data-phones={stageSides(stage)} style={`--rgb:${stage.rgb.join(',')};--name-rgb:${stage.rgb.join(',')};--name-w:${nameWidth}`} aria-labelledby="app-title">
     <div class="wrap set-above">
       <div class="set-light" aria-hidden="true"><i class="set-cone"></i><i class="set-halo"></i></div>
       <div class="app-copy">
-        <FloorTitle lines={lines} kind="app" size={name.size} width={name.width} id="app-title" label={app.name} />
+        <FloorTitle slug={app.slug} id="app-title" />
         <p class="app-tagline">{app.tagline}</p>
         <div class="app-get"><Fragment set:html={storeBadgesHtml(app)} /></div>
         {isLlama && <Fragment set:html={ratingHtml()} />}
@@ -51,7 +50,7 @@ const moreTitle = sameShelf.length >= 2 ? shelves.find(item => item.category ===
     </div>
     <div class="wrap set-below" aria-hidden="true">
       <i class="set-pool"></i>
-      <FloorTitle lines={lines} kind="app" size={name.size} width={name.width} mirror />
+      <FloorTitle slug={app.slug} mirror />
       <div class="app-phones is-mirror" data-phones={stageSides(stage)}>
         {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`s${slot}`} decorative />)}
       </div>

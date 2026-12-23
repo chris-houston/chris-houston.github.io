@@ -1,0 +1,9 @@
+/* An app's name in flat lettering, and the lockup of its icon and its name (markup: lib/flat-name.ts).
+   One em is 100 design pixels. No walls, no gradients: warm white, and the last line in the app's colour. */
+.flat-name { position: relative; display: block; flex: none; color: #f8f6f2; }
+.flat-letter { position: absolute; display: block; max-width: none; overflow: visible; fill: currentColor; transform-origin: 50% 100%; }
+.flat-letter.is-tint { fill: rgb(var(--name-rgb)); }
+.lockup { display: flex; align-items: flex-end; gap: .26em; width: max-content; }
+/* (the small icon the page already has stands in until the large one is there) */
+.lockup-icon { flex: none; display: block; border-radius: var(--radius-icon); overflow: hidden; background-size: cover; transform-origin: 50% 100%; }
+.lockup-icon img { display: block; width: 100%; height: 100%; }

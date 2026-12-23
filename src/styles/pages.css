@@ -54,7 +54,7 @@
 /* ---------- display type standing on the floor. The line box is exactly as tall as the face's
    ascent above the baseline needs, so the letters' feet are the bottom edge of the box. ---------- */
 .floor-title { --size: 96; --fade: calc(var(--u) * 120); margin: 0 0 0 -.022em; font-size: calc(var(--u) * var(--size)); line-height: .668; white-space: nowrap; position: relative; z-index: 2; }
-.floor-title > span { display: block; }
+.floor-title > span:not(.lockup, .sr-only) { display: block; }
 .floor-title > span + span { margin-top: .105em; }
 .floor-title.is-mirror { position: absolute; left: 0; bottom: 100%; z-index: 0; transform: scaleY(-1); transform-origin: 50% 100%; opacity: .17; filter: blur(calc(var(--u) * 1.4)); pointer-events: none;
   -webkit-mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--fade) * .38), transparent var(--fade)); mask-image: linear-gradient(0deg, #000, rgba(0, 0, 0, .35) calc(var(--fade) * .38), transparent var(--fade)); }
@@ -66,7 +66,7 @@
 .page-body { padding-top: var(--space-inner); }
 
 /* ---------- an app's page: the homepage's stage for one app. The copy is at the top of the left column, the same
-   distance under the header for every app; the name stands on the floor under it, in one of the homepage's two sizes;
+   distance under the header for every app; the name stands on the floor under it, its icon beside it;
    the phones stand on the floor to the right. --shift is how far they stand from the column's right edge, where three
    end: one alone (a size larger, and the floor is low enough to leave it 40px clear of the header's line) stands in the
    middle of the room between the name (--name-w wide) and the column's right edge, and two stand there as a pair. ---------- */
@@ -75,17 +75,13 @@
 .app-set[data-phones="right"] { --shift: calc(var(--g) * (var(--name-w) / 2 - 420)); }
 .app-set[data-phones="left"] { --shift: calc(var(--g) * (var(--name-w) / 2 - 248)); }
 .app-set .set-above { justify-content: space-between; padding-top: calc(var(--header-h) + var(--u) * 56); }
-/* each line of the name is drawn in to its own ink (slab.css), so the heading needs no nudge of its own */
 .app-set .floor-title { margin-left: 0; font-size: calc(var(--g) * var(--size)); }
 .app-copy { display: flex; flex-direction: column; align-items: flex-start; align-self: stretch; width: calc(var(--g) * 600); position: relative; z-index: 3; }
 .app-copy .floor-title { order: 9; margin-top: auto; padding-top: calc(var(--u) * 34); }
-/* the name is the homepage's slab (slab.css): its lit walls are drawn toward the phones, the eye level with the floor;
-   it is lit from the phones' side, with its light on the floor in front of it, its reflection, and the dark line and
-   soft shadow of a body standing there. On load its letters are stood up about the line their feet are on, looked at
-   from straight in front of the name (--slab-eye away), as on the homepage. */
-.app-set .slab { --name-rgb: var(--rgb); --slab-vp: calc(var(--g) * 958 + var(--shift)); --slab-eye: calc(var(--g) * 1300); }
-.app-set .floor-title.is-mirror { --fade: calc(var(--g) * 54); --hold: calc(var(--g) * 2.6); opacity: 1; filter: none;
-  -webkit-mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .2) calc(var(--g) * 20), transparent var(--fade)); mask-image: linear-gradient(0deg, #000 var(--hold), rgba(0, 0, 0, .46) calc(var(--hold) + 1px), rgba(0, 0, 0, .2) calc(var(--g) * 20), transparent var(--fade)); }
+/* the icon and the name are the homepage's (flat-name.css), with their light on the floor in front of them, their
+   reflection, and the soft shadow of a body standing there */
+.app-set .floor-title.is-mirror { --reach: calc(var(--g) * 74); opacity: 1; filter: none;
+  -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .17) calc(var(--reach) * .45), transparent var(--reach)); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .5), rgba(0, 0, 0, .17) calc(var(--reach) * .45), transparent var(--reach)); }
 .name-pool, .name-contact { position: absolute; pointer-events: none; }
 .name-pool { left: calc(var(--g) * -90); top: 0; width: calc(var(--g) * (var(--name-w) + 180)); height: calc(var(--g) * 104); z-index: 0;
   background: radial-gradient(50% 100% at 50% 0, rgba(var(--rgb), .46), rgba(var(--rgb), .13) 46%, transparent 74%); }
@@ -146,9 +142,9 @@
 .empty-body { padding-bottom: var(--space-section); }
 .empty-body p + p { margin-top: var(--space-inner); }
 
-/* ---------- on load, once, in the homepage's order: in the dark the name is stood up and the phones rise out of the
-   floor with their glass off; then the centre phone's screen comes on, the others after it, the light comes up with
-   them, and it crosses the name from the phones' end. ---------- */
+/* ---------- on load, once, in the homepage's order: in the dark the icon, the name and the phones rise out of
+   the floor, the phones with their glass off; then the centre phone's screen comes on, the others after it, and the
+   light comes up with them. ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .app-set { --on: .5s; }   /* when the centre phone's glass comes on */
   .set-light, .set-pool { animation: set-light-up 1.1s ease both; }
@@ -159,23 +155,13 @@
   .app-phones .s0 .phone-off { animation-delay: calc(var(--on) + .06s); }
   .app-phones .s2 .phone-off { animation-delay: calc(var(--on) + .11s); }
   .app-phones.is-mirror { animation: set-mirror-in .6s ease calc(var(--on) - .1s) both; }
-  /* the name's letters are stood up once from lying on their backs, in the dark, in a run from the end away from the
-     phones toward them; each is looked at from straight in front of itself, carries a few degrees past upright and
-     comes back (the homepage's own swing, as an easing), and its reflection opens with it. Then the phones' light
-     crosses the name from their end outward, with an edge two letters soft (a mask that slides off each letter's lit
-     drawing as the edge passes it: scripts/stage/name has the same one), and the floor follows. */
-  .app-set .slab i { animation: name-block-up .46s backwards; animation-delay: calc(.02s + var(--x) / var(--w) * .2s);
-    animation-timing-function: linear(0, .148 5%, .328 10%, .502 15%, .656 20%, .783 25%, .881 30%, .95 35%, .995 40%, 1.021 45%, 1.032 50%, 1.034 55%, 1.03 60%, 1.023 65%, 1.016 70%, 1.01 75%, 1.006 80%, 1.003 85%, 1.001 90%, 1); }
-  .app-set .slab b { animation: name-light linear backwards; animation-duration: calc(2.15 / (var(--w) + 2.15) * .32s); animation-delay: calc(var(--on) + .06s + max(0, var(--w) - var(--x) - .4) / (var(--w) + 2.15) * .32s); }
-  .app-set .slab.is-floor b { animation: name-lit linear backwards; animation-duration: calc(1.1 / (var(--w) + 2.15) * .32s); animation-delay: calc(var(--on) + .09s + (max(0, var(--w) - var(--x) - .4) + .75) / (var(--w) + 2.15) * .32s); }
+  .app-set .floor-title { clip-path: inset(-100vh -100vw 0 -100vw); }
+  .app-set .lockup-icon { animation: name-up .62s var(--ease-out) both; }
+  .app-set .flat-name { animation: name-up .62s var(--ease-out) .09s both; }
   .name-pool { transform-origin: 100% 0; animation: name-pool-in .32s cubic-bezier(.3, 0, .35, 1) calc(var(--on) + .13s) both; }
-  .name-contact { animation: name-contact-in .56s linear .02s both; }
-  @keyframes name-block-up { from { transform: perspective(var(--slab-eye)) rotateX(90deg); } to { transform: perspective(var(--slab-eye)) rotateX(0deg); } }
-  @keyframes name-light { from { -webkit-mask: linear-gradient(90deg, transparent 1em, rgba(0, 0, 0, .04) 1.138em, rgba(0, 0, 0, .16) 1.288em, rgba(0, 0, 0, .34) 1.437em, rgba(0, 0, 0, .54) 1.575em, rgba(0, 0, 0, .72) 1.713em, rgba(0, 0, 0, .87) 1.862em, rgba(0, 0, 0, .96) 2.012em, #000 2.15em) 0 0 / 3.15em 100% no-repeat; mask: linear-gradient(90deg, transparent 1em, rgba(0, 0, 0, .04) 1.138em, rgba(0, 0, 0, .16) 1.288em, rgba(0, 0, 0, .34) 1.437em, rgba(0, 0, 0, .54) 1.575em, rgba(0, 0, 0, .72) 1.713em, rgba(0, 0, 0, .87) 1.862em, rgba(0, 0, 0, .96) 2.012em, #000 2.15em) 0 0 / 3.15em 100% no-repeat; }
-    to { -webkit-mask: linear-gradient(90deg, transparent 1em, rgba(0, 0, 0, .04) 1.138em, rgba(0, 0, 0, .16) 1.288em, rgba(0, 0, 0, .34) 1.437em, rgba(0, 0, 0, .54) 1.575em, rgba(0, 0, 0, .72) 1.713em, rgba(0, 0, 0, .87) 1.862em, rgba(0, 0, 0, .96) 2.012em, #000 2.15em) -2.15em 0 / 3.15em 100% no-repeat; mask: linear-gradient(90deg, transparent 1em, rgba(0, 0, 0, .04) 1.138em, rgba(0, 0, 0, .16) 1.288em, rgba(0, 0, 0, .34) 1.437em, rgba(0, 0, 0, .54) 1.575em, rgba(0, 0, 0, .72) 1.713em, rgba(0, 0, 0, .87) 1.862em, rgba(0, 0, 0, .96) 2.012em, #000 2.15em) -2.15em 0 / 3.15em 100% no-repeat; } }
+  .name-contact { animation: set-light-up .4s ease .3s both; }
+  @keyframes name-up { from { transform: translateY(110%); } }
   @keyframes name-pool-in { from { opacity: 0; transform: scaleX(.5); } }
-  @keyframes name-contact-in { from { opacity: 0; transform: scale(.05, 2.4); transform-origin: 0 50%; } 24% { opacity: .12; transform: scale(.12, 2.4); transform-origin: 0 50%; } 68% { opacity: .5; transform: scale(1, 2.2); transform-origin: 0 50%; } 84% { opacity: 1; transform: none; transform-origin: 0 50%; } }
-  @keyframes name-lit { from { opacity: 0; } }
   @keyframes set-screen-on { from { opacity: 1; } }
   @keyframes set-light-up { from { opacity: 0; } }
   @keyframes set-phone-rise { from { transform: translateY(46%); } }
@@ -216,11 +202,6 @@
   .app-copy { width: auto; }
   .app-tagline { font-size: 25px; }
   .app-copy .floor-title { margin-top: 30px; padding-top: 0; }
-  /* in one column the name is looked at from straight in front: no wall shows, and the face falls off toward its top */
-  .app-set .slab { --slab-k: 0; --slab-fall: 180deg; }
-  .app-set .slab i { --s0: var(--v0); --s1: var(--v1); }
-  .app-set .slab i, .app-set .slab b::before { text-shadow: none; }
-  .app-set .slab b { animation: name-lit .3s ease-out calc(var(--on, .5s) + .06s) backwards; }
   /* the name stands in the column here, not on the phones' floor: it puts nothing on that floor. It stands on a line
      of its own, as on the homepage: the line, and a breath of the app's colour under it */
   .name-pool, .name-contact { display: none; }
