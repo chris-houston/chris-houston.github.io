@@ -20,9 +20,9 @@
 .panel-links { display: flex; gap: calc(var(--u) * 28); width: calc(var(--u) * 290); }
 
 /* ---------- the big icon's page ----------
-   --app-rgb is the chosen app's light, on the floor and in the air; --name-rgb colours the last word of its name. --step is the one distance between the column's parts: headline, line, fields, button.
+   --app-rgb is the chosen app's light, on the floor and in the air; --name-rgb colours the last line of its name (the title `Support` is all in it, so it is ink). --step is the one distance between the column's parts: headline, line, fields, button.
    The last of them stays --space-inner clear of the floor line. The floor is a part of the grid, so that in one column it can lie between icon and form. */
-.big { --app-rgb: 150, 156, 168; --name-rgb: 150, 156, 168; --head: calc(var(--u) * 100); --gap: calc(var(--u) * 76); --floor-h: calc(var(--u) * 172); --step: calc(var(--u) * 24); position: relative; isolation: isolate; padding-top: calc(var(--header-h) + var(--u) * 48); }
+.big { --app-rgb: 150, 156, 168; --name-rgb: 248, 246, 242; --head: calc(var(--u) * 100); --gap: calc(var(--u) * 76); --floor-h: calc(var(--u) * 172); --step: calc(var(--u) * 24); position: relative; isolation: isolate; padding-top: calc(var(--header-h) + var(--u) * 48); }
 .big-grid { display: grid; column-gap: var(--gap); grid-template-columns: minmax(0, 612fr) minmax(0, 560fr); grid-template-rows: auto auto minmax(0, 1fr) auto;
   grid-template-areas: "icon head" "icon row" "icon form" "floor floor"; }
 .big-glow { position: absolute; z-index: -1; left: 50%; top: var(--header-h); width: calc(var(--u) * 1300); height: calc(var(--u) * 660); margin-left: calc(var(--u) * -970); pointer-events: none; opacity: 0; transition: opacity .5s ease;
@@ -56,18 +56,14 @@
 .big-mirror { position: absolute; z-index: 1; left: 0; top: 1px; width: calc((100% - var(--gap)) * 612 / 1172); height: 82%; overflow: hidden; opacity: .34; pointer-events: none; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
 .big-mirror .big-icon { transform: scaleY(-1); }
 
-/* The headline: the page's name, the app under the pointer (unlit), or the chosen app. It is as tall as --head allows
-   and as wide as its column allows, and always stands on the same line. It is flat, in the homepage's two tones: ink, and the app's colour. */
-.big-head { grid-area: head; container-type: inline-size; height: var(--head); margin-bottom: var(--step); display: flex; align-items: flex-end; line-height: .668; white-space: nowrap; }
-.big-letters { display: block; perspective: 900px; color: #f8f6f2; }
-/* (its ink starts on the column's edge: .04em is a letter's own side bearing) */
-.big-line { display: block; margin-left: -.04em; font-size: min(var(--head) / .69, 100cqi / (var(--ink) + .03)); }
-.big-letters i { display: inline-block; font-style: normal; transform-origin: 50% 100%; }
-.big-part.is-tone { color: rgb(var(--name-rgb)); }
-.big-letters.is-unlit .big-part { color: #a9a6a1; }
-
-/* (lib/big-icon.ts counts this gap in the line's width) */
-.big-word + .big-word, .big-part + .big-part { margin-left: .09em; }
+/* The headline: the page's title, the app under the pointer (unlit), or the chosen app, in the homepage's lettering
+   (flat-name.css). It is as tall as --head allows and as wide as its column allows (--wide and --tall are the drawing's
+   size in design pixels, 100 of them to an em), and always stands on the same line. */
+.big-head { grid-area: head; container-type: inline-size; height: var(--head); margin-bottom: var(--step); display: flex; align-items: flex-end; }
+.big-letters { display: block; perspective: 900px; }
+.big-line { display: block; font-size: min(var(--head) * 100 / var(--tall), 100cqi * 100 / var(--wide)); }
+.big-block { display: none; }
+.big-letters.is-unlit .flat-letter { fill: #a9a6a1; }
 
 /* one line between the headline and the form: what to do, or the chosen app's links and the way back */
 .big-row { grid-area: row; position: relative; height: max(42px, calc(var(--u) * 42)); margin-bottom: var(--step); }
@@ -137,7 +133,7 @@
 }
 
 /* ---------- one column (scripts/big-icon.ts has the same width): the headline, the icon on its floor, then the form.
-   With an app chosen the icon is small, its name stands beside it on the same floor, its last word on a line of its own, and the form
+   With an app chosen the icon is small, its name stands beside it on the same floor as a block of lines, and the form
    comes up under it. ---------- */
 @media (max-width: 990px) {
   .big { --head: 66px; --floor-h: 64px; --small: 170px; --step: 22px; padding-top: calc(var(--header-h) + 28px); padding-bottom: 24px; }
@@ -154,10 +150,9 @@
   .big.is-chosen .big-grid { column-gap: 16px; grid-template-columns: var(--small) minmax(0, 1fr); grid-template-areas: "icon head" "floor floor" "row row" "form form"; }
   .is-chosen .big-mirror .big-icon { width: var(--small); }
   .is-chosen .big-head { height: auto; margin: 0; align-items: flex-end; }
-  .is-chosen .big-line { margin: 0; font-size: inherit; }
-  /* (the block is as wide as its column, or as tall as the icon beside it) */
-  .is-chosen .big-part { display: block; margin-left: -.04em; font-size: calc(min(100cqi, (var(--small) - 12px) / var(--rise)) / (var(--ink) + .03)); }
-  .is-chosen .big-part + .big-part { margin: 9px 0 0 -.04em; }
+  .is-chosen .big-line { display: none; }
+  /* (as wide as its column, or a little less tall than the icon beside it) */
+  .is-chosen .big-block { display: block; font-size: min(100cqi * 100 / var(--wide), (var(--small) - 12px) * 100 / var(--tall)); }
   .is-chosen .big-row { height: 44px; margin-bottom: var(--step); }
   /* (the two swap places as the page changes shape, so they do not cross-fade) */
   .big-hint, .big-chosen { transition: none; }

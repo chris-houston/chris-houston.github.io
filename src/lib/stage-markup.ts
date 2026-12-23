@@ -10,29 +10,6 @@ const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;'
 export const escapeHtml = (value: string): string => value.replace(/[&<>"]/g, char => ESCAPES[char]);
 
 /**
- * The display face's caps, measured from the shipped font, in ems: [advance, left side bearing, right side bearing].
- * For setting a line of live text letter by letter (lib/big-icon.ts); the apps' names are outlines (lib/flat-name.ts).
- */
-const GLYPHS: Record<string, readonly [number, number, number]> = {
-  A: [.569, .002, .001], B: [.542, .046, .014], C: [.555, .032, .029], D: [.551, .046, .031], E: [.503, .046, .025], F: [.444, .046, .01], G: [.589, .032, .039],
-  H: [.564, .046, .046], I: [.28, .046, .046], J: [.487, .008, .037], K: [.561, .046, -.001], L: [.469, .046, .011], M: [.747, .046, .045], N: [.568, .046, .046],
-  O: [.598, .032, .032], P: [.522, .046, .008], Q: [.598, .032, .03], R: [.551, .046, .005], S: [.509, .028, .019], T: [.514, .016, .016], U: [.555, .042, .041],
-  V: [.535, .002, .003], W: [.772, .002, .002], X: [.544, -.006, -.006], Y: [.528, -.01, -.008], Z: [.514, .016, .018],
-  0: [.479, .03, .029], 1: [.418, .034, .012], 2: [.465, .028, .027], 3: [.476, .022, .028], 4: [.472, .012, .012], 5: [.473, .024, .025], 6: [.48, .03, .026],
-  7: [.439, .012, .011], 8: [.469, .02, .019], 9: [.48, .026, .03], '!': [.277, .044, .045], '’': [.216, .042, .042], "'": [.223, .042, .043], ' ': [.121, 0, 0],
-};
-const glyph = (char: string) => GLYPHS[char.toUpperCase()] ?? [.54, .03, .02];
-export const capAdvance = (char: string): number => glyph(char)[0];
-/** How far a line's first letter's ink sits in from the line's left edge, in ems. */
-export const lineInset = (line: string): number => glyph(Array.from(line)[0] ?? ' ')[1];
-/** The side bearings at the two ends of a line, together: what its ink is narrower than its advance by, in ems. */
-export function lineBearings(line: string): number { const chars = Array.from(line); return lineInset(line) + glyph(chars[chars.length - 1] ?? ' ')[2]; }
-/** A line's width from the first letter's ink to the last letter's, in ems. */
-export const lineInk = (line: string): number => Array.from(line).reduce((sum, char) => sum + capAdvance(char), 0) - lineBearings(line);
-/** The display face's cap height, in ems. */
-export const NAME_CAP = 0.69;
-
-/**
  * The drawn status bar: clock, signal, wifi and battery either side of the island. One SVG the width of the screen, so it
  * scales with the phone; it takes its ink from `currentColor`.
  */
@@ -90,20 +67,4 @@ export function metaHtml(app: App): string {
   return `<p class="meta-row meta-tag" ${row(0)}>${escapeHtml(app.tagline)}</p>` +
     `<div class="meta-row meta-cta" ${row(1)}>${storeBadgesHtml(app)}<a class="btn is-ghost" href="/apps/${app.slug}/" aria-label="View app: ${escapeHtml(app.name)}">View app${ARROW_RIGHT}</a></div>` +
     (isLlama ? `<div class="meta-row meta-rating" ${row(2)}>${ratingHtml()}</div><p class="meta-row meta-fine" ${row(3)}>${escapeHtml(DAILY_LLAMA_NOTICE)}</p>` : '');
-}
-
-/** The display face's kerning between the pairs of caps the names have, in ems (measured from the shipped font, as GLYPHS). */
-const KERNS: Record<string, number> = { DA: -.007, LY: -.106, LO: -.03, RV: -.001, PA: -.033, TA: -.063, LC: -.03, AC: -.007, 'K ': -.005, WO: -.007, RT: -.006, CA: -.012, KO: -.031 };
-/** A line's characters as the face sets them: each one's left edge in ems from the line's first ink, its advance, and the kerning that pulled it there. */
-export function setLine(line: string): { char: string; left: number; advance: number; kern: number }[] {
-  let x = -lineInset(line), before = '', carried = 0;
-  return Array.from(line).map(char => {
-    const kern = (KERNS[(before + char).toUpperCase()] ?? 0) + carried, advance = capAdvance(char);
-    // a space is plain text between two blocks: what is kerned against it is given to the letter after it
-    carried = char === ' ' ? kern : 0;
-    if (char !== ' ') x += kern;
-    const left = x;
-    x += advance; before = char;
-    return { char, left, advance, kern: char === ' ' ? 0 : kern };
-  });
 }

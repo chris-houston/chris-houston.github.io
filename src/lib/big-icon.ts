@@ -2,7 +2,9 @@
  * The top of the support page: every app's icon tiled into one giant app icon. What the server render and the
  * browser (scripts/big-icon.ts) share: where each tile lies, and the headline's lettering.
  */
-import { NAME_CAP, escapeHtml, lineBearings, lineInk, setLine } from './stage-markup';
+import { lineShapes } from '../data/line-shapes';
+import { nameShapes, pageShapes, type NameShape } from '../data/name-shapes';
+import { flatNameHtml } from './flat-name';
 
 /** Where an app's tile lies on the icon's 4 by 4 grid: its column, its row and how many cells it spans. */
 type Place = readonly [slug: string, column: number, row: number, span: number];
@@ -28,22 +30,12 @@ export const tileRadius = ([, , , span]: Place): number => 8 / span;
 /** The app's icon, square and without its corners: large enough for the whole shape, or (`small`) for its tile. */
 export const iconSrc = (slug: string, small = false): string => `/images/app-icons/${slug}${small ? '-small' : ''}.webp`;
 
-/** What two words of the headline stand apart beyond the face's own narrow space, in ems (support.css has it as a margin). */
-const WORD_GAP = .09;
 /**
- * The headline, flat and in two tones as the homepage sets an app's name: warm white, with the name's last word (the
- * whole of a one-word name) in the app's colour (`.is-tone`). `Support`, the page's own title, is white throughout.
- * It is one line beside the big icon; in one column the last word is a line of its own, and both lines are as wide as
- * each other: --ink is how wide a line is in ems, and --rise how tall such a block is for its width.
- * The letters are separate blocks, so each can be stood up or lit by itself.
+ * The headline, in the homepage's lettering (lib/flat-name.ts): the page's own title, or an app's name with its last
+ * line in the app's colour. A name is drawn twice and support.css shows one: a line as tall as the title at most
+ * (beside the form, and under the pointer), and the homepage's block of lines (in one column, beside the chosen app's icon).
  */
-export function headlineHtml(text: string, isApp = false): string {
-  const words = text.split(' '), last = words.length - 1;
-  const lines = last > 0 ? [words.slice(0, last), words.slice(last)] : [words];
-  const ink = (line: readonly string[]) => lineInk(line.join(' ')) + lineBearings(line.join(' ')) + WORD_GAP * (line.length - 1);
-  const letters = (word: string) => setLine(word).map(({ char, kern }) => `<i${kern ? ` style="margin-left:${kern}em"` : ''}>${escapeHtml(char)}</i>`).join('');
-  const html = lines.map((line, index) => `<span class="big-part${isApp && index === lines.length - 1 ? ' is-tone' : ''}" style="--ink:${ink(line).toFixed(3)}">` +
-    line.map(word => `<span class="big-word">${letters(word)}</span>`).join(' ') + '</span>').join(' ');
-  const rise = lines.reduce((sum, line) => sum + NAME_CAP / ink(line), 0);
-  return `<span class="big-line" style="--ink:${ink(words).toFixed(3)};--rise:${rise.toFixed(4)}">${html}</span>`;
+export function headlineHtml(slug: string | null): string {
+  const drawing = (kind: string, shape: NameShape) => `<span class="${kind}" style="--wide:${shape.width};--tall:${shape.height}">${flatNameHtml(shape)}</span>`;
+  return slug === null ? drawing('big-line', pageShapes.support) : drawing('big-line', lineShapes[slug]) + drawing('big-block', nameShapes[slug]);
 }

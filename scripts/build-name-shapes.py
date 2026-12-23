@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Makes src/data/name-shapes.ts: the flat lettering of the apps' names (and of the pages' titles), as outlines.
+Makes src/data/name-shapes.ts and src/data/line-shapes.ts: the flat lettering of the apps' names (and of the pages' titles), as outlines.
 
 Every line of a name is set as wide as the others, in the width of Archivo Black that brings the lines closest to one
 height, so a name is one solid block of type. The site ships that face in a single width, and a browser cannot set a
@@ -66,8 +66,8 @@ def solve(fonts, lines, height, widest):
     return [sets[i][w] for i, w in enumerate(combo)], combo, wide, tall, caps
 
 
-def shape(fonts, entry, height):
-    sets, combo, wide, tall, caps = solve(fonts, entry["lines"], entry.get("height", height), entry["widest"])
+def draw(fonts, sets, combo, wide, tall, caps):
+    """The letters of lines that are measured and sized."""
     paths, letters, up = [], [], tall
     for row, (glyphs, start, ink, _cap) in enumerate(sets):
         scale, outlines = wide / ink, fonts[combo[row]].getGlyphSet()
@@ -83,7 +83,28 @@ def shape(fonts, entry, height):
             letters.append([row, round((x - start + middle) * scale, 1), round(max(up, 0), 1),
                             round((right - left) * scale, 1), round(caps[row], 1), paths.index(path)])
         up -= LINE_GAP
-    return {"width": round(wide, 1), "height": round(tall, 1), "rows": len(sets), "letters": letters, "paths": paths}, combo
+    return {"width": round(wide, 1), "height": round(tall, 1), "rows": len(sets), "letters": letters, "paths": paths}
+
+
+def shape(fonts, entry, height):
+    sets, combo, wide, tall, caps = solve(fonts, entry["lines"], entry.get("height", height), entry["widest"])
+    return draw(fonts, sets, combo, wide, tall, caps), combo
+
+
+def one_line(fonts, lines, widest, height):
+    """The name on one line: in the widest face that is `height` tall within `widest`, or in the narrowest, as large as it
+    can be. Each letter keeps the row it has in the block, so the same words take the app's colour."""
+    text = " ".join(lines)
+    options = {width: measure(fonts[width], text) for width in WIDTHS}
+    fits = [width for width in WIDTHS if options[width][2] / options[width][3] * height <= widest]
+    width = fits[-1] if fits else WIDTHS[0]
+    _glyphs, _start, ink, cap = options[width]
+    tall = min(height, widest * cap / ink)
+    made = draw(fonts, [options[width]], (width,), tall * ink / cap, tall, [tall])
+    rows = [row for row, line in enumerate(lines) for char in line if char != " "]
+    for letter, row in zip(made["letters"], rows):
+        letter[0] = row
+    return {**made, "rows": len(lines)}, (width,)
 
 
 def main():
@@ -100,6 +121,12 @@ def main():
             made, combo = shape(fonts, entry, config["height"])
             tables[table][slug] = made
             print(f"{slug:22} wdth {combo}  {made['width']} x {made['height']}")
+    # beside the support page's form a name is one line, in the place of the title "Support" and no larger
+    title = tables["pages"]["support"]
+    tables["lines"] = {}
+    for slug, entry in config["names"].items():
+        tables["lines"][slug], combo = one_line(fonts, entry["lines"], title["width"], title["height"])
+        print(f"{slug:22} wdth {combo}  {tables['lines'][slug]['width']} x {tables['lines'][slug]['height']}  on one line")
     rows = {table: ",\n".join(f"  {json.dumps(slug)}: {json.dumps(made, separators=(',', ':'))}" for slug, made in out.items())
             for table, out in tables.items()}
     (ROOT / "src/data/name-shapes.ts").write_text(
@@ -116,6 +143,12 @@ def main():
         f"export const nameShapes: Record<string, NameShape> = {{\n{rows['names']},\n}};\n"
         "/** The pages' titles. */\n"
         f"export const pageShapes: Record<string, NameShape> = {{\n{rows['pages']},\n}};\n")
+    # (a file of its own: only the support page needs it)
+    (ROOT / "src/data/line-shapes.ts").write_text(
+        "/** Made by scripts/build-name-shapes.py from scripts/name-shapes.json: do not edit. */\n"
+        "import type { NameShape } from './name-shapes';\n"
+        "/** The apps' names on one line, by slug: as large as the title `Support` or less. */\n"
+        f"export const lineShapes: Record<string, NameShape> = {{\n{rows['lines']},\n}};\n")
 
 
 if __name__ == "__main__":

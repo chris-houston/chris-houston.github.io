@@ -75,13 +75,13 @@ export function bigIcon(root: HTMLElement, requested: string | null, onChoose: (
   /* ---------- the headline ---------- */
   type Entrance = 'none' | 'stand' | 'light';
   const headline = (app: ChosenApp | null, entrance: Entrance, unlit = false, delay = 90) => {
-    letters.innerHTML = headlineHtml(app?.name ?? 'Support', app !== null);
+    letters.innerHTML = headlineHtml(app?.slug ?? null);
     letters.classList.toggle('is-unlit', unlit);
     if (app) section.style.setProperty('--name-rgb', app.rgb);
     else section.style.removeProperty('--name-rgb');
     if (calm.matches || entrance === 'none') return;
-    letters.querySelectorAll('i').forEach((letter, index) => {
-      if (entrance === 'light') letter.animate([{ color: UNLIT }, { color: '#fff' }, { color: getComputedStyle(letter).color }], { duration: 380, delay: 80 + index * 22, fill: 'backwards' });
+    for (const drawing of letters.children) drawing.querySelectorAll('.flat-letter').forEach((letter, index) => {
+      if (entrance === 'light') letter.animate([{ fill: UNLIT }, { fill: '#fff' }, { fill: getComputedStyle(letter).fill }], { duration: 380, delay: 80 + index * 22, fill: 'backwards' });
       else letter.animate([{ transform: 'rotateX(-88deg)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: delay + index * 22, easing: EASE, fill: 'backwards' });
     });
   };

@@ -11,6 +11,7 @@ import FloorTitle from '../components/FloorTitle.astro';
 import { apps } from '../data/apps';
 import { appStage } from '../data/app-stage';
 import { NAME_ON_TOP, TILES, headlineHtml, iconSrc, tileBox, tileRadius } from '../lib/big-icon';
+import '../styles/flat-name.css';
 import '../styles/support.css';
 import { SUPPORT_FORM_ENDPOINT } from '../data/site';
 const hasForm = SUPPORT_FORM_ENDPOINT !== '';
@@ -45,7 +46,7 @@ const place = (tile: (typeof TILES)[number]) => {
         {/* only one of the page's two titles is ever displayed: the <h1> is the plain page's, and this one says that it is one */}
         <div class="big-head display" id="big-title" role="heading" aria-level="1">
           <span class="sr-only" data-big-title>Support</span>
-          <span class="big-letters" aria-hidden="true" data-big-letters set:html={headlineHtml('Support')} />
+          <span class="big-letters" aria-hidden="true" data-big-letters set:html={headlineHtml(null)} />
         </div>
         <div class="big-icon" role="group" aria-label="Which app is it about?" data-big-icon>
           {TILES.map((tile, index) => (
