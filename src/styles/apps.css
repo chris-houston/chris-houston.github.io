@@ -83,8 +83,8 @@
   .apps-title .flat-letter:nth-child(n + 8) { animation-delay: .31s; }
   .apps-filter { animation: apps-in .5s ease .45s backwards; }
   html:not(.has-moved-icon, .has-moved-flat) .wall { animation: apps-in .5s ease .3s backwards; }
-  /* (coming back to it, it is as it was left) */
-  .has-come-back :is(.apps-title .flat-letter, .apps-filter, .wall) { animation: none; }
+  /* (coming back to it, it is as it was left; and in Safari nothing else moves while an icon travels: PageMoves) */
+  :is(.has-come-back, .has-moved-flat.has-moved-icon) :is(.apps-title .flat-letter, .apps-filter, .wall) { animation: none; }
   @keyframes apps-rise { from { transform: translateY(104%); } }
   @keyframes apps-in { from { opacity: 0; } }
 }
