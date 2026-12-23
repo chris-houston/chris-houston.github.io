@@ -4,9 +4,7 @@
     "2": {"src": "daily-llama/preview-1", "rect": [255, 503, 1010, 1993]},
     "3": {"src": "daily-llama/preview-7", "rect": [255, 503, 1010, 1993]},
     "4": {"src": "daily-llama/preview-2", "rect": [255, 503, 1010, 1993]},
-    "5": {"src": "daily-llama/preview-3", "rect": [86, 633, 727, 1904]},
-    "6": {"src": "daily-llama/preview-4", "rect": [255, 503, 1010, 1993]},
-    "7": {"src": "daily-llama/preview-5", "rect": [255, 503, 1010, 1993]}
+    "5": {"src": "daily-llama/preview-3", "rect": [86, 633, 727, 1904]}
   },
   "unblock-me-colors": {
     "1": {"src": "unblock-me-colors/preview-2", "mode": "full", "rect": [227, 712, 1031, 2538]},

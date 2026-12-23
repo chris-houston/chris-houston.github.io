@@ -13,16 +13,6 @@
 .display { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: uppercase; letter-spacing: 0; color: var(--c-ink-display); }
 .band { padding-bottom: var(--space-section); }
 .lead { max-width: 34em; font-size: max(19px, calc(var(--u) * 23)); line-height: 1.42; letter-spacing: -.014em; text-wrap: pretty; }
-/* previous and next: the hero's two arrow buttons */
-.arrow-keys { display: flex; gap: calc(var(--u) * 8); }
-.arrow-keys button { display: grid; place-items: center; width: calc(var(--u) * 40); height: calc(var(--u) * 40); padding: 0; border-radius: calc(var(--u) * 12); background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .13); color: rgba(var(--ink-rgb), .85);
-  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, opacity var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); }
-.arrow-keys button svg { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
-.arrow-keys button:hover, .arrow-keys button:focus-visible { background: var(--c-surface-hover); border-color: rgba(255, 255, 255, .32); }
-.arrow-keys button:active { transform: scale(.92); }
-.arrow-keys button:disabled { opacity: .35; cursor: default; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .13); transform: none; }
-/* (a finger leaves no hover behind on the button it has pressed) */
-@media (hover: none) { .arrow-keys button:hover:not(:focus-visible) { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .13); } }
 
 /* ---------- a set: light from above, a floor line, reflections under it ---------- */
 .set { position: relative; isolation: isolate; }
@@ -73,8 +63,6 @@
 
 /* ---------- between a phone and a desktop: whatever is touched is at least 44px ---------- */
 @media (max-width: 1099px) {
-  .arrow-keys button { width: 44px; height: 44px; }
-  .arrow-keys button svg { width: 15px; height: 15px; }
   .set-cone { display: none; }
 }
 
@@ -93,6 +81,4 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .arrow-keys button { transition: none; }
-  .arrow-keys button:active { transform: none; }
 }

@@ -321,7 +321,7 @@ function initStage(): void {
   }
   function updateName(cut = reducedMotion): void {
     const app = apps[current];
-    name.show(current, cut ? 'cut' : 'swap');
+    name.show(current, cut ? 'cut' : 'swap', thrown);
     if (reducedMotion) for (const box of [title!, titleMirror!]) { box.classList.remove('is-cut'); void box.offsetWidth; box.classList.add('is-cut'); }
     titleText!.textContent = app.name;
     rigLink!.href = `/apps/${app.slug}/`;
@@ -455,6 +455,34 @@ function initStage(): void {
     }
   }
 
+  // the app a finger is pulling in: its icon comes from the side the stage is pulled away from, and let go far enough it
+  // jumps from there to the name's place (`thrown`), instead of out of the dock
+  const incoming = document.createElement('span');
+  incoming.className = 'stage-incoming'; incoming.setAttribute('aria-hidden', 'true');
+  incoming.innerHTML = '<img alt="" draggable="false">';
+  stage.append(incoming);
+  let incomingApp = -1, thrown: Slot | null = null;
+  function renderIncoming(): void {
+    const pull = drag.value;
+    if (thrown && !name.waiting) thrown = null;
+    if (!thrown && (Math.abs(pull) < 1 || !swipe && drag.target === 0 && leaving)) { if (incomingApp >= 0) { incomingApp = -1; incoming.style.display = 'none'; } return; }
+    if (thrown) return;                       // (it waits where it was let go until it jumps)
+    const next = ((current + (pull < 0 ? 1 : -1)) % COUNT + COUNT) % COUNT;
+    if (next !== incomingApp) {
+      incomingApp = next;
+      incoming.querySelector('img')!.src = icons[next].querySelector('img')!.src;
+      incoming.style.setProperty('--c', rgbOf(next).join(','));
+      incoming.style.display = 'block';
+    }
+    const { x, foot, size } = incomingSlot(pull);
+    incoming.style.width = incoming.style.height = `${size}px`;
+    incoming.style.transform = `translate3d(${fixed2(x - size / 2)}px,${fixed2(foot - size)}px,0)`;
+  }
+  function incomingSlot(pull: number): Slot {
+    const size = Math.round(150 * rigUnit), x = -size * 0.6 + Math.min(Math.abs(pull) * 1.15, stageWidth * 0.3 + size);
+    return { x: pull < 0 ? stageWidth - x : x, foot: floorY - 283 * rigUnit + size / 2, size };
+  }
+
   let lastCopyOpacity = '', lastRigShift = '', lastNameAt = '';
   function render(): void {
     const u = unit, ru = rigUnit;
@@ -462,6 +490,7 @@ function initStage(): void {
     const forward = (2600 - 40) * (1 - 1 / (1 + (SOLO_SCALE - 1) * clamp(solo.value, 0, 1.2)));
     // a finger pulling the stage: the phones go some of the way with it, the name a little further, and the screens dim
     const pulled = clamp(Math.abs(drag.value) / Math.max(1, stageWidth), 0, 1);
+    renderIncoming();
     const along = fixed2(shift.value + drag.value * 0.35);
     const nameAt = Math.abs(drag.value) < 0.05 ? '' : `translate3d(${fixed2(drag.value * 0.5)}px,0,0)`;
     if (nameAt !== lastNameAt) {
@@ -777,12 +806,14 @@ function initStage(): void {
   stage.addEventListener('pointerup', event => {
     const from = swipe;
     if (!from || from.id !== event.pointerId) return;
+    const pull = drag.value;
     letGo();
     if (!from.pulling) return;
     swipedAt = event.timeStamp;
     const dx = event.clientX - from.x, speed = event.timeStamp - from.lastAt > 90 ? 0 : from.speed;
     const flicked = Math.abs(dx) > FLICK_LEAST && Math.abs(speed) > FLICK && Math.sign(speed) === Math.sign(dx);
     if (Math.abs(dx) <= Math.min(stageWidth * PULL_FAR, PULL_ENOUGH) && !flicked) return;
+    if (!reducedMotion && Math.abs(pull) > 1) thrown = incomingSlot(pull);
     select(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     // (the pull has already dimmed the old copy: it goes on from there, and does not come back first)
     if (!reducedMotion && scene !== current && !leaving) { leaving = true; dropMeta(); }
@@ -854,10 +885,12 @@ function initStage(): void {
   // the inline script in StageHero held the stage dark until now; if it gave up waiting, the finished hero is already
   // on show and stays as it is: an opening that started over what the visitor is reading would be a flash of the wrong state
   // Someone coming back to the page finds it as it was left: the app that was on stage, standing.
-  const kept = apps.findIndex(app => app.slug === (history.state as { app?: string } | null)?.app);
+  // Someone who comes home from an app's page finds that app on stage; and the opening is played once in a visit.
+  const left = document.documentElement.dataset.returnTo, seen = left !== undefined;
+  const kept = apps.findIndex(app => app.slug === ((history.state as { app?: string } | null)?.app ?? left));
   const back = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward';
-  if (kept > 0) restore(kept);
-  if (reducedMotion || kept >= 0 || back || root.classList.contains('stage-shown')) render(); else startIntro();
+  if (kept > 0) { restore(kept); remember(); }
+  if (reducedMotion || kept >= 0 || back || seen || root.classList.contains('stage-shown')) render(); else startIntro();
   root.classList.remove('stage-prelude');
   setTimeout(() => stage.classList.remove('is-intro-waiting'), 4000);   // never leave the copy hidden
   stage.dataset.ready = 'true';

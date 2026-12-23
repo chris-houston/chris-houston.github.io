@@ -2,10 +2,9 @@
 /**
  * One app, alone on the homepage's stage (styles/stage.css): the same name, copy, phones, floor and light, each where the
  * homepage has it at every size, so coming from there nothing moves. It has no dock and is drawn at rest, and arrives once
- * (styles/app-page.css). What it is in a sentence or two, with help and the policies (About.astro), is under its stores on
- * a desktop's stage, and under the floor on anything narrower. An app that has more to show than its phones at the top has
- * a second row on a floor lit in its colour (data/app-gallery.ts); where that is two pictures the words stand beside them.
- * Last is the next app in the order of src/data/apps.ts, coming up out of the floor: the whole band is the link to it.
+ * (styles/app-page.css). Under the floor is its second part, on a floor of its own lit in its colour: what it is in a sentence
+ * or two with help and the policies (About.astro), and beside that one or two pictures (data/app-gallery.ts). Last is the
+ * next app in the order of src/data/apps.ts, coming up out of the floor: the whole band is the link to it.
  */
 import '../../styles/flat-name.css';
 import '../../styles/stage.css';
@@ -15,10 +14,10 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import About from '../../components/About.astro';
 import Phone from '../../components/home/Phone.astro';
 import { apps, DAILY_LLAMA_NOTICE, type App } from '../../data/apps';
-import { appGalleries } from '../../data/app-gallery';
+import { galleryOf } from '../../data/app-gallery';
 import { appStage, stageSides, stageSlots } from '../../data/app-stage';
 import { posterSet } from '../../lib/pictures';
-import { ARROW_LEFT, ARROW_RIGHT, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
+import { ARROW_RIGHT, ratingHtml, storeBadgesHtml } from '../../lib/stage-markup';
 import { lockupHtml, lockupWidth, shapeOf } from '../../lib/flat-name';
 export function getStaticPaths() { return apps.map(app => ({ params: { slug: app.slug }, props: { app } })); }
 interface Props { app: App; }
@@ -26,15 +25,12 @@ const { app } = Astro.props;
 const stage = appStage[app.slug], shape = shapeOf(app.slug), rgb = stage.rgb.join(',');
 const slots = stageSlots(stage);
 const nameHtml = lockupHtml(app.slug, app.icon);
-const gallery = appGalleries[app.slug];
-const pictures = gallery ? ('phones' in gallery ? gallery.phones.length : gallery.posters.length) : 0;
-/** What follows the first screen: a full row of pictures, two that share their floor with the words, or nothing but the next app. */
-const second = !gallery ? 'none' : pictures > 2 ? 'row' : 'pair';
+const gallery = galleryOf(app.slug);
+const pictures = 'phones' in gallery ? gallery.phones.length : gallery.posters.length;
 const isLlama = app.slug === 'daily-llama';
 const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[next.slug], nextRgb = nextStage.rgb.join(',');
 ---
 <SiteLayout title={`${app.name} · Houston Apps`} description={`${app.tagline}. ${app.description}`} share={app.slug} shareAlt={`${app.name}, beside its screens`}>
-  <div class:list={['app-first', `has-${second}`]} style={`--rgb:${rgb}`}>
   <section class="stage app-set" data-phones={stageSides(stage)} style={`--rgb:${rgb};--name-rgb:${rgb};--name-w:${Math.round(lockupWidth(shape))};--name-h:${shape.height}`} aria-labelledby="app-title">
     <div class="stage-lights" aria-hidden="true"><div class="light-set"><i class="light-cone"></i><i class="light-halo"></i></div></div>
     <div class="stage-washes" aria-hidden="true"><div class="light-set"><i class="light-wash"></i></div></div>
@@ -61,19 +57,10 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
     </div></div>
   </section>
 
-  {second !== 'pair' && <About class="wrap" app={app} />}
-  </div>
-  {isLlama && <p class="wrap app-fine">{DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.</p>}
 
   <div class="reveals">
-    {gallery && <section class:list={['show', 'phones' in gallery ? 'is-phones' : 'is-posters', { 'has-words': second === 'pair' }]} style={`--rgb:${rgb};--count:${pictures}`} aria-label="Screenshots" data-reveal data-show>
-      {second === 'pair' && <About class="wrap" app={app} />}
-      <div class="wrap show-top">
-        <div class="arrow-keys" data-show-keys hidden>
-          <button type="button" aria-label="Previous screenshots"><Fragment set:html={ARROW_LEFT} /></button>
-          <button type="button" aria-label="More screenshots"><Fragment set:html={ARROW_RIGHT} /></button>
-        </div>
-      </div>
+    <section class:list={['show', 'phones' in gallery ? 'is-phones' : 'is-posters']} style={`--rgb:${rgb};--count:${pictures}`} data-reveal data-show>
+      <About class="wrap" app={app} notice={isLlama ? `${DAILY_LLAMA_NOTICE} In-game artwork and trademarks belong to their respective owners. The screenshots show example in-game content.` : undefined} />
       <ul class="show-row" data-show-row data-rise>
         {'phones' in gallery
           ? gallery.phones.map((screen, index) => (
@@ -90,7 +77,7 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
             </div></li>
           ))}
       </ul>
-    </section>}
+    </section>
 
     <a class="next" href={`/apps/${next.slug}/`} style={`--rgb:${nextRgb};--name-rgb:${nextRgb};--name-w:${lockupWidth(shapeOf(next.slug))};--name-h:${shapeOf(next.slug).height}`} aria-label={`Next app: ${next.name}. ${next.tagline}`} data-reveal>
       <span class="wrap next-stand">
@@ -105,11 +92,9 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
   </div>
 </SiteLayout>
 <script>
-  import { arrowScroll } from '../../scripts/arrow-scroll';
   import '../../scripts/reveal';
   const show = document.querySelector<HTMLElement>('[data-show]');
-  const row = show?.querySelector<HTMLElement>('[data-show-row]'), keys = show?.querySelector<HTMLElement>('[data-show-keys]');
-  // (a row that scrolls can be reached and scrolled with the keyboard)
+  const row = show?.querySelector<HTMLElement>('[data-show-row]');
   // the row starts at its first picture (Safari sometimes opens it at the last): it is held there until it is seen or touched
   if (show && row) {
     const hold = () => { if (row.scrollLeft) row.scrollLeft = 0; };
@@ -119,5 +104,6 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
     seen.observe(row);
     for (const type of ['pointerdown', 'wheel', 'keydown', 'focusin']) show.addEventListener(type, release, { once: true, passive: true });
   }
-  if (row && keys) arrowScroll(row, keys, (before, after) => { if (before || after) row.tabIndex = 0; else row.removeAttribute('tabindex'); });
+  // (on a phone the row scrolls sideways, and then can be reached and scrolled with the keyboard)
+  if (row) new ResizeObserver(() => { if (row.scrollWidth > row.clientWidth + 1) row.tabIndex = 0; else row.removeAttribute('tabindex'); }).observe(row);
 </script>

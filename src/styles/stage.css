@@ -180,7 +180,8 @@
 .phone-button.is-right { left: auto; right: calc(var(--w) * -.009); background: linear-gradient(270deg, #2b2927, #8a8782); }
 /* the side walls are edge-on planes; once the page has scrolled, 3D sorting can drop the faces
    behind them, so they are put away (the fan is opening flat by then anyway) */
-.stage.is-scrolled .phone-flank { display: none; }
+.stage.is-scrolled .phone-flank, .app-set .phone-flank { display: none; }
+@media (max-width: 1099px) { .phone-flank { display: none; } }
 .stage.is-fading .rig { animation: stage-rig-fade .24s ease-out; }
 @keyframes stage-rig-fade { from { opacity: 0; } }
 
@@ -521,9 +522,9 @@
     --dock-i: 44px;
     --dock-zone: calc(74px + var(--safe-b));
     --fy: calc(var(--side-h) - var(--dock-zone));
-    --ru: min(calc((var(--fy) - var(--header-h) - 10px) / 580), calc(45vw / 670));
+    --ru: min(calc((var(--fy) - var(--header-h) - 10px) / 580), calc(45vw / 670), calc((100vw - var(--cx) * 2 - 312px) / 665));   /* (two stores are beside them) */
     --fx: calc(100vw - var(--cx) - var(--ru) * 335);
-    --tag: clamp(18px, 5.4vh, 22px);
+    --tag: clamp(15px, min(5.4vh, calc(var(--col) / 17.4)), 22px);
     --copy-h: calc(var(--tag) * 1.14 + 10px + 44px + 26px);
     --pad: max(8px, 3vh);
     --gap-a: 14px;
@@ -539,8 +540,9 @@
   .stage-name-pool { left: var(--cx); width: var(--col); height: var(--gap-a); background: radial-gradient(60% 100% at 30% 0, rgba(var(--name-rgb), .3), transparent 76%); }
   .stage-name-pool::before { left: 0; right: 0; background: linear-gradient(90deg, rgba(var(--name-rgb), .75), rgba(var(--name-rgb), .5) 55%, transparent); }
   .stage-copy { width: var(--col); }
-  .meta-tag { font-size: var(--tag); }
+  .meta-tag { font-size: var(--tag); white-space: normal; }
   .meta-cta { margin-top: 10px; }
+  .meta-cta .btn { display: none; }
   .meta-rating { position: static; width: auto; margin-top: 8px; }
   .meta-fine { top: calc(var(--fine-y) - var(--cy)); }
 }
@@ -562,3 +564,7 @@
   @keyframes stage-fade-out { to { opacity: 0; } }
 }
 
+
+/* the next app's icon, coming in from the side with the finger (scripts/stage; it is what then jumps to the name's place) */
+.stage-incoming { position: absolute; left: 0; top: 0; z-index: 10; display: none; border-radius: var(--radius-icon); pointer-events: none; will-change: transform; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .3), 0 6px 26px rgba(0, 0, 0, .5), 0 0 60px 14px rgba(var(--c), .5); }
+.stage-incoming img { display: block; width: 100%; height: 100%; border-radius: inherit; }

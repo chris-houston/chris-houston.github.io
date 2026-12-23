@@ -833,18 +833,6 @@
       "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
     },
     {
-      "slug": "daily-llama",
-      "local_path": "public/images/app-stage/daily-llama/screen-6.webp",
-      "derived_from": "the full-size store original of daily-llama/preview-4 (its source_url is under assets)",
-      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
-    },
-    {
-      "slug": "daily-llama",
-      "local_path": "public/images/app-stage/daily-llama/screen-7.webp",
-      "derived_from": "the full-size store original of daily-llama/preview-5 (its source_url is under assets)",
-      "note": "The app’s screen inside the poster’s pictured phone, cut out under that phone’s own status bar, scaled to 600px wide and set under a blank status zone on a 600 x 1308 canvas, where the page draws its own status bar. Nothing is retouched. Used only inside the drawn phones."
-    },
-    {
       "slug": "grade-pal",
       "local_path": "public/images/app-stage/grade-pal/screen-4.webp",
       "derived_from": "the full-size store original of grade-pal/preview-3 (its source_url is under assets)",

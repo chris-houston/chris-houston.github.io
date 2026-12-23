@@ -41,6 +41,8 @@
   .more-row .shelf-item-name { margin-top: calc(var(--dip) + 4px); font-size: 14px; }
   .more-row .shelf-item-tagline { display: none; }
 }
+/* (a phone on its side has no room for three rows of words beside an icon) */
+@media (max-width: 760px) and (orientation: landscape) { .more-row .shelf-item-tagline { display: none; } .more-row .shelf-item-name { align-self: center; grid-row: 1 / 3; } }
 @media (prefers-reduced-motion: reduce) {
   .shelf-item-art, .shelf-item-light { transition: none; }
 }
