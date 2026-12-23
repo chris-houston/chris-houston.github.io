@@ -337,14 +337,14 @@ function initStage(): void {
     if (on && !tip!.classList.contains('is-on')) tipPlaced = false;   // it appears over its icon rather than sliding in from the last one
     tip!.classList.toggle('is-on', on);
   }
-  function updateShelf(): void {
+  function updateShelf(smoothly = !reducedMotion): void {
     icons.forEach((icon, i) => {
       icon.classList.toggle('is-current', i === current);
       if (i === current) icon.setAttribute('aria-current', 'true'); else icon.removeAttribute('aria-current');
     });
     indicator.target = current;
     syncTip();
-    if (compact) centreCurrent(!reducedMotion);
+    if (compact) centreCurrent(smoothly);
   }
   /** The dock that is touched: the selected icon stands in the middle of the row, as far as the row's ends allow. */
   function centreCurrent(smoothly: boolean): void {
@@ -390,6 +390,8 @@ function initStage(): void {
   function restore(index: number): void {
     current = scene = shown = index;
     setScreens(index, true);
+    // (drawn with the page, not a frame after it: Safari would show dark glass first)
+    for (const phone of phones) for (const shot of [phone.shot, phone.mirrorShot]) $$<HTMLImageElement>('img', shot).forEach(img => { img.decoding = 'sync'; });
     updateName(true);
     stage!.classList.toggle('has-fine', apps[index].slug === 'daily-llama');
     $$('.stage-meta', copy!).forEach(meta => meta.remove());
@@ -399,7 +401,7 @@ function initStage(): void {
     paintSets('a', colourA); paintSets('b', colourB);
     stage!.style.setProperty('--rgb', colourA.join(','));
     indicator.set(index); iconScale.forEach(spring => spring.set(1));
-    updateShelf();
+    updateShelf(false);
     settleName();
     compose(true);
   }

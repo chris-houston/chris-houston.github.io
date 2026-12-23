@@ -29,6 +29,12 @@
 .has-moved-icon .app-set .flat-name { animation-delay: .2s; }
 /* and from a stage on the homepage, neither do the lights, the phones and the name */
 .has-moved-stage .app-set :is(.stage-lights, .stage-washes, .stage-pools, .stage-contact, .rig, .phone, .phone-off, .lockup-icon, .flat-name, .stage-name-pool, .stage-name-contact) { animation: none !important; }
-/* Safari (see PageMoves): the page that is left goes at once, and the phones wait for the move to be over */
+/* Safari (see PageMoves): the next page is there at once, with only the icon still on its way, and an app's stage waits for
+   the move to be over: the icon lands, and then the light, the name and the phones come, once */
 .is-moving-flat::view-transition-old(root) { display: none; }
-.is-moving-flat .rig, .is-moving-flat .rig * { visibility: hidden; animation: none !important; }
+.is-moving-flat::view-transition-new(root) { animation: none; }
+.is-moving-flat .app-set :is(.stage-lights, .stage-washes, .stage-pools, .stage-contact, .stage-name-pool, .stage-name-contact, .flat-name, .stage-title.is-mirror .lockup-icon, .rig, .rig *) { visibility: hidden; animation: none !important; }
+.has-moved-flat.has-moved-icon .app-set .flat-name { animation-delay: 0s; }
+.is-moving-flat::view-transition-group(app-icon) { animation-duration: .4s; }
+.is-moving-flat::view-transition-old(site-header) { display: none; }
+.is-moving-flat::view-transition-new(site-header) { animation: none; }

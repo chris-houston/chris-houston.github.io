@@ -61,8 +61,8 @@
       if (!flat) return;
       /* so there the homepage is simply there (from an app's page it is the same stage), and so is an app's page opened from it */
       if (location.pathname === '/' || root.classList.contains('is-same-stage')) { event.viewTransition.ready.catch(function () {}); event.viewTransition.skipTransition(); return; }
-      /* and on any other page the phones come up once the move is over */
-      root.classList.add('is-moving-flat');
+      /* and on any other page the stage waits in the dark, and comes on once the move is over */
+      root.classList.add('has-moved-flat', 'is-moving-flat');
       event.viewTransition.finished.catch(function () {}).then(function () { root.classList.remove('is-moving-flat'); });
     });
   })();
