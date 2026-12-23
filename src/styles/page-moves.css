@@ -32,9 +32,9 @@
 /* Safari (see PageMoves): the next page is there at once, with only the icon still on its way, and an app's stage waits for
    the move to be over: the icon lands, and then the light, the name and the phones come, once */
 .is-moving-flat::view-transition-old(root) { display: none; }
-/* (an animation that changes nothing: with none at all Safari has the icon jump to its place) */
+/* (it has to start unseen, if only for a moment: with anything of it showing from the start Safari has the icon jump to its place) */
 .is-moving-flat::view-transition-new(root) { animation: page-stays .52s both; }
-@keyframes page-stays { from { opacity: 1; } to { opacity: 1; } }
+@keyframes page-stays { from { opacity: 0; } 10%, to { opacity: 1; } }
 .is-moving-flat .app-set :is(.stage-lights, .stage-washes, .stage-pools, .stage-contact, .stage-name-pool, .stage-name-contact, .flat-name, .stage-title.is-mirror .lockup-icon, .rig, .rig *) { visibility: hidden; animation: none !important; }
 .has-moved-flat.has-moved-icon .app-set .flat-name { animation-delay: 0s; }
 .is-moving-flat::view-transition-old(site-header) { display: none; }

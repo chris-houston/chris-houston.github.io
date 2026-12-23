@@ -6,12 +6,14 @@
  * With no `screen` the phone is put away (`is-absent`): the homepage keeps all three so that another app can use them.
  * Where the phone draws no status bar (a modern iPhone's whole screen, which brings its own island, or full-bleed artwork)
  * it draws no island either (`has-own-status`).
+ * `drawn`: its screen is drawn together with the page, never a frame after it as dark glass (a page's opening phones).
  */
 import type { App } from '../../data/apps';
 import { drawsStatus, type StageScreen } from '../../data/app-stage';
 import { onAndroid, shotHtml } from '../../lib/stage-markup';
-interface Props { app: App; screen: StageScreen | null; class?: string; depth?: boolean; decorative?: boolean; position?: number; loading?: 'lazy' | 'first'; }
-const { app, screen, class: className, depth = false, decorative = false, position, loading } = Astro.props;
+interface Props { app: App; screen: StageScreen | null; class?: string; depth?: boolean; decorative?: boolean; position?: number; loading?: 'lazy' | 'first'; drawn?: boolean; }
+const { app, screen, class: className, depth = false, decorative = false, position, loading, drawn = false } = Astro.props;
+const shot = screen ? shotHtml(app, screen, decorative, loading) : '';
 const EDGE_SLICES = 4;
 const edges = Array.from({ length: EDGE_SLICES }, (_, i) => -(EDGE_SLICES - i) / EDGE_SLICES);
 ---
@@ -23,7 +25,7 @@ const edges = Array.from({ length: EDGE_SLICES }, (_, i) => -(EDGE_SLICES - i) /
     <i class="phone-button" style="top:17%;height:4%"></i><i class="phone-button" style="top:24%;height:7.5%"></i><i class="phone-button" style="top:33.5%;height:7.5%"></i><i class="phone-button is-right" style="top:27%;height:11%"></i>
   </>}
   <div class="phone-body"><div class="phone-bezel"><div class:list={['phone-screen', { 'has-own-status': !!screen && !drawsStatus(screen.status) }]}>
-    <i class="phone-shot" set:html={screen ? shotHtml(app, screen, decorative, loading) : ''}></i>
+    <i class="phone-shot" set:html={drawn ? shot.replace('decoding="async"', 'decoding="sync"') : shot}></i>
     <i class="phone-off"></i><i class="phone-island"></i><i class="phone-glare"></i>
   </div></div></div>
   <i class="phone-dim"></i>

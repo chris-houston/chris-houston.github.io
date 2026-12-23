@@ -44,10 +44,10 @@ const next = apps[(apps.indexOf(app) + 1) % apps.length], nextStage = appStage[n
 
     <i class="stage-contact" aria-hidden="true"></i>
     <div class="rig is-mirror" aria-hidden="true"><div class="rig-world">
-      {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}`} decorative />)}
+      {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}`} decorative drawn />)}
     </div></div>
     <div class="rig"><div class="rig-world">
-      {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}`} depth loading={slot === 1 ? 'first' : undefined} />)}
+      {slots.map(slot => <Phone app={app} screen={stage.screens[slot]} class={`p${slot}`} depth drawn loading={slot === 1 ? 'first' : undefined} />)}
     </div></div>
 
     <div class="stage-copy"><div class="stage-meta">
