@@ -117,6 +117,8 @@ export const apps: App[] = [
   },
 ];
 
+for (const app of apps) app.icon = `/images/app-icons/${app.slug}-small.webp`;
+
 export const dailyLlama = apps[0];
 
 /** The notice that goes wherever Daily Llama is presented: one wording, on the homepage and on its own page. */

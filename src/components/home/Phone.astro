@@ -14,7 +14,7 @@ const { app, screen, class: className, depth = false, decorative = false, positi
 const EDGE_SLICES = 4;
 const edges = Array.from({ length: EDGE_SLICES }, (_, i) => -(EDGE_SLICES - i) / EDGE_SLICES);
 ---
-<div class:list={['phone', className, { 'is-absent': !screen }]} data-phone={position}>
+<div class:list={['phone', !app.stores.ios && 'is-android', className, { 'is-absent': !screen }]} data-phone={position}>
   {depth && <>
     <i class="phone-back"></i>
     {edges.map(z => <i class="phone-edge" style={`--z:${z}`}></i>)}

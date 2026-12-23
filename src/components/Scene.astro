@@ -1,0 +1,32 @@
+---
+import '../styles/flat-name.css';
+import '../styles/stage.css';
+import { apps } from '../data/apps';
+import { appStage } from '../data/app-stage';
+import Phone from './home/Phone.astro';
+import { appPosters } from '../data/app-previews';
+import { lockupHtml, lockupWidth, shapeOf } from '../lib/flat-name';
+import { storeBadgesHtml, ARROW_RIGHT } from '../lib/stage-markup';
+interface Props { slug: string; posters: readonly number[]; flip?: boolean }
+const { slug, posters, flip } = Astro.props;
+const app = apps.find(a => a.slug === slug)!;
+const phones = !app.stores.ios;
+const all = appPosters(slug);
+const pics = posters.map(i => all[i]);
+const shape = shapeOf(slug);
+---
+<section class:list={['scene', { flip }]} style={`--rgb:${appStage[slug].rgb.join(',')};--name-rgb:${appStage[slug].rgb.join(',')};--lw:${lockupWidth(shape)};--lh:${shape.height}`} aria-label={app.name}>
+  <div class="scene-wash"></div>
+  <div class="scene-in">
+    <div class="scene-copy">
+      <p class="scene-tag">{app.tagline}</p>
+      <div class="scene-cta"><Fragment set:html={storeBadgesHtml(app)} /><a class="btn is-ghost" href={`/apps/${slug}/`}>View app<Fragment set:html={ARROW_RIGHT} /></a></div>
+      <h2 class="scene-name"><span class="sr-only">{app.name}</span><span class="lockup" aria-hidden="true" set:html={lockupHtml(slug, app.icon)} /></h2>
+    </div>
+    <a class:list={['scene-pics', { 'is-phones': phones }]} href={`/apps/${slug}/`} tabindex="-1" aria-hidden="true">{phones ? ([0,2,1] as const).map(i => <Phone app={app} screen={appStage[slug].screens[i]} class={`s${i}`} decorative />) : pics.map(p => <span><img src={p.src} width={p.width} height={p.height} alt="" /></span>)}</a>
+  </div>
+  <div class="scene-floor" aria-hidden="true"><div class="scene-in">
+    <div class="scene-copy"><div class="scene-name"><span class="lockup" set:html={lockupHtml(slug, app.icon)} /></div></div>
+    <div class:list={['scene-pics', { 'is-phones': phones }]}>{phones ? ([0,2,1] as const).map(i => <Phone app={app} screen={appStage[slug].screens[i]} class={`s${i}`} decorative />) : pics.map(p => <span><img src={p.src} width={p.width} height={p.height} alt="" /></span>)}</div>
+  </div></div>
+</section>

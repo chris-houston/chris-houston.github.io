@@ -482,3 +482,17 @@
   @keyframes stage-fade-out { to { opacity: 0; } }
 }
 
+
+@media (min-width: 1100px) {
+  .stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--fy); pointer-events: none;
+    background: radial-gradient(calc(var(--u) * 1350) calc(var(--u) * 820) at var(--fx) 88%, rgba(var(--rgb), .36), rgba(var(--rgb), .13) 52%, transparent); }
+  .phone.p0 .phone-dim, .phone.p2 .phone-dim { opacity: .28; }
+  .app-set .set-above::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; margin-left: -50vw; top: 0; bottom: 0; background: radial-gradient(calc(var(--u) * 1350) calc(var(--u) * 820) at 73% 88%, rgba(var(--rgb), .36), rgba(var(--rgb), .13) 52%, transparent); }
+}
+.phone.is-android { --r: calc(var(--w) * .105); }
+.is-android .phone-island { width: 6.4%; height: auto; aspect-ratio: 1; margin-left: -3.2%; top: 1.7%; }
+.is-android .phone-island::after { display: none; }
+.is-android .shot-status svg { display: none; }
+.is-android .shot-status::before { content: "9:41"; position: absolute; left: 7%; top: calc(var(--w) * .036); font: 500 calc(var(--w) * .052)/1 Roboto, "Instrument Sans", sans-serif; }
+.is-android .shot-status { height: 7%; }
+.is-android .shot-status::after { content: ""; position: absolute; right: 7%; top: calc(var(--w) * .034); width: calc(var(--w) * .17); height: calc(var(--w) * .055); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 22'%3E%3Cpath d='M11 19 1 6.5a16 16 0 0 1 20 0zM45 3v16H29zM55 4h2V2h5v2h2v15h-9z'/%3E%3C/svg%3E") right center/contain no-repeat; }

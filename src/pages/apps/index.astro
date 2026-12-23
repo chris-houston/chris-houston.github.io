@@ -7,10 +7,11 @@
 import '../../styles/flat-name.css';
 import '../../styles/apps.css';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import Shelf from '../../components/Shelf.astro';
+import '../../styles/shelves.css';
+import '../../styles/wall.css';
+import { appStage } from '../../data/app-stage';
 import { apps } from '../../data/apps';
 import { pageShapes } from '../../data/name-shapes';
-import { shelves } from '../../data/shelves';
 import { flatNameHtml } from '../../lib/flat-name';
 const filters = [{ label: 'All', value: '' }, { label: 'iPhone', value: 'iphone' }, { label: 'Android', value: 'android' }];
 const title = flatNameHtml(pageShapes.apps);
@@ -32,7 +33,12 @@ const title = flatNameHtml(pageShapes.apps);
   </section>
   <div class="wrap apps-body">
     <p class="sr-only" aria-live="polite" role="status" data-platform-status></p>
-    {shelves.map(shelf => <Shelf title={shelf.title} apps={apps.filter(app => app.category === shelf.category)} large />)}
+    <ul class="wall is-large" data-shelf-group>
+      {apps.map((app, k) => <li class:list={{ lead: k === 0 }} data-platforms={[app.stores.ios && 'iphone', app.stores.android && 'android'].filter(Boolean).join(' ')}><a class="shelf-item" href={`/apps/${app.slug}/`} style={`--c:${appStage[app.slug].rgb.join(',')}`}>
+        <span class="shelf-item-art"><img src={k ? app.icon : '/images/app-icons/daily-llama.webp'} width="448" height="448" alt="" /></span><i class="shelf-item-light"></i>
+        <span class="shelf-item-reflection" aria-hidden="true"><img src={app.icon} width="448" height="448" alt="" /></span>
+        <span class="shelf-item-name">{app.name}</span><span class="shelf-item-tagline">{app.tagline}</span></a></li>)}
+    </ul>
   </div>
 </SiteLayout>
 <script>
@@ -58,11 +64,6 @@ const title = flatNameHtml(pageShapes.apps);
     link(item)?.classList.add('is-lit');
   };
   for (const item of items) for (const event of ['pointerenter', 'focusin']) item.addEventListener(event, () => light(item));
-  // until the visitor points at one: the fourth, once the title has come up
-  window.setTimeout(() => {
-    const shown = items.filter(item => !item.hidden);
-    if (!lit && shown.length) light(shown[3] ?? shown[0]);
-  }, still.matches ? 0 : 850);
 
   const apply = (platform: string, byVisitor = false) => {
     const before = new Map(items.filter(item => !item.hidden).map(item => [item, item.getBoundingClientRect()]));
